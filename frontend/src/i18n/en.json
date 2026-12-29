@@ -57,7 +57,8 @@
       "left": "LEFT",
       "right": "RIGHT"
     },
-    "unavailable": "The 3D view cannot be displayed in this browser. Turn on hardware acceleration in its settings, or open the application with an up-to-date Edge, Chrome or Firefox."
+    "unavailable": "The 3D view cannot be displayed in this browser. Turn on hardware acceleration in its settings, or open the application with an up-to-date Edge, Chrome or Firefox.",
+    "lost": "The 3D view is interrupted: the graphics card restarted or no longer responds. The view usually comes back by itself; if not, reload the page with F5."
   },
   "engine": {
     "connecting": "Connecting to the engine…",
@@ -109,7 +110,8 @@
     "engine_unreachable": "The engine is not responding. Check that the GenerativeFlow command window is open."
   },
   "common": {
-    "close": "Close"
+    "close": "Close",
+    "picture": "GenerativeFlow: a lightened part for 3D printing"
   },
   "about": {
     "title": "About",

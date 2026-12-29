@@ -10,6 +10,8 @@
 - Textes : `t("domaine.cle")`. Nombres : fonctions de `src/lib/format`, qui gèrent virgule, unité et langue.
 - Couleurs : jetons de thème Tailwind (`preserved`, `obstacle`, `support`, `load`, `accent`). Pas de valeur hexadécimale dans un composant.
 - Icônes Lucide, toujours avec un libellé ou une infobulle.
+- Images : version légère (WebP) dans `public/`, original dans `docs/images/`. Tout ce qui est dans `public/` est copié tel quel dans l'application.
+- Écran d'accueil : seulement si l'adresse finit par `#start`, ajouté par le lanceur. Ouvrir l'adresse simple dans les tests et en développement.
 - Action qui a besoin du moteur : `useEngineBlock` de `src/lib/engine` la grise et explique pourquoi. La vue 3D et les panneaux restent utilisables sans moteur.
 - Réglage à conserver : champ de `Preferences` côté serveur, puis `src/lib/preferences`. Pas de `localStorage` : il est lié au port, qui peut changer.
 - Panneau latéral : `components/SidePanel`, qui gère largeur, repli et fermeture.

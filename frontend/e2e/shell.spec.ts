@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, readCamera, test } from "./fixtures";
 
 test("shows every zone of the common layout", async ({ home }) => {
   for (const zone of ["Application", "Étapes", "Outils", "Navigateur", "Vue 3D", "Propriétés", "État"]) {
@@ -58,6 +58,52 @@ test("explains the problem when 3D is not available", async ({ app, page }) => {
   await page.goto(app.url);
   await expect(page.getByRole("region", { name: "Vue 3D" })).toContainText("accélération matérielle");
   await expect(page.getByRole("region", { name: "État", exact: true })).toContainText("Moteur prêt");
+});
+
+test("shows its splash screen for five seconds, only when the application starts", async ({ app, home }) => {
+  const splash = home.getByRole("img", { name: "GenerativeFlow" });
+  await home.goto("about:blank");
+  await home.goto(`${app.url}/#start`); // the address opened by start.bat
+  await expect(splash).toBeVisible();
+  const start = Date.now();
+  expect(home.url()).toBe(`${app.url}/`);
+  await expect(splash).toBeHidden({ timeout: 8000 });
+  expect(Date.now() - start).toBeGreaterThan(4500);
+  expect(Date.now() - start).toBeLessThan(6500);
+
+  await home.reload();
+  await home.locator("[data-testid=viewer][data-camera]").waitFor();
+  await expect(splash).toHaveCount(0);
+});
+
+test("a click closes the splash screen without touching what is behind", async ({ app, page }) => {
+  await page.goto(`${app.url}/#start`);
+  const splash = page.getByRole("img", { name: "GenerativeFlow" });
+  await expect(splash).toBeVisible();
+  await page.locator("[data-testid=viewer][data-camera]").waitFor();
+  const before = await readCamera(page);
+  await splash.click();
+  await expect(splash).toHaveCount(0, { timeout: 1000 });
+  expect(await readCamera(page)).toEqual(before);
+  await page.getByRole("button", { name: "À propos" }).click();
+  await expect(page.getByRole("region", { name: "À propos" }).getByRole("img", { name: "GenerativeFlow" })).toBeVisible();
+});
+
+test("a lost 3D view is explained, then drawn again by itself", async ({ home }) => {
+  const view = home.getByTestId("viewer");
+  const message = home.getByRole("region", { name: "Vue 3D" }).getByRole("alert");
+  await home.evaluate(() => {
+    const context = document.querySelector<HTMLCanvasElement>(".viewer canvas")?.getContext("webgl2");
+    const loss = context?.getExtension("WEBGL_lose_context");
+    Object.assign(window, { loss });
+    loss?.loseContext(); // what a restart of the graphics driver does
+  });
+  await expect(message).toContainText("carte graphique");
+  const empty = (await view.screenshot()).length;
+  await home.evaluate(() => (window as unknown as { loss: WEBGL_lose_context }).loss.restoreContext());
+  await expect(message).toHaveCount(0);
+  // Without any action of the user, the picture is rich again.
+  await expect.poll(async () => (await view.screenshot()).length).toBeGreaterThan(empty * 4);
 });
 
 test("never contacts another address", async ({ app, page }) => {

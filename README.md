@@ -1,5 +1,7 @@
 # GenerativeFlow
 
+![GenerativeFlow : une pièce allégée pour l'impression 3D](docs/images/splash-generativeflow.png)
+
 Generative design pour l'impression 3D FDM, à usage personnel, en complément d'Autodesk Fusion.
 
 On dessine un volume de départ dans Fusion, on indique où la pièce est fixée et ce qu'elle porte. GenerativeFlow retire la matière inutile et rend une pièce prête à imprimer en PLA ou PETG.
@@ -11,7 +13,7 @@ On dessine un volume de départ dans Fusion, on indique où la pièce est fixée
 Il faut Windows 11, Python 3.13, Node.js 22.13 ou plus, et Edge, Chrome ou Firefox à jour.
 
 1. **Installer** : double-cliquer sur `install.bat`. À refaire seulement si l'application le demande.
-2. **Lancer** : double-cliquer sur `start.bat`. Le navigateur s'ouvre sur `http://127.0.0.1:8421`, ou sur un port voisin si celui-ci est pris.
+2. **Lancer** : double-cliquer sur `start.bat`. Le navigateur s'ouvre sur `http://127.0.0.1:8421`, ou sur un port voisin si celui-ci est pris. L'écran d'accueil dure 5 s ; un clic ou une touche le ferme.
 3. **Arrêter** : fermer la fenêtre de commande. Fermer seulement l'onglet laisse l'application tourner.
 
 Tout reste sur ce PC. La langue, le thème, la taille des panneaux et le journal sont dans `%LOCALAPPDATA%\GenerativeFlow`. En cas de problème, le journal s'ouvre depuis « À propos ».

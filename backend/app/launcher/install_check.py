@@ -34,9 +34,10 @@ def _installed_fingerprint(backend: Path) -> str | None:
 
 
 def _interface_sources(frontend: Path) -> Iterator[Path]:
-    for path in (frontend / "src").rglob("*"):
-        if path.is_file() and ".test." not in path.name:
-            yield path
+    for folder in ("src", "public"):
+        for path in (frontend / folder).rglob("*"):
+            if path.is_file() and ".test." not in path.name:
+                yield path
     for name in ("index.html", "package-lock.json", "vite.config.ts"):
         if (path := frontend / name).is_file():
             yield path

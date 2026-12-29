@@ -18,6 +18,12 @@ TEXTS: dict[str, dict[str, str]] = {
         "Fermez son autre fenêtre de commande, puis relancez start.bat.",
         "no_port": "Aucune adresse libre entre les ports {first} et {last}.\n"
         "Fermez un logiciel qui les utilise, puis relancez start.bat.",
+        "folder_unusable": "GenerativeFlow ne peut pas utiliser son dossier : {folder}\n"
+        "Vérifiez que vous pouvez y écrire et qu'il reste de la place sur le disque, "
+        "puis relancez start.bat.",
+        "unexpected": "GenerativeFlow s'est arrêté à cause d'une erreur inattendue.\n"
+        "Lancez {install}, puis relancez start.bat.\n"
+        "Si l'erreur revient, sa cause est notée dans {log}",
         "missing": "L'installation est incomplète :",
         "dependencies": "les composants Python sont absents ou ont changé",
         "interface": "l'interface n'est pas construite",
@@ -33,6 +39,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "Close its other command window, then run start.bat again.",
         "no_port": "No free address between ports {first} and {last}.\n"
         "Close a program that uses them, then run start.bat again.",
+        "folder_unusable": "GenerativeFlow cannot use its folder: {folder}\n"
+        "Check that you can write in it and that the disk is not full, then run start.bat again.",
+        "unexpected": "GenerativeFlow stopped because of an unexpected error.\n"
+        "Run {install}, then start.bat again.\n"
+        "If the error comes back, its cause is written in {log}",
         "missing": "The installation is incomplete:",
         "dependencies": "the Python components are missing or have changed",
         "interface": "the interface has not been built",
@@ -47,4 +58,4 @@ def preferred_language(data_dir: Path) -> str:
         language = json.loads((data_dir / "preferences.json").read_text(encoding="utf-8"))["language"]
     except (OSError, ValueError, KeyError, TypeError):
         return "fr"
-    return language if language in TEXTS else "fr"
+    return language if isinstance(language, str) and language in TEXTS else "fr"

@@ -1,8 +1,5 @@
-import logging
 import os
 from logging.handlers import RotatingFileHandler
-
-import pytest
 
 from app.core import logs
 from app.core.config import app_version
@@ -35,18 +32,6 @@ def test_another_site_cannot_open_the_folder(server, monkeypatch):
     response = server.client.post("/api/system/open-logs", headers={"Origin": "http://example.com"})
     assert response.status_code == 403
     assert opened == []
-
-
-@pytest.fixture
-def restored_root_logger():
-    root = logging.getLogger()
-    handlers, level = root.handlers[:], root.level
-    yield root
-    for handler in root.handlers[:]:
-        if handler not in handlers:
-            root.removeHandler(handler)
-            handler.close()
-    root.setLevel(level)
 
 
 def test_log_size_is_limited(tmp_path, monkeypatch, restored_root_logger):

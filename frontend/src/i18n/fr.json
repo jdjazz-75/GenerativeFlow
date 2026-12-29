@@ -57,7 +57,8 @@
       "left": "GAUCHE",
       "right": "DROITE"
     },
-    "unavailable": "La vue 3D ne peut pas s'afficher dans ce navigateur. Activez l'accélération matérielle dans ses réglages, ou ouvrez l'application avec Edge, Chrome ou Firefox à jour."
+    "unavailable": "La vue 3D ne peut pas s'afficher dans ce navigateur. Activez l'accélération matérielle dans ses réglages, ou ouvrez l'application avec Edge, Chrome ou Firefox à jour.",
+    "lost": "La vue 3D est interrompue : la carte graphique a redémarré ou ne répond plus. La vue revient en général d'elle-même ; sinon, rechargez la page avec F5."
   },
   "engine": {
     "connecting": "Connexion au moteur…",
@@ -109,7 +110,8 @@
     "engine_unreachable": "Le moteur ne répond pas. Vérifiez que la fenêtre de commande de GenerativeFlow est ouverte."
   },
   "common": {
-    "close": "Fermer"
+    "close": "Fermer",
+    "picture": "GenerativeFlow : une pièce allégée pour l'impression 3D"
   },
   "about": {
     "title": "À propos",

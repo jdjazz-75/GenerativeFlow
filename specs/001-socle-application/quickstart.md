@@ -30,8 +30,8 @@ npm run e2e
 
 | # | Action | Attendu | Couvre |
 |---|---|---|---|
-| 1 | Double-cliquer sur `start.bat` | Interface utilisable en moins de 10 s | US1, SC-001 |
-| 2 | Double-cliquer de nouveau | Nouvel onglet, une seule fenêtre reste | FR-003 |
+| 1 | Double-cliquer sur `start.bat` | Écran d'accueil pendant 5 s, puis interface utilisable, le tout en moins de 10 s | US1, FR-031, SC-001 |
+| 2 | Double-cliquer de nouveau | Nouvel onglet sans écran d'accueil, une seule fenêtre reste | FR-003, FR-031 |
 | 3 | Lancer `py -m http.server 8421 --bind 127.0.0.1`, puis `start.bat` | La fenêtre annonce 8422, le navigateur s'ouvre dessus | FR-004 |
 | 4 | Tourner, déplacer, zoomer, double-clic du milieu, F6, cube de vue (clic et glisser) | Mêmes gestes que Fusion | US2, SC-008 |
 | 5 | À propos → Tester le moteur, puis Annuler dans la barre d'état | Arrêt en moins de 2 s, état « annulé » | US3, SC-003 |
@@ -58,7 +58,7 @@ Machine de référence (Ryzen AI 7 350, Windows 11). Les contrôles 1 à 3 et 5 
 | # | Attendu | Obtenu |
 |---|---|---|
 | `install.bat`, copie neuve du dépôt | Installation terminée | 51 s, dans un dossier avec espace et accent |
-| 1 | Moins de 10 s | 1,8 s |
+| 1 | Moins de 10 s | 7,2 s, écran d'accueil de 5 s compris (il apparaît au bout de 1,7 s) |
 | 2 | Une seule fenêtre | Second onglet en 0,8 s, aucun processus de plus |
 | 3 | Port 8422 annoncé | Oui, et navigateur ouvert dessus |
 | 4 | Gestes de Fusion | Oui, dans Edge et Chrome |
@@ -71,7 +71,7 @@ Machine de référence (Ryzen AI 7 350, Windows 11). Les contrôles 1 à 3 et 5 
 
 - **API pendant un calcul** (moins de 200 ms) : réponse la plus lente en 3,5 ms, processeur chargé à 90 %.
 - **Vue 3D pendant un traitement** (au moins 30 images/s) : 60 images/s dans Edge, 54 dans Chrome.
-- **Tests** : 69 rapides et 10 lents pour le backend, 62 pour l'interface, 33 parcours dans Edge et dans Chrome.
-- **Couverture par les tests rapides** : `engine/` 100 % (85 % visés), `app/` 82 % (75 % visés).
-- **Firefox 162** : affichage, cube de vue, gestes, thème, langue et suivi d'un traitement contrôlés par script, sans les 33 parcours.
+- **Tests** : 77 rapides et 12 lents pour le backend, 66 pour l'interface, 36 parcours dans Edge et dans Chrome.
+- **Couverture par les tests rapides** : `engine/` 100 % (85 % visés), `app/` 87 % (75 % visés).
+- **Firefox 162** : affichage, cube de vue, gestes, thème, langue et suivi d'un traitement contrôlés par script avant l'ajout de l'écran d'accueil, sans les parcours.
 - **Non contrôlé** : un vrai changement de thème dans les réglages de Windows (simulé dans Edge).

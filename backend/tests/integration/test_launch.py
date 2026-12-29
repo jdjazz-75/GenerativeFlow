@@ -34,6 +34,7 @@ class Launcher:
             cwd=BACKEND_DIR,
             env=env,
             stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
             text=True,
             encoding="utf-8",
         )
@@ -102,7 +103,7 @@ def test_opens_the_browser_on_the_right_address(launcher, tmp_path):
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline and (not opened.exists() or opened.read_text().count("\n") < 2):
         time.sleep(0.05)
-    assert opened.read_text().split() == [url, url]
+    assert opened.read_text().split() == [f"{url}/#start", url]  # the splash screen, only the first time
 
 
 def test_second_launch_joins_the_first(launcher):
@@ -156,3 +157,15 @@ def test_killed_server_leaves_nothing_and_restarts(launcher):
 
     launcher.start()
     assert httpx.get(f"{launcher.wait_ready()}/api/health").status_code == 200
+
+
+@pytest.mark.parametrize("obstacle", [".", "logs"])
+def test_an_unusable_folder_is_explained_without_technical_details(launcher, obstacle):
+    path = launcher.data_dir / obstacle
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("a file where a folder is expected", encoding="utf-8")
+    process = launcher.start()
+    window, _ = process.communicate(timeout=10)
+    assert process.returncode == 5
+    assert str(launcher.data_dir) in window and "start.bat" in window
+    assert "Traceback" not in window and "Error" not in window

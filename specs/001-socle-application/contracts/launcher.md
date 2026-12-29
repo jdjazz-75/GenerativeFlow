@@ -20,7 +20,8 @@
 | Application déjà lancée | Ouvre un onglet sur l'instance en cours | 0 |
 | Déjà lancée mais sans réponse après 15 s | Message : fermer l'autre fenêtre, puis relancer | 3 |
 | Aucun port libre de 8421 à 8430 | Message | 4 |
-| Démarrage normal | Affiche l'adresse, ouvre le navigateur quand le serveur répond, tourne jusqu'à la fermeture | 0 |
+| Dossier de données inutilisable, ou erreur imprévue | Message avec quoi faire ; le détail technique va dans le journal | 5 |
+| Démarrage normal | Affiche l'adresse, ouvre le navigateur sur `/#start` (écran d'accueil) quand le serveur répond, tourne jusqu'à la fermeture | 0 |
 
 Si le port utilisé n'est pas 8421, la fenêtre l'indique.
 

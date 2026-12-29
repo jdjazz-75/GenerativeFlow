@@ -26,6 +26,7 @@ export function Viewer() {
   const container = useRef<HTMLDivElement>(null);
   const controller = useViewer((state) => state.controller);
   const mode = useViewer((state) => state.mode);
+  const [lost, setLost] = useState(false);
 
   if (!available) {
     return (
@@ -44,7 +45,13 @@ export function Viewer() {
       {/* By default, the view waits until the edge of a panel stops moving before it follows. */}
       <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: 35 }} resize={{ debounce: 0 }}>
         <Scene container={container} />
+        <ContextWatch onChange={setLost} />
       </Canvas>
+      {lost && (
+        <div role="alert" className="pointer-events-none absolute inset-0 flex items-center justify-center p-8">
+          <p className="max-w-md text-center">{t("viewer.lost")}</p>
+        </div>
+      )}
       <div className="absolute top-2 right-32">
         <IconButton icon={House} label={t("viewer.home")} onClick={() => controller?.home()} />
       </div>
@@ -90,6 +97,26 @@ function Scene({ container }: { container: React.RefObject<HTMLDivElement | null
       </Hud>
     </>
   );
+}
+
+/** Windows may take the graphics card back at any time, when its driver restarts for example. */
+function ContextWatch({ onChange }: { onChange: (lost: boolean) => void }) {
+  const element = useThree((state) => state.gl.domElement);
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    const onLost = () => onChange(true);
+    const onRestored = () => {
+      onChange(false);
+      invalidate(); // images are drawn on demand only: nothing else would ask for this one
+    };
+    element.addEventListener("webglcontextlost", onLost);
+    element.addEventListener("webglcontextrestored", onRestored);
+    return () => {
+      element.removeEventListener("webglcontextlost", onLost);
+      element.removeEventListener("webglcontextrestored", onRestored);
+    };
+  }, [element, invalidate, onChange]);
+  return null;
 }
 
 /** View cube and axes, drawn over the scene with the same orientation. */

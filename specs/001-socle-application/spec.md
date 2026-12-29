@@ -22,6 +22,7 @@ Dans ce document, le **moteur** désigne la partie de l'application qui répond 
 - Q: Que montre l'interface quand le moteur ne répond plus ? → A: Un bandeau explique quoi faire ; la vue 3D et les panneaux restent utilisables ; seules les actions qui ont besoin du moteur sont grisées ; tout se rétablit seul à son retour.
 - Q: Que fait un glisser sur le cube de vue ? (retour du premier essai) → A: Il tourne la vue ; le cube suit la souris.
 - Q: Quel aspect a le cube de vue ? (retour du deuxième essai) → A: Celui d'un dé à jouer au dessin fin, arêtes arrondies et coins biseautés, avec le nom des faces. La zone survolée prend une teinte claire en dégradé.
+- Q: Que montre l'application à son ouverture ? (demande de l'utilisateur) → A: Un écran d'accueil illustré pendant 5 s, seulement au lancement. Un clic ou une touche le ferme avant.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -42,6 +43,7 @@ L'utilisateur double-clique sur `start.bat`. Une fenêtre de commande s'ouvre, p
 5. **Given** l'application tourne, avec ou sans traitement en cours, **When** il ferme la fenêtre de commande, **Then** tous les processus de l'application s'arrêtent.
 6. **Given** l'application tourne, **When** un autre appareil du réseau essaie d'y accéder, **Then** la connexion est refusée.
 7. **Given** l'application tourne, **When** il ferme l'onglet du navigateur puis double-clique de nouveau sur `start.bat`, **Then** il retrouve l'application dans l'état où elle était, traitement en cours compris.
+8. **Given** l'application est arrêtée, **When** il double-clique sur `start.bat`, **Then** un écran d'accueil illustré reste affiché 5 s, puis laisse place à l'interface ; un clic ou une touche le ferme aussitôt.
 
 ---
 
@@ -147,6 +149,8 @@ L'utilisateur redimensionne ou replie les panneaux gauche et droit pour agrandir
 - Les préférences enregistrées sont illisibles : l'application démarre avec les valeurs par défaut.
 - La fenêtre fait moins de 1280 px de large : l'interface reste utilisable en faisant défiler, sans zones superposées.
 - La vue 3D ne peut pas s'afficher sur ce navigateur : un message l'explique dans la zone de vue, et le reste fonctionne.
+- La carte graphique redémarre pendant l'utilisation : un message l'explique dans la zone de vue, et la vue revient d'elle-même.
+- Le dossier de données de l'application ne peut pas être utilisé : la fenêtre de commande dit lequel et quoi vérifier, et reste ouverte.
 
 ## Requirements *(mandatory)*
 
@@ -161,6 +165,7 @@ L'utilisateur redimensionne ou replie les panneaux gauche et droit pour agrandir
 - **FR-005** : Fermer la fenêtre de commande DOIT arrêter tous les processus de l'application, même pendant un traitement. C'est le seul moyen prévu : fermer l'onglet du navigateur NE DOIT PAS arrêter l'application ni le traitement en cours.
 - **FR-006** : L'application NE DOIT être accessible que depuis ce PC, y compris face à une page web malveillante ouverte dans le même navigateur.
 - **FR-007** : L'application DOIT démarrer et fonctionner sans connexion internet, et n'envoyer aucune donnée à l'extérieur.
+- **FR-031** : Au lancement, un écran d'accueil illustré DOIT rester affiché 5 s pendant que l'interface se prépare. Un clic ou une touche DOIT le fermer aussitôt. Il NE DOIT PAS apparaître quand la page est rechargée, ni sur un onglet ouvert alors que l'application tourne déjà.
 
 **Interface et navigation**
 
@@ -207,7 +212,7 @@ L'utilisateur redimensionne ou replie les panneaux gauche et droit pour agrandir
 
 ### Measurable Outcomes
 
-- **SC-001** : Du double-clic sur `start.bat` à l'interface utilisable, il s'écoule moins de 10 s sur la machine de référence (hors premier lancement après installation).
+- **SC-001** : Du double-clic sur `start.bat` à l'interface utilisable, il s'écoule moins de 10 s sur la machine de référence (hors premier lancement après installation), écran d'accueil compris.
 - **SC-002** : Après un changement de langue, aucun texte ne reste dans l'autre langue, dans aucune zone de l'interface.
 - **SC-003** : L'annulation du traitement de démonstration l'arrête en moins de 2 s, dans 100 % des essais.
 - **SC-004** : Quand le processus de calcul est tué pendant la démonstration, une erreur claire s'affiche en moins de 3 s et un nouveau traitement peut aboutir sans relancer l'application.

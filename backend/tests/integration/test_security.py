@@ -35,3 +35,15 @@ def test_errors_share_one_shape(server):
     assert (invalid.status_code, invalid.json()["code"]) == (422, "invalid_request")
     missing = server.client.get("/api/jobs/unknown")
     assert (missing.status_code, missing.json()["code"]) == (404, "job_not_found")
+
+
+@pytest.mark.parametrize(
+    ("path", "host", "status"),
+    [("/api/health", None, 200), ("/api/nowhere", None, 404), ("/api/health", "evil.example", 403)],
+)
+def test_no_site_can_show_the_application_in_its_page(server, path, host, status):
+    # Otherwise, a page could place the application under the mouse and steal a click.
+    response = server.client.get(path, headers={"Host": host} if host else {})
+    assert response.status_code == status
+    assert response.headers["content-security-policy"] == "frame-ancestors 'none'"
+    assert response.headers["x-frame-options"] == "DENY"

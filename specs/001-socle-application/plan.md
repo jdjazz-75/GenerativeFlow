@@ -123,10 +123,11 @@ backend/
 frontend/
 ├── package.json, package-lock.json, index.html
 ├── vite.config.ts, tsconfig.json, eslint.config.js, playwright.config.ts
+├── public/                  icônes et image d'accueil (originaux dans docs/images/)
 ├── e2e/                     shell.spec.ts, navigation.spec.ts, engine.spec.ts, preferences.spec.ts
 └── src/
     ├── main.tsx, index.css
-    ├── app/                 App, AppBar, StepTabs, Ribbon, BrowserPanel, PropertiesPanel, StatusBar, EngineBanner
+    ├── app/                 App, AppBar, StepTabs, Ribbon, BrowserPanel, PropertiesPanel, StatusBar, EngineBanner, Splash
     ├── features/            system/ (À propos), jobs/ (progression), preferences/
     ├── viewer/              Viewer, GroundGrid, ViewCube, CubeMaterial, cubeShape, AxisTriad, NavigationBar, navigation
     ├── components/          Button, Tooltip, Menu, SidePanel

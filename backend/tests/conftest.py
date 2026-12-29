@@ -1,3 +1,4 @@
+import logging
 import socket
 import threading
 import time
@@ -79,3 +80,15 @@ def start_server(settings: Settings) -> Iterator[Callable[..., LiveServer]]:
 @pytest.fixture
 def server(start_server: Callable[..., LiveServer]) -> LiveServer:
     return start_server()
+
+
+@pytest.fixture
+def restored_root_logger() -> Iterator[logging.Logger]:
+    root = logging.getLogger()
+    handlers, level = root.handlers[:], root.level
+    yield root
+    for handler in root.handlers[:]:
+        if handler not in handlers:
+            root.removeHandler(handler)
+            handler.close()
+    root.setLevel(level)

@@ -64,6 +64,7 @@
 - [X] T022 [US1] Créer `backend/app/launcher/cli.py` et `backend/app/__main__.py` : codes de sortie, attente du serveur, ouverture du navigateur, selon `contracts/launcher.md`
 - [X] T023 [US1] Créer `install.bat`, `install.ps1`, `start.bat` et `start.ps1` à la racine
 - [X] T024 [US1] Vérifier en réel la fermeture de la fenêtre de commande, au repos et pendant une démonstration, et dans un dossier avec espaces et accents (FR-005, SC-005)
+- [X] T063 [US1] Demande de l'utilisateur : écran d'accueil de 5 s au lancement (FR-031), dans `frontend/src/app/Splash.tsx`, `frontend/src/main.tsx` et `backend/app/launcher/cli.py`, avec tests Vitest, Playwright et de lancement réel
 
 **Checkpoint**: l'application se lance et s'arrête comme un logiciel ordinaire.
 
@@ -90,6 +91,7 @@
 - [X] T032 [US2] Contrôler le rendu sur captures d'écran, en thème clair, à 1280 et 1920 px
 - [X] T056 [US2] Retour du premier essai : glisser le cube de vue tourne la vue (FR-012), dans `frontend/src/viewer/ViewCube.tsx`, `cameraController.ts` et `navigation.ts`, avec tests Vitest et Playwright
 - [X] T057 [US2] Retour du deuxième essai : cube de vue en forme de dé, arêtes finement arrondies, coins biseautés et sélection en dégradé, dans `frontend/src/viewer/cubeShape.ts`, `CubeMaterial.tsx` et `ViewCube.tsx`, avec tests Vitest
+- [X] T064 [US2] Demande de l'utilisateur : nouvelle icône dans l'onglet et la barre d'application, image dans « À propos » et dans `README.md`, originaux dans `docs/images/`
 
 **Checkpoint**: les deux stories P1 fonctionnent. Arrêt pour essai par l'utilisateur.
 
@@ -201,3 +203,13 @@
 2. US1 et US2 (P1), puis **arrêt pour essai**.
 3. US3 et US4 (P2), puis US5 et US6 (P3), avec un arrêt après chacune.
 4. Phase 9, puis `/speckit-converge`.
+
+## Phase 10: Convergence
+
+**Purpose**: écarts constatés par `/speckit-converge` le 2026-12-29. Chaque tâche commence par le test qui reproduit l'écart.
+
+- [X] T058 Interdire l'affichage de l'application dans la page d'un autre site (en-têtes `Content-Security-Policy: frame-ancestors 'none'` et `X-Frame-Options: DENY` sur toutes les réponses, dans `backend/app/core/security.py`), avec test dans `backend/tests/integration/test_security.py` : aujourd'hui, un clic détourné y lance un traitement, selon FR-006 (partial)
+- [X] T059 Démarrer avec le français quand la langue enregistrée n'est pas un texte (`preferred_language` dans `backend/app/launcher/messages.py` s'arrête sur `{"language": ["en"]}`), avec test dans `backend/tests/unit/test_launcher.py`, selon le cas limite « préférences illisibles » (partial)
+- [X] T060 Expliquer un échec imprévu du démarrage dans la fenêtre de commande, en français ou en anglais, avec quoi faire et sans trace technique, sous un code de sortie propre ajouté à `contracts/launcher.md` (aujourd'hui, le code 3 d'Uvicorn se confond avec « déjà lancée mais sans réponse »), dans `backend/app/launcher/cli.py` et `messages.py`, avec test : dossier du journal impossible à créer, selon FR-030 (partial)
+- [X] T061 Redessiner la vue 3D dès que le contexte graphique est rendu, et afficher un message dans la zone de vue tant qu'il est perdu, dans `frontend/src/viewer/Viewer.tsx`, avec parcours dans `frontend/e2e/shell.spec.ts`, selon FR-010 et le cas limite « la vue 3D ne peut pas s'afficher » (partial)
+- [X] T062 Compter `frontend/public/` parmi les sources de l'interface dans `backend/app/launcher/install_check.py`, avec test dans `backend/tests/unit/test_launcher.py`, selon plan : R11 (partial)

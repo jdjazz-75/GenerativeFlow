@@ -6,9 +6,14 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./app/App";
+import { Splash } from "./app/Splash";
 import { followEngine } from "./lib/engine/connection";
 import { applyPreferences } from "./lib/preferences/apply";
 import { keepPreferencesSaved, loadPreferences } from "./lib/preferences/sync";
+
+// Set by the launcher. Forgotten at once: reloading the page is not a start.
+const justStarted = window.location.hash === "#start";
+if (justStarted) history.replaceState(null, "", window.location.pathname);
 
 followEngine();
 await loadPreferences(); // before the first display, so that no text or colour changes under the eyes
@@ -30,6 +35,7 @@ createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <App />
+      {justStarted && <Splash />}
     </QueryClientProvider>
   </StrictMode>,
 );

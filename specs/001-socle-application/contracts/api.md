@@ -19,6 +19,7 @@ Règles :
 - Toute erreur a la forme `{ code, params }`, avec un `code` de l'énumération `ErrorCode`.
 - Annuler un traitement déjà terminé n'est pas une erreur : la réponse contient son état final.
 - `Host` doit être `127.0.0.1` ou `localhost`, sinon 403 `forbidden_origin`. Une requête autre que GET, HEAD ou OPTIONS dont l'`Origin` diffère de `Host` reçoit 403 `forbidden_origin`.
+- Aucune page d'un autre site ne peut afficher l'application dans un cadre (`frame-ancestors 'none'`, `X-Frame-Options: DENY`).
 - Les autres chemins servent l'interface. Un chemin `/api/...` inconnu reçoit 404 `not_found`, jamais la page de l'interface.
 
 ## Flux `/api/events`

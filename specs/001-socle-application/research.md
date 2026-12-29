@@ -46,6 +46,7 @@ Versions vérifiées le 2026-12-29 sur la machine de référence (Python 3.13.16
 
 - **Décision** : en-tête `Host` limité à `127.0.0.1` et `localhost` ; toute requête de modification dont l'en-tête `Origin` ne correspond pas à `Host` est refusée ; aucun CORS.
 - **Pourquoi** : une page web ouverte dans le même navigateur peut envoyer des requêtes à `127.0.0.1`. Le contrôle de `Host` bloque le détournement par DNS, celui d'`Origin` les envois depuis un autre site.
+- **Affichage dans une autre page** : interdit par les en-têtes `Content-Security-Policy: frame-ancestors 'none'` et `X-Frame-Options: DENY`. Constaté sans eux : une page étrangère affichait l'application dans un cadre, et un clic y lançait un traitement.
 - **Dossier du journal** : l'ouverture ne prend aucun chemin en paramètre.
 
 ## R8. Préférences
@@ -73,11 +74,12 @@ Versions vérifiées le 2026-12-29 sur la machine de référence (Python 3.13.16
 - **Textes 3D** : dessinés sur un canevas avec la police système. Le composant `Text` de drei télécharge une police sur internet, ce qui violerait FR-007.
 - **Double-clic du milieu** : détecté par l'intervalle entre deux appuis ; l'événement `dblclick` ne concerne que le bouton gauche.
 - **Rendu à la demande** : aucune image calculée quand rien ne bouge.
+- **Carte graphique qui redémarre** : le navigateur retire puis rend le contexte graphique. three.js se remet en état, mais personne ne demande de nouvelle image : la vue le fait, et affiche un message en attendant.
 - **Taille de la vue** : `resize={{ debounce: 0 }}` sur le `Canvas`. Par défaut, la vue attend 50 ms sans mouvement avant de suivre le bord d'un panneau (mesuré : jusqu'à 160 px de retard).
 
 ## R11. Installation
 
-- **Décision** : `install.bat`, relançable, crée l'environnement Python, installe les versions figées, installe et construit le frontend. Il écrit l'empreinte de `requirements.lock` ; le lanceur la compare au démarrage. Le lanceur vérifie aussi que l'interface construite n'est pas plus ancienne que ses sources.
+- **Décision** : `install.bat`, relançable, crée l'environnement Python, installe les versions figées, installe et construit le frontend. Il écrit l'empreinte de `requirements.lock` ; le lanceur la compare au démarrage. Le lanceur vérifie aussi que l'interface construite n'est pas plus ancienne que ses sources, images de `public/` comprises.
 - **Pourquoi** : FR-002 demande **la** commande à lancer. Une seule commande règle tous les cas, y compris après l'ajout de dépendances par une feature suivante.
 - **Écarté** : installation du backend comme paquet (chemins avec accents, deux paquets à la racine) ; construction automatique au démarrage (dépasserait les 10 s).
 
@@ -85,6 +87,7 @@ Versions vérifiées le 2026-12-29 sur la machine de référence (Python 3.13.16
 
 - **Décision** : textes courts en français et en anglais dans `launcher/messages.py`, choisis selon les préférences.
 - **Pourquoi** : seule exception à la règle « le texte vient du frontend », puisqu'il n'y a pas encore d'interface à ce moment. `start.ps1` et `install.ps1` n'utilisent pas d'accents : PowerShell 5.1 les lit mal sans marque d'encodage.
+- **Échec du démarrage** : le journal s'ouvre avant le serveur. Une erreur imprévue y est notée en détail, et la fenêtre dit seulement ce qui bloque et quoi faire.
 
 ## R13. Tests
 
@@ -92,3 +95,11 @@ Versions vérifiées le 2026-12-29 sur la machine de référence (Python 3.13.16
 - **Parcours en parallèle** : trois applications de test tournent ensemble sur les ports 8421 à 8430. Une seule à la fois peut démarrer, être arrêtée ou se fermer ; sinon, une page se reconnecte à l'application d'un autre parcours (constaté).
 - **Couverture** : le processus de calcul est arrêté d'un coup, donc jamais mesuré. `engine/` a ses propres tests, par appel direct.
 - **Variables d'environnement** : `GENERATIVEFLOW_DATA_DIR` et `GENERATIVEFLOW_NO_BROWSER`.
+
+## R14. Écran d'accueil
+
+- **Décision** : le lanceur ouvre `/#start`. L'interface affiche l'image par-dessus elle-même pendant 5 s, puis oublie cette marque.
+- **Pourquoi** : seul le lanceur sait qu'il s'agit d'un démarrage. Recharger la page ou ouvrir un second onglet ne passe pas par cette marque, donc un traitement en cours n'est jamais recouvert. La partie après `#` n'est pas envoyée au serveur.
+- **Durée** : comptée à partir de l'affichage de l'image. Si l'image manque, l'interface apparaît aussitôt.
+- **Images** : WebP de 171 Ko, tirée de l'original de 1,8 Mo gardé dans `docs/images/`, qui n'est pas servi par l'application.
+- **Écarté** : une image affichée par PowerShell avant le navigateur (visible 1 à 2 s seulement, et une fenêtre de plus à gérer).
