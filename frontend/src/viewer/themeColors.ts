@@ -1,6 +1,17 @@
 import { useSyncExternalStore } from "react";
 
-const NAMES = ["surface", "line", "ink", "muted", "accent", "grid", "grid-major", "axis-x", "axis-y", "axis-z"] as const;
+const NAMES = [
+  "cube",
+  "cube-shade",
+  "ink",
+  "muted",
+  "accent",
+  "grid",
+  "grid-major",
+  "axis-x",
+  "axis-y",
+  "axis-z",
+] as const;
 
 export type ThemeColors = Record<(typeof NAMES)[number], string>;
 

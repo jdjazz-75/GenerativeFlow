@@ -123,5 +123,24 @@
     "log_help": "Il garde la trace des erreurs, pour en chercher la cause.",
     "open_log": "Ouvrir le dossier du journal",
     "check": "Vérification"
+  },
+  "panels": {
+    "collapse": "Replier le panneau",
+    "open": "Rouvrir le panneau",
+    "resize": "Largeur du panneau"
+  },
+  "preferences": {
+    "switch_language": "Passer en anglais",
+    "switch_theme": {
+      "light": "Passer au thème clair",
+      "dark": "Passer au thème sombre"
+    },
+    "settings": "Réglages",
+    "theme": "Thème",
+    "themes": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Celui de Windows"
+    }
   }
 }

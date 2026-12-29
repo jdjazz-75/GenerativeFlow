@@ -7,8 +7,13 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "./app/App";
 import { followEngine } from "./lib/engine/connection";
+import { applyPreferences } from "./lib/preferences/apply";
+import { keepPreferencesSaved, loadPreferences } from "./lib/preferences/sync";
 
 followEngine();
+await loadPreferences(); // before the first display, so that no text or colour changes under the eyes
+applyPreferences();
+keepPreferencesSaved();
 
 const queryClient = new QueryClient({
   // The engine is on this PC: never wait for a network, and never hide a failure behind retries.

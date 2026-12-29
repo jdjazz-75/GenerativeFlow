@@ -123,5 +123,24 @@
     "log_help": "It keeps a record of errors, to help find their cause.",
     "open_log": "Open the log folder",
     "check": "Check"
+  },
+  "panels": {
+    "collapse": "Collapse the panel",
+    "open": "Reopen the panel",
+    "resize": "Panel width"
+  },
+  "preferences": {
+    "switch_language": "Switch to French",
+    "switch_theme": {
+      "light": "Switch to the light theme",
+      "dark": "Switch to the dark theme"
+    },
+    "settings": "Settings",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Same as Windows"
+    }
   }
 }

@@ -91,6 +91,76 @@
         }
       }
     },
+    "/api/preferences": {
+      "get": {
+        "tags": [
+          "preferences"
+        ],
+        "summary": "Read Preferences",
+        "operationId": "read_preferences_api_preferences_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "preferences"
+        ],
+        "summary": "Save Preferences",
+        "operationId": "save_preferences_api_preferences_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/jobs": {
       "post": {
         "tags": [
@@ -464,6 +534,58 @@
         ],
         "title": "JobStatus"
       },
+      "Language": {
+        "type": "string",
+        "enum": [
+          "fr",
+          "en"
+        ],
+        "title": "Language"
+      },
+      "PanelLayout": {
+        "properties": {
+          "width": {
+            "type": "integer",
+            "maximum": 480.0,
+            "minimum": 200.0,
+            "title": "Width"
+          },
+          "collapsed": {
+            "type": "boolean",
+            "title": "Collapsed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "width",
+          "collapsed"
+        ],
+        "title": "PanelLayout"
+      },
+      "Preferences": {
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme"
+          },
+          "left_panel": {
+            "$ref": "#/components/schemas/PanelLayout"
+          },
+          "right_panel": {
+            "$ref": "#/components/schemas/PanelLayout"
+          }
+        },
+        "type": "object",
+        "required": [
+          "language",
+          "theme",
+          "left_panel",
+          "right_panel"
+        ],
+        "title": "Preferences"
+      },
       "SystemInfo": {
         "properties": {
           "version": {
@@ -501,6 +623,15 @@
           "log_dir"
         ],
         "title": "SystemInfo"
+      },
+      "Theme": {
+        "type": "string",
+        "enum": [
+          "light",
+          "dark",
+          "system"
+        ],
+        "title": "Theme"
       }
     }
   }

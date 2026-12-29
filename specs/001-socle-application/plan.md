@@ -111,7 +111,7 @@ backend/
 ├── app/
 │   ├── __main__.py          python -m app
 │   ├── main.py              create_app() et app
-│   ├── core/                config.py, errors.py, logs.py, security.py
+│   ├── core/                config.py, errors.py, files.py, logs.py, security.py
 │   ├── launcher/            cli.py, install_check.py, instance.py, ports.py, messages.py
 │   ├── api/                 health.py, system.py, preferences.py, jobs.py, events.py, frontend.py
 │   ├── schemas/             common.py, system.py, preferences.py, jobs.py
@@ -128,9 +128,9 @@ frontend/
     ├── main.tsx, index.css
     ├── app/                 App, AppBar, StepTabs, Ribbon, BrowserPanel, PropertiesPanel, StatusBar, EngineBanner
     ├── features/            system/ (À propos), jobs/ (progression), preferences/
-    ├── viewer/              Viewer, GroundGrid, ViewCube, AxisTriad, NavigationBar, navigation
+    ├── viewer/              Viewer, GroundGrid, ViewCube, CubeMaterial, cubeShape, AxisTriad, NavigationBar, navigation
     ├── components/          Button, Tooltip, Menu, SidePanel
-    ├── lib/                 api/ (généré + client), engine/ (connexion SSE), format/
+    ├── lib/                 api/ (généré + client), engine/ (connexion SSE), preferences/ (état partagé), format/
     └── i18n/                fr.json, en.json
 ```
 

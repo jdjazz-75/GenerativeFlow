@@ -9,6 +9,8 @@ import msvcrt
 from pathlib import Path
 from typing import BinaryIO
 
+from app.core.files import write_atomically
+
 
 class InstanceLock:
     def __init__(self, data_dir: Path) -> None:
@@ -29,10 +31,8 @@ class InstanceLock:
 
     def publish(self, port: int, instance_id: str) -> None:
         """Tell the next launches where to find this instance."""
-        path = self._data_dir / "runtime.json"
-        temporary = path.with_suffix(".tmp")
-        temporary.write_text(json.dumps({"port": port, "instance_id": instance_id}), encoding="utf-8")
-        temporary.replace(path)
+        runtime = json.dumps({"port": port, "instance_id": instance_id})
+        write_atomically(self._data_dir / "runtime.json", runtime)
 
     def release(self) -> None:
         if self._file is not None:

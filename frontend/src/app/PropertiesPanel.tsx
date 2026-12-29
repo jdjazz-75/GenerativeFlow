@@ -5,7 +5,7 @@ import { SidePanel } from "@/components/SidePanel";
 export function PropertiesPanel() {
   const { t } = useTranslation();
   return (
-    <SidePanel side="right" title={t("layout.properties")} width={300}>
+    <SidePanel side="right" title={t("layout.properties")}>
       <p className="text-muted">{t("properties.empty_text")}</p>
     </SidePanel>
   );

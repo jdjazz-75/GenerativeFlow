@@ -22,8 +22,15 @@ export class RunningApp {
   readonly dataDir = mkdtempSync(join(tmpdir(), "generativeflow-e2e-"));
   url = "";
   private process: ChildProcess | null = null;
+  private turn: Server | null = null;
 
   async start() {
+    this.turn ??= await waitForTurn();
+    await this.launch();
+    this.endTurn();
+  }
+
+  private async launch() {
     this.process = spawn(PYTHON, ["-m", "app"], {
       cwd: BACKEND,
       env: { ...process.env, GENERATIVEFLOW_DATA_DIR: this.dataDir, GENERATIVEFLOW_NO_BROWSER: "1" },
@@ -37,7 +44,9 @@ export class RunningApp {
           instance_id: string;
         };
         const url = `http://127.0.0.1:${runtime.port}`;
-        const health = (await (await fetch(`${url}/api/health`)).json()) as { instance_id: string };
+        // Another program may hold the previous address, and never answer.
+        const answer = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(500) });
+        const health = (await answer.json()) as { instance_id: string };
         if (health.instance_id === runtime.instance_id) {
           this.url = url;
           return;
@@ -49,8 +58,21 @@ export class RunningApp {
     throw new Error("the application did not start");
   }
 
-  /** Stop the application and its worker at once, as Windows does when the window closes. */
-  stop() {
+  /**
+   * Stop the application and its worker at once, as Windows does when the window closes. Until it
+   * starts again, no other test starts or closes its own: the addresses would change hands.
+   */
+  async stop() {
+    this.turn ??= await waitForTurn();
+    this.kill();
+  }
+
+  private endTurn() {
+    this.turn?.close();
+    this.turn = null;
+  }
+
+  private kill() {
     if (this.process?.pid === undefined) return;
     try {
       execFileSync("taskkill", ["/PID", String(this.process.pid), "/T", "/F"], { stdio: "ignore" });
@@ -64,12 +86,27 @@ export class RunningApp {
   async restart() {
     const previous = this.url;
     const port = Number(new URL(previous).port);
-    // A port freed meanwhile by another test would be chosen first.
+    await this.stop();
+    // The first free port is chosen: leave only the previous one.
     const blockers = await Promise.all(Array.from({ length: port - FIRST_PORT }, (_, i) => occupy(FIRST_PORT + i)));
-    this.stop();
     await this.start();
     for (const blocker of blockers) blocker?.close();
     if (this.url !== previous) throw new Error(`restarted on ${this.url} instead of ${previous}`);
+  }
+
+  /** Close the application, then start it while another program holds its address. */
+  async restartElsewhere() {
+    const port = Number(new URL(this.url).port);
+    await this.stop();
+    const blocker = await occupy(port);
+    await this.start();
+    blocker?.close();
+    if (Number(new URL(this.url).port) === port) throw new Error("the address did not change");
+  }
+
+  /** As before the first launch. */
+  forgetPreferences() {
+    rmSync(join(this.dataDir, "preferences.json"), { force: true });
   }
 
   /** Stop the worker process alone, as a crash of the computation would. */
@@ -78,13 +115,24 @@ export class RunningApp {
     if (killed.trim() === "") throw new Error("no worker process");
   }
 
-  dispose() {
-    this.stop();
+  async dispose() {
+    await this.stop();
+    this.endTurn();
     rmSync(this.dataDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 }
 
 const FIRST_PORT = 8421;
+/** Held by the test whose application is starting, stopped or closing. Windows frees it if the test crashes. */
+const TURN_PORT = 8420;
+
+async function waitForTurn(): Promise<Server> {
+  for (;;) {
+    const turn = await occupy(TURN_PORT);
+    if (turn) return turn;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
 
 /** Hold a port, or return null when it is already taken. */
 function occupy(port: number): Promise<Server | null> {
@@ -107,6 +155,11 @@ export async function readCamera(page: Page): Promise<Camera> {
   return JSON.parse(value ?? "null") as Camera;
 }
 
+export async function open(app: RunningApp, page: Page) {
+  await page.goto(app.url);
+  await page.locator("[data-testid=viewer][data-camera]").waitFor();
+}
+
 export const test = base.extend<{ home: Page }, { app: RunningApp }>({
   app: [
     // eslint-disable-next-line no-empty-pattern
@@ -114,14 +167,14 @@ export const test = base.extend<{ home: Page }, { app: RunningApp }>({
       const app = new RunningApp();
       await app.start();
       await use(app);
-      app.dispose();
+      await app.dispose();
     },
     { scope: "worker" },
   ],
-  /** The interface, opened and ready. */
+  /** The interface, opened and ready, with the usual preferences. */
   home: async ({ app, page }, use) => {
-    await page.goto(app.url);
-    await page.locator("[data-testid=viewer][data-camera]").waitFor();
+    app.forgetPreferences();
+    await open(app, page);
     await use(page);
   },
 });

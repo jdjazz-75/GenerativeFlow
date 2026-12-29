@@ -52,7 +52,9 @@ Versions vérifiées le 2026-12-29 sur la machine de référence (Python 3.13.16
 
 - **Décision** : `preferences.json` côté serveur, lu avant le premier affichage.
 - **Pourquoi** : le stockage du navigateur est lié à l'adresse. Avec un port de repli, langue et thème seraient perdus (FR-029).
-- **Fichier illisible** : valeurs par défaut, avertissement dans le journal.
+- **Fichier illisible** : valeurs par défaut, avertissement dans le journal. Une préférence absente du fichier, ajoutée par une version plus récente, prend sa valeur par défaut sans perdre les autres.
+- **Enregistrement** : 300 ms après le dernier changement, ou aussitôt quand la page se ferme. Un changement fait pendant que le moteur est arrêté est envoyé à son retour. Un onglet qui redevient visible relit les préférences, sinon il écraserait plus tard celles d'un autre onglet.
+- **Premier affichage** : rien n'est dessiné avant la lecture des préférences. Le dernier thème affiché est aussi gardé dans le navigateur, seulement pour éviter un éclair blanc en thème sombre.
 
 ## R9. Service de l'interface
 
@@ -63,11 +65,15 @@ Versions vérifiées le 2026-12-29 sur la machine de référence (Python 3.13.16
 
 - **Navigation** : `OrbitControls` de three.js, bouton du milieu en mode déplacement. Ce contrôle passe de lui-même en rotation quand Maj est enfoncé, ce qui donne exactement les gestes de Fusion. `zoomToCursor` activé, axe vertical Z.
 - **Cube de vue** : composant maison. Celui de drei suppose Y vers le haut : ses libellés seraient couchés. L'animation passe par le contrôleur de caméra de l'application, qui sert aussi à F6 et à la vue de départ.
-- **Glisser le cube** : même rotation que Maj + bouton du milieu, avec Z toujours vertical, mais réglée pour que l'arête saisie reste sous le curseur (62 px de côté, soit environ 70 px de souris pour un quart de tour). Moins de 3 px de mouvement compte comme un clic. `OrbitControls` est suspendu pendant le geste : en mode « Tourner », la vue tournerait deux fois.
+- **Forme du cube** : dé de 64 px, arêtes finement arrondies et coins coupés par un petit biseau plat. Une seule formule (`cubeShape.ts`) donne la surface ; l'ombrage la reprend au pixel près (`CubeMaterial.tsx`), sans facette visible. `RoundedBox` de drei arrondit les coins au lieu de les couper, et une première version en 26 morceaux aux arrondis de 10 px a été jugée trop grossière à l'essai.
+- **Sélection sur le cube** : teinte claire qui s'estompe vers le milieu de la zone, avec un liseré d'environ un pixel. Les zones des coins s'arrêtent là où finit le biseau.
+- **Lisibilité du cube** : la lumière est fixe par rapport à l'écran et reste entre deux couleurs du thème, `--app-cube` et `--app-cube-shade`, choisies pour garder un contraste d'au moins 4,5 avec le nom des faces.
+- **Glisser le cube** : même rotation que Maj + bouton du milieu, avec Z toujours vertical, mais réglée pour que l'arête saisie reste sous le curseur (environ 70 px de souris pour un quart de tour). Moins de 3 px de mouvement compte comme un clic. `OrbitControls` est suspendu pendant le geste : en mode « Tourner », la vue tournerait deux fois.
 - **Grille** : pas adaptatif (1, 5, 10, 50, 100 mm…) selon la distance, avec graduations chiffrées.
 - **Textes 3D** : dessinés sur un canevas avec la police système. Le composant `Text` de drei télécharge une police sur internet, ce qui violerait FR-007.
 - **Double-clic du milieu** : détecté par l'intervalle entre deux appuis ; l'événement `dblclick` ne concerne que le bouton gauche.
 - **Rendu à la demande** : aucune image calculée quand rien ne bouge.
+- **Taille de la vue** : `resize={{ debounce: 0 }}` sur le `Canvas`. Par défaut, la vue attend 50 ms sans mouvement avant de suivre le bord d'un panneau (mesuré : jusqu'à 160 px de retard).
 
 ## R11. Installation
 

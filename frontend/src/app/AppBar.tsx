@@ -2,6 +2,7 @@ import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { IconButton } from "@/components/Button";
+import { PreferenceButtons } from "@/features/preferences/PreferenceButtons";
 
 interface AppBarProps {
   aboutOpen: boolean;
@@ -18,6 +19,7 @@ export function AppBar({ aboutOpen, onToggleAbout }: AppBarProps) {
       <img src="/icon.svg" alt="" className="size-5" />
       <h1 className="text-sm font-semibold">GenerativeFlow</h1>
       <div className="ml-auto flex items-center">
+        <PreferenceButtons />
         <IconButton icon={Info} label={t("about.title")} pressed={aboutOpen} onClick={onToggleAbout} />
       </div>
     </section>

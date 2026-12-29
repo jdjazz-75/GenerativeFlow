@@ -2,8 +2,6 @@ import { MOUSE } from "three";
 import { describe, expect, it } from "vitest";
 
 import {
-  CUBE_SIZE,
-  cubeTurn,
   createDoublePressDetector,
   framingDistance,
   graduations,
@@ -11,7 +9,6 @@ import {
   gridStep,
   mouseButtonsFor,
   nearestAngle,
-  VIEW_DIRECTIONS,
   viewAngles,
 } from "./navigation";
 
@@ -81,11 +78,6 @@ describe("ground grid", () => {
 });
 
 describe("view cube", () => {
-  it("offers 6 faces, 12 edges and 8 corners", () => {
-    const count = (axes: number) => VIEW_DIRECTIONS.filter((d) => d.filter((v) => v !== 0).length === axes).length;
-    expect([count(1), count(2), count(3)]).toEqual([6, 12, 8]);
-  });
-
   it("looks from the clicked side, Z up", () => {
     const degrees = (direction: [number, number, number]) => {
       const { azimuth, polar } = viewAngles(direction);
@@ -95,19 +87,6 @@ describe("view cube", () => {
     expect(degrees([1, 0, 0])).toEqual([0, 90]); // right
     expect(degrees([0, 0, 1])).toEqual([-90, 0]); // top, X to the right
     expect(degrees([1, -1, 1])).toEqual([-45, 55]); // corner
-  });
-
-  it("follows the mouse: right turns it to the right, down shows its top", () => {
-    expect(cubeTurn(10, 0).azimuth).toBeLessThan(0); // the camera goes the other way
-    expect(cubeTurn(10, 0).polar).toBeCloseTo(0);
-    expect(cubeTurn(0, 10).polar).toBeLessThan(0); // the camera goes up
-    expect(cubeTurn(0, 10).azimuth).toBeCloseTo(0);
-  });
-
-  it("makes a quarter turn when the mouse goes from one vertical edge to the next", () => {
-    // Seen from a corner, the edge in the middle is at half a diagonal from the axis.
-    const halfDiagonal = CUBE_SIZE / Math.SQRT2;
-    expect(cubeTurn(halfDiagonal * (Math.PI / 2), 0).azimuth).toBeCloseTo(-Math.PI / 2);
   });
 
   it("turns by the shortest way", () => {

@@ -1,9 +1,8 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, IconButton } from "@/components/Button";
+import { Button } from "@/components/Button";
 import { SidePanel } from "@/components/SidePanel";
 import type { Language } from "@/i18n";
 import { api, type SystemInfo } from "@/lib/api/client";
@@ -31,12 +30,7 @@ export function AboutPanel({ onClose, children }: AboutPanelProps) {
   const openLogs = useMutation({ mutationFn: api.openLogs });
   const error = system.error ?? openLogs.error;
   return (
-    <SidePanel
-      side="right"
-      title={t("about.title")}
-      width={300}
-      actions={<IconButton compact icon={X} label={t("common.close")} onClick={onClose} />}
-    >
+    <SidePanel side="right" title={t("about.title")} onClose={onClose}>
       <p className="text-base font-semibold">GenerativeFlow</p>
       {system.data ? <SystemDetails info={system.data} /> : engineBlock && <p className="mt-2">{engineBlock}</p>}
       <Section title={t("about.log")}>

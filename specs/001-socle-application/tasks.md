@@ -89,6 +89,7 @@
 - [X] T031 [US2] Créer `frontend/src/app/AppBar.tsx`, `StepTabs.tsx`, `steps.ts`, `Ribbon.tsx`, `BrowserPanel.tsx`, `PropertiesPanel.tsx`, `StatusBar.tsx` et terminer `App.tsx`. Le bouton de démonstration se place provisoirement dans le panneau de propriétés, jusqu'à T038
 - [X] T032 [US2] Contrôler le rendu sur captures d'écran, en thème clair, à 1280 et 1920 px
 - [X] T056 [US2] Retour du premier essai : glisser le cube de vue tourne la vue (FR-012), dans `frontend/src/viewer/ViewCube.tsx`, `cameraController.ts` et `navigation.ts`, avec tests Vitest et Playwright
+- [X] T057 [US2] Retour du deuxième essai : cube de vue en forme de dé, arêtes finement arrondies, coins biseautés et sélection en dégradé, dans `frontend/src/viewer/cubeShape.ts`, `CubeMaterial.tsx` et `ViewCube.tsx`, avec tests Vitest
 
 **Checkpoint**: les deux stories P1 fonctionnent. Arrêt pour essai par l'utilisateur.
 
@@ -142,14 +143,14 @@
 
 ### Tests
 
-- [ ] T045 [P] [US5] Tests dans `backend/tests/integration/test_preferences.py` : valeurs par défaut, enregistrement, fichier illisible, valeurs refusées
-- [ ] T046 [P] [US5] Parcours Playwright dans `frontend/e2e/preferences.spec.ts` : bascule sans rechargement, aucun texte de l'autre langue dans aucune zone, thème de Windows suivi, choix conservés sur un autre port
+- [X] T045 [P] [US5] Tests dans `backend/tests/integration/test_preferences.py` : valeurs par défaut, enregistrement, fichier illisible, valeurs refusées
+- [X] T046 [P] [US5] Parcours Playwright dans `frontend/e2e/preferences.spec.ts` : bascule sans rechargement, aucun texte de l'autre langue dans aucune zone, thème de Windows suivi, choix conservés sur un autre port
 
 ### Implémentation
 
-- [ ] T047 [US5] Créer `backend/app/schemas/preferences.py` (`Preferences.language`, `Preferences.theme`, `Preferences.left_panel` et `Preferences.right_panel` selon `data-model.md`), `backend/app/services/preferences.py` et `backend/app/api/preferences.py`, puis régénérer les types
-- [ ] T048 [US5] Créer `frontend/src/features/preferences/` : chargement avant le premier affichage, enregistrement différé, renvoi après reconnexion, application de la langue et du thème, y compris à la vue 3D
-- [ ] T049 [US5] Ajouter à `frontend/src/app/AppBar.tsx` le bouton FR/EN, la bascule clair/sombre et le menu des réglages (`frontend/src/components/Menu.tsx`)
+- [X] T047 [US5] Créer `backend/app/schemas/preferences.py` (`Preferences.language`, `Preferences.theme`, `Preferences.left_panel` et `Preferences.right_panel` selon `data-model.md`), `backend/app/services/preferences.py` et `backend/app/api/preferences.py`, puis régénérer les types
+- [X] T048 [US5] Créer `frontend/src/lib/preferences/`, partagé avec `SidePanel.tsx`, et `frontend/src/features/preferences/` pour ses boutons : chargement avant le premier affichage, enregistrement différé, renvoi après reconnexion, application de la langue et du thème, y compris à la vue 3D
+- [X] T049 [US5] Ajouter à `frontend/src/app/AppBar.tsx` le bouton FR/EN, la bascule clair/sombre et le menu des réglages (`frontend/src/components/Menu.tsx`)
 
 ---
 
@@ -161,19 +162,19 @@
 
 ### Tests
 
-- [ ] T050 [P] [US6] Tests dans `frontend/src/components/SidePanel.test.tsx` : limites de largeur, clavier, repli et réouverture à la même largeur
-- [ ] T051 [P] [US6] Compléter `frontend/e2e/preferences.spec.ts` : largeurs et repli conservés après relance
+- [X] T050 [P] [US6] Tests dans `frontend/src/components/SidePanel.test.tsx` : limites de largeur, clavier, repli et réouverture à la même largeur
+- [X] T051 [P] [US6] Compléter `frontend/e2e/preferences.spec.ts` : largeurs et repli conservés après relance
 
 ### Implémentation
 
-- [ ] T052 [US6] Ajouter à `frontend/src/components/SidePanel.tsx` le redimensionnement à la souris et au clavier, le repli et l'enregistrement de `Preferences.left_panel` et `Preferences.right_panel` (limites selon `data-model.md`)
+- [X] T052 [US6] Ajouter à `frontend/src/components/SidePanel.tsx` le redimensionnement à la souris et au clavier, le repli et l'enregistrement de `Preferences.left_panel` et `Preferences.right_panel` (limites selon `data-model.md`)
 
 ---
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
 - [ ] T053 Passer tous les contrôles de `quickstart.md` : tests rapides et lents, ruff, mypy, typecheck, lint, `check:api`, build, e2e ; vérifier les couvertures visées par la constitution
-- [ ] T054 Mettre à jour la documentation : `README.md`, `CLAUDE.md` (commandes, port 8421, pièges rencontrés), `backend/CLAUDE.md`, `frontend/CLAUDE.md`, et reporter la compilation Numba dans `features/005-analyse-statique/speckit.md`
+- [ ] T054 Mettre à jour la documentation : `README.md`, `CLAUDE.md` (commandes, port 8421, pièges rencontrés : Vitest échoue si le dossier courant commence par `c:` en minuscule ; délai de redimensionnement du `Canvas`, R10), `backend/CLAUDE.md`, `frontend/CLAUDE.md`, et reporter la compilation Numba dans `features/005-analyse-statique/speckit.md`
 - [ ] T055 Rejouer `specs/001-socle-application/quickstart.md` en entier et noter les mesures obtenues
 
 ---

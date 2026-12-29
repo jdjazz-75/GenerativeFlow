@@ -21,6 +21,7 @@ Dans ce document, le **moteur** désigne la partie de l'application qui répond 
 - Q: Que se passe-t-il quand l'utilisateur ferme l'onglet du navigateur alors que la fenêtre de commande est ouverte ? → A: L'application continue. Seule la fermeture de la fenêtre de commande arrête tout.
 - Q: Que montre l'interface quand le moteur ne répond plus ? → A: Un bandeau explique quoi faire ; la vue 3D et les panneaux restent utilisables ; seules les actions qui ont besoin du moteur sont grisées ; tout se rétablit seul à son retour.
 - Q: Que fait un glisser sur le cube de vue ? (retour du premier essai) → A: Il tourne la vue ; le cube suit la souris.
+- Q: Quel aspect a le cube de vue ? (retour du deuxième essai) → A: Celui d'un dé à jouer au dessin fin, arêtes arrondies et coins biseautés, avec le nom des faces. La zone survolée prend une teinte claire en dégradé.
 
 ## User Scenarios & Testing *(mandatory)*
 

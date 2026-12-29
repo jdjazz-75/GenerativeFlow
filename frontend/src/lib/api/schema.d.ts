@@ -55,6 +55,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Preferences */
+        get: operations["read_preferences_api_preferences_get"];
+        /** Save Preferences */
+        put: operations["save_preferences_api_preferences_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/jobs": {
         parameters: {
             query?: never;
@@ -197,6 +215,25 @@ export interface components {
          * @enum {string}
          */
         JobStatus: "queued" | "running" | "cancelling" | "succeeded" | "cancelled" | "failed";
+        /**
+         * Language
+         * @enum {string}
+         */
+        Language: "fr" | "en";
+        /** PanelLayout */
+        PanelLayout: {
+            /** Width */
+            width: number;
+            /** Collapsed */
+            collapsed: boolean;
+        };
+        /** Preferences */
+        Preferences: {
+            language: components["schemas"]["Language"];
+            theme: components["schemas"]["Theme"];
+            left_panel: components["schemas"]["PanelLayout"];
+            right_panel: components["schemas"]["PanelLayout"];
+        };
         /** SystemInfo */
         SystemInfo: {
             /** Version */
@@ -212,6 +249,11 @@ export interface components {
             /** Log Dir */
             log_dir: string;
         };
+        /**
+         * Theme
+         * @enum {string}
+         */
+        Theme: "light" | "dark" | "system";
     };
     responses: never;
     parameters: never;
@@ -294,6 +336,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_preferences_api_preferences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preferences"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    save_preferences_api_preferences_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Preferences"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preferences"];
+                };
             };
             /** @description Default Response */
             default: {

@@ -1,17 +1,12 @@
 import type { Page } from "@playwright/test";
 
-import { expect, readCamera, type RunningApp, test } from "./fixtures";
+import { expect, open, readCamera, test } from "./fixtures";
 
 const status = (page: Page) => page.getByRole("region", { name: "État", exact: true });
 const progress = (page: Page) => page.getByRole("progressbar", { name: "Test du moteur" });
 const testButton = (page: Page) => page.getByRole("button", { name: "Tester le moteur" });
 
 const percent = async (page: Page) => Number(await progress(page).getAttribute("aria-valuenow"));
-
-async function open(app: RunningApp, page: Page) {
-  await page.goto(app.url);
-  await page.locator("[data-testid=viewer][data-camera]").waitFor();
-}
 
 async function startTest(page: Page) {
   await page.getByRole("button", { name: "À propos" }).click();
@@ -101,7 +96,7 @@ test("a killed computation is explained in less than 3 s, and can be started aga
 test("an engine that stops is announced, then found again without reloading the page", async ({ app, home }) => {
   await startTest(home);
   await home.evaluate(() => Object.assign(window, { sameDocument: true }));
-  app.stop();
+  await app.stop();
 
   const banner = home.getByRole("alert").filter({ hasText: "Le moteur ne répond plus" });
   await expect(banner).toBeVisible({ timeout: 5000 });

@@ -82,7 +82,7 @@ test("the view cube gives faces and corners", async ({ home }) => {
   await home.mouse.click(cube.x, cube.y - 20); // top face, seen from the starting corner
   await settled(home);
   expect((await readCamera(home)).polar).toBeCloseTo(0, 1);
-  await home.mouse.click(cube.x, cube.y + 26); // lower edge of the top face: between top and front
+  await home.mouse.click(cube.x, cube.y + 30); // lower edge of the top face: between top and front
   await settled(home);
   const edge = await readCamera(home);
   expect(edge.polar).toBeCloseTo(Math.PI / 4, 1);
@@ -92,8 +92,8 @@ test("the view cube gives faces and corners", async ({ home }) => {
   expect((await readCamera(home)).azimuth).toBeCloseTo(-Math.PI / 4, 1);
 });
 
-/** Half a diagonal of the view cube: the distance the mouse moves for one radian. */
-const CUBE_RADIUS = 62 / Math.SQRT2;
+/** From the centre of the view cube to the middle of an edge: the distance the mouse moves for one radian. */
+const CUBE_RADIUS = 43.7;
 
 async function dragCube(page: Page, dx: number, dy: number) {
   const { right, top } = await viewerCenter(page);

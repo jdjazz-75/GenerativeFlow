@@ -13,6 +13,8 @@
   --app-accent-soft: #dcebf8;
   --app-viewer-top: #eef1f5;
   --app-viewer-bottom: #cfd6de;
+  --app-cube: #ffffff;
+  --app-cube-shade: #b3bfcc;
   --app-grid: #aeb7c1;
   --app-grid-major: #86919d;
   --app-axis-x: #c2342d;
@@ -32,6 +34,8 @@
   --app-accent-soft: #23405a;
   --app-viewer-top: #3a414a;
   --app-viewer-bottom: #202429;
+  --app-cube: #606b77;
+  --app-cube-shade: #414a54;
   --app-grid: #56606b;
   --app-grid-major: #7a8591;
   --app-axis-x: #f0746c;

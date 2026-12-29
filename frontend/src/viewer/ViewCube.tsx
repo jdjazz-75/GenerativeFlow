@@ -1,14 +1,17 @@
 import type { ThreeEvent } from "@react-three/fiber";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BoxGeometry, EdgesGeometry } from "three";
 
-import { CUBE_SIZE as SIZE, type Direction, VIEW_DIRECTIONS } from "./navigation";
+import { CubeMaterial } from "./CubeMaterial";
+import { CUBE_SIZE, cubeGeometry, cubeZone, FACE_ZONE } from "./cubeShape";
+import type { Direction } from "./navigation";
 import { textTexture } from "./textTexture";
 import type { ThemeColors } from "./themeColors";
 
-const BORDER = 0.2 * SIZE;
-const MIDDLE = SIZE - 2 * BORDER;
+const GEOMETRY = cubeGeometry();
+const TEXT_HEIGHT = 16;
+const TEXT_WIDTH = 2 * FACE_ZONE;
+const TEXT_OFFSET = CUBE_SIZE / 2 + 0.2;
 
 /** Rotation that lays a text flat on each face, readable when Z is up. */
 const FACES = [
@@ -22,30 +25,42 @@ const FACES = [
 
 interface ViewCubeProps {
   colors: ThemeColors;
-  /** The left button went down on a part of the cube. */
+  /** The left button went down on a face, an edge or a corner of the cube. */
   onPress: (event: PointerEvent, direction: Direction) => void;
 }
 
-/** Cube of 26 parts to click, faces, edges and corners. It is also a handle that turns the view. */
+/** Playing die with 26 zones to click: faces, edges and corners. It is also a handle that turns the view. */
 export function ViewCube({ colors, onPress }: ViewCubeProps) {
   const { t } = useTranslation();
-  const outline = useMemo(() => new EdgesGeometry(new BoxGeometry(SIZE, SIZE, SIZE)), []);
+  const [hovered, setHovered] = useState<Direction | null>(null);
+
+  const onPointerMove = (event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    // During a drag, the zones pass under the mouse.
+    const next = event.buttons === 0 ? zoneUnderMouse(event) : null;
+    setHovered((previous) => (previous?.join() === next?.join() ? previous : next));
+  };
+  const onPointerDown = (event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    if (event.button === 0) onPress(event.nativeEvent, zoneUnderMouse(event));
+  };
   return (
     <group>
-      {VIEW_DIRECTIONS.map((direction) => (
-        <CubePart key={direction.join()} direction={direction} colors={colors} onPress={onPress} />
-      ))}
-      <lineSegments geometry={outline}>
-        <lineBasicMaterial color={colors["grid-major"]} toneMapped={false} />
-      </lineSegments>
+      <mesh
+        geometry={GEOMETRY}
+        onPointerMove={onPointerMove}
+        onPointerOut={() => setHovered(null)}
+        onPointerDown={onPointerDown}
+      >
+        <CubeMaterial colors={colors} hovered={hovered} />
+      </mesh>
       {FACES.map(({ key, position, rotation }) => {
-        const { texture, ratio } = textTexture(t(`viewer.faces.${key}`), colors.ink);
-        const height = Math.min(17, (SIZE * 0.88) / ratio);
-        const offset = SIZE / 2 + 0.4;
+        const { texture, ratio } = textTexture(t(`viewer.faces.${key}`), colors.ink, 500);
+        const height = Math.min(TEXT_HEIGHT, TEXT_WIDTH / ratio);
         return (
           <mesh
             key={key}
-            position={[position[0] * offset, position[1] * offset, position[2] * offset]}
+            position={[position[0] * TEXT_OFFSET, position[1] * TEXT_OFFSET, position[2] * TEXT_OFFSET]}
             rotation={[...rotation]}
             raycast={ignorePointer}
           >
@@ -58,31 +73,9 @@ export function ViewCube({ colors, onPress }: ViewCubeProps) {
   );
 }
 
-function ignorePointer() {
-  // The parts of the cube, behind the texts, receive the mouse.
-}
+const zoneUnderMouse = (event: ThreeEvent<PointerEvent>) =>
+  cubeZone(event.eventObject.worldToLocal(event.point.clone()));
 
-function CubePart({ direction, colors, onPress }: ViewCubeProps & { direction: Direction }) {
-  const [hovered, setHovered] = useState(false);
-  const size = direction.map((value) => (value === 0 ? MIDDLE : BORDER)) as [number, number, number];
-  const position = direction.map((value) => (value * (SIZE - BORDER)) / 2) as [number, number, number];
-  const onPointerMove = (event: ThreeEvent<PointerEvent>) => {
-    event.stopPropagation();
-    setHovered(event.buttons === 0); // during a drag, the parts pass under the mouse
-  };
-  const onPointerDown = (event: ThreeEvent<PointerEvent>) => {
-    event.stopPropagation();
-    if (event.button === 0) onPress(event.nativeEvent, direction);
-  };
-  return (
-    <mesh
-      position={position}
-      onPointerMove={onPointerMove}
-      onPointerOut={() => setHovered(false)}
-      onPointerDown={onPointerDown}
-    >
-      <boxGeometry args={size} />
-      <meshBasicMaterial color={hovered ? colors.accent : colors.surface} toneMapped={false} />
-    </mesh>
-  );
+function ignorePointer() {
+  // The cube, behind the texts, receives the mouse.
 }

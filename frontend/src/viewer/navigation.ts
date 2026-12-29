@@ -64,22 +64,6 @@ export const isSamePlacement = (a: GridPlacement, b: GridPlacement) =>
 export const graduations = (center: number, major: number) =>
   Array.from({ length: 15 }, (_, index) => center + (index - 7) * major).filter((value) => value !== 0);
 
-const AXIS_VALUES = [-1, 0, 1] as const;
-
-/** The 26 directions of the view cube: faces, edges and corners. */
-export const VIEW_DIRECTIONS: readonly Direction[] = AXIS_VALUES.flatMap((x) =>
-  AXIS_VALUES.flatMap((y) => AXIS_VALUES.map((z) => [x, y, z] as const)),
-).filter((direction) => direction.some((value) => value !== 0));
-
-/** Side of the view cube on screen, in pixels. */
-export const CUBE_SIZE = 62;
-
-/** Turn of the camera that keeps the edges of the view cube under a mouse moving by (dx, dy) pixels. */
-export function cubeTurn(dx: number, dy: number) {
-  const radius = CUBE_SIZE / Math.SQRT2; // from the axis of the cube to a vertical edge
-  return { azimuth: -dx / radius, polar: -dy / radius };
-}
-
 const FRONT = -Math.PI / 2;
 
 /** Where the camera stands to look from a direction. From above and below, X points right. */

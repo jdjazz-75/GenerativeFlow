@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: "e2e",
   outputDir: "e2e/.output",
   timeout: 20_000,
-  workers: 2,
+  workers: 3,
   fullyParallel: false,
   reporter: "list",
   use: {

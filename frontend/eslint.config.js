@@ -31,10 +31,12 @@ export default tseslint.config(
   {
     files: ["src/**/*.{ts,tsx}"],
     plugins: { "react-hooks": reactHooks },
-    rules: {
-      ...reactHooks.configs.recommended.rules,
-      "no-restricted-syntax": ["error", hardcodedText, hardcodedAttribute],
-    },
+    rules: reactHooks.configs.recommended.rules,
+  },
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx"],
+    rules: { "no-restricted-syntax": ["error", hardcodedText, hardcodedAttribute] },
   },
   { files: ["eslint.config.js"], ...tseslint.configs.disableTypeChecked },
 );

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { Tooltip } from "./Tooltip";
 
-const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-accent";
+export const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 interface ToolProps {
   icon: LucideIcon;
@@ -11,6 +11,8 @@ interface ToolProps {
   hint?: string;
   /** Set for a tool that stays on, such as a navigation mode. */
   pressed?: boolean;
+  /** Set for a button that opens a menu. */
+  expanded?: boolean;
   /** For a panel title or the status bar. */
   compact?: boolean;
   onClick: () => void;
@@ -20,15 +22,17 @@ const toolColors = (pressed: boolean | undefined) =>
   pressed ? "bg-accent-soft text-accent" : "text-ink hover:bg-hover";
 
 /** Icon alone. Its name is given by the tooltip and to screen readers. */
-export function IconButton({ icon: Icon, label, hint, pressed, compact = false, onClick }: ToolProps) {
+export function IconButton({ icon: Icon, label, hint, pressed, expanded, compact = false, onClick }: ToolProps) {
   return (
-    <Tooltip text={label} hint={hint}>
+    <Tooltip text={expanded ? undefined : label} hint={hint}>
       {(help) => (
         <button
           type="button"
           aria-label={label}
           aria-pressed={pressed}
-          className={`flex ${compact ? "size-6" : "size-8"} items-center justify-center rounded ${toolColors(pressed)} ${FOCUS}`}
+          aria-haspopup={expanded === undefined ? undefined : "menu"}
+          aria-expanded={expanded}
+          className={`flex ${compact ? "size-6" : "size-8"} items-center justify-center rounded ${toolColors(pressed ?? expanded)} ${FOCUS}`}
           onClick={onClick}
           {...help}
         >

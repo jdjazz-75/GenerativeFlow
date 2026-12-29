@@ -7,7 +7,8 @@ export interface TextTexture {
 }
 
 const cache = new Map<string, TextTexture>();
-const HEIGHT = 64;
+/** Exactly twice the size on screen, about 16 px: the reduction then keeps the thin strokes sharp. */
+const HEIGHT = Math.round(32 * Math.min(2, Math.max(1, window.devicePixelRatio)));
 
 /**
  * Text drawn with the system font. The usual 3D text components download their font from the
@@ -21,15 +22,15 @@ export function textTexture(text: string, color: string, weight = 600): TextText
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   if (!context) throw new Error("2D canvas unavailable");
-  const font = `${weight} ${HEIGHT * 0.7}px "Segoe UI", system-ui, sans-serif`;
+  const font = `${weight} ${HEIGHT * 0.7}px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`;
   context.font = font;
-  canvas.width = Math.ceil(context.measureText(text).width) + 12;
+  canvas.width = Math.ceil(context.measureText(text).width + HEIGHT / 4);
   canvas.height = HEIGHT;
   context.font = font; // resizing a canvas resets its state
   context.fillStyle = color;
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.fillText(text, canvas.width / 2, HEIGHT / 2 + 2);
+  context.fillText(text, canvas.width / 2, HEIGHT * 0.53);
 
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;

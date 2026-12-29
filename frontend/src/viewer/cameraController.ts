@@ -1,9 +1,9 @@
 import { type PerspectiveCamera, Sphere, Vector3 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
+import { cubeTurn } from "./cubeShape";
 import {
   createDoublePressDetector,
-  cubeTurn,
   type Direction,
   framingDistance,
   mouseButtonsFor,

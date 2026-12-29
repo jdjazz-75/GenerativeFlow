@@ -41,7 +41,8 @@ export function Viewer() {
       data-mode={mode}
       className="viewer relative h-full overflow-hidden"
     >
-      <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: 35 }}>
+      {/* By default, the view waits until the edge of a panel stops moving before it follows. */}
+      <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: 35 }} resize={{ debounce: 0 }}>
         <Scene container={container} />
       </Canvas>
       <div className="absolute top-2 right-32">
