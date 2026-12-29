@@ -5,17 +5,22 @@ import struct
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import cast
 
 import build123d as bd
 import numpy as np
-from nanocct.BRep import BRep_Tool
+from build123d.topology import downcast
+from nanocct.BRep import BRep_Builder, BRep_Tool
 from nanocct.BRepLib import BRepLib_ToolTriangulatedShape
 from nanocct.BRepMesh import BRepMesh_IncrementalMesh
 from nanocct.BRepTools import BRepTools
+from nanocct.Geom2d import Geom2d_Curve, Geom2d_Line, Geom2d_TrimmedCurve
+from nanocct.gp import gp_Dir2d, gp_Pnt2d
 from nanocct.IMeshTools import IMeshTools_MeshAlgoType, IMeshTools_Parameters
 from nanocct.Poly import Poly_Triangulation
 from nanocct.TopAbs import TopAbs_Orientation
 from nanocct.TopLoc import TopLoc_Location
+from nanocct.TopoDS import TopoDS_Shape
 
 from engine.geometry.faces import is_same_surface, revolution_surface
 
@@ -27,6 +32,8 @@ SIGNATURE = b"GFM1"
 FACES_PER_CHECKPOINT = 50
 MANY_EDGES = 50
 PLANE_AREA_TOLERANCE = 0.01
+FLAT_CURVE_DIGITS = 10
+"""Far more precise than the kernel itself (1e-7 mm), even over a part of one metre."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,6 +99,50 @@ def _mesh(solid: bd.Solid) -> None:
         if face.geom_type == bd.GeomType.PLANE and len(face.edges()) > MANY_EDGES:
             _mesh_pierced_plane(face)
     BRepMesh_IncrementalMesh(solid.wrapped, _mesh_parameters())
+    for face in solid.faces():
+        if BRep_Tool.Triangulation_s(face.wrapped, TopLoc_Location()) is None:
+            _round_flat_curves(face)
+            BRepMesh_IncrementalMesh(face.wrapped, _mesh_parameters())
+
+
+def _round_flat_curves(face: bd.Face) -> None:
+    """Remove rounding noise from the edges, as they are drawn on the unrolled surface.
+
+    Fusion does not write these curves: the kernel computes them while it reads the file. A seam that
+    leans by 1e-16 is enough for the mesher to give up on a cone, without saying so.
+    """
+    builder = BRep_Builder()
+    support = _oriented(face.wrapped, TopAbs_Orientation.TopAbs_FORWARD)
+    for edge in face.edges():
+        line = _oriented(edge.wrapped, TopAbs_Orientation.TopAbs_FORWARD)
+        curve = _rounded_line(BRep_Tool.CurveOnSurface_s(line, support)[0])
+        if curve is None:
+            continue
+        tolerance = BRep_Tool.Tolerance_s(line)
+        if not BRep_Tool.IsClosed_s(line, support):
+            builder.UpdateEdge(line, curve, support, tolerance)
+            continue
+        # A seam is drawn twice, once on each side of the unrolled surface.
+        back = _oriented(line, TopAbs_Orientation.TopAbs_REVERSED)
+        other = _rounded_line(BRep_Tool.CurveOnSurface_s(back, support)[0])
+        if other is not None:
+            builder.UpdateEdge(line, curve, other, support, tolerance)
+
+
+def _oriented[Shape: TopoDS_Shape](shape: Shape, orientation: TopAbs_Orientation) -> Shape:
+    return cast(Shape, downcast(shape.Oriented(orientation)))
+
+
+def _rounded_line(curve: Geom2d_Curve) -> Geom2d_Line | None:
+    while isinstance(curve, Geom2d_TrimmedCurve):
+        curve = curve.BasisCurve()
+    if not isinstance(curve, Geom2d_Line):
+        return None
+    point, direction = curve.Location(), curve.Direction()
+    return Geom2d_Line(
+        gp_Pnt2d(round(point.X(), FLAT_CURVE_DIGITS), round(point.Y(), FLAT_CURVE_DIGITS)),
+        gp_Dir2d(round(direction.X(), FLAT_CURVE_DIGITS), round(direction.Y(), FLAT_CURVE_DIGITS)),
+    )
 
 
 def _mesh_pierced_plane(face: bd.Face) -> None:

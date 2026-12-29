@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { IconButton } from "@/components/Button";
 
+import { usePick } from "./pickStore";
 import { useViewer } from "./viewerStore";
 
 const MODES = [
@@ -23,7 +24,10 @@ export function NavigationBar() {
         event.preventDefault(); // otherwise the browser moves the focus to its address bar
         useViewer.getState().controller?.fit();
       } else if (event.key === "Escape") {
-        useViewer.getState().setMode("select");
+        // One step at a time: leave the navigation mode, then the selection.
+        const { mode: current, setMode: change } = useViewer.getState();
+        if (current === "select") usePick.getState().clear();
+        else change("select");
       }
     };
     window.addEventListener("keydown", onKeyDown);

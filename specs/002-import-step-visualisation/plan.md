@@ -121,8 +121,8 @@ frontend/src/
 ├── features/model/          ImportButton, DropZone, ImportNotice, UnitNotice, SolidChoicePanel, PartInfo,
 │                            HoleList et SelectionInfo (US2)
 ├── viewer/                  PartView, useShownPart, partGeometry, ranges, pickStore, SectionPlane (US3)
-└── components/              Notice, ContextMenu (US4)
-frontend/e2e/                model.spec.ts, selection.spec.ts, parts.ts (pièces générées)
+└── components/              Notice, Facts, Section, ContextMenu (US4)
+frontend/e2e/                model.spec.ts, selection.spec.ts, parts.ts (pièces générées), bigPart.ts (500 000 triangles)
 ```
 
 **Structure Decision**: structure de `CLAUDE.md`. Ce que la feature 004 réutilisera (pièce en cours, sélection, vue) va dans `lib/` et `viewer/`. Ce qui est propre à l'étape Modèle va dans `features/model/`.

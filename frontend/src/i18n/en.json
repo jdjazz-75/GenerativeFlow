@@ -204,6 +204,32 @@
       "faces": "Faces",
       "holes": "Holes",
       "ignored": "The file also holds surfaces or curves. Only the solid was imported."
+    },
+    "area_value": "{{area}} mm²",
+    "selection": {
+      "title": "Selection",
+      "empty": "Click a face or a hole. Ctrl + click to add or remove one, Esc to clear everything.",
+      "kind": "Type",
+      "kinds": {
+        "plane": "Plane",
+        "cylinder": "Cylinder",
+        "other": "Other",
+        "hole": "Hole"
+      },
+      "diameter": "Diameter",
+      "length": "Length",
+      "area": "Area",
+      "count": "Items",
+      "total_area": "Total area"
+    },
+    "holes": {
+      "title": "Holes ({{total}})",
+      "none": "No hole was found in this part.",
+      "group": "Ø {{diameter}} mm",
+      "times": "× {{number}}",
+      "hole": "Hole {{number}}",
+      "expand": "Show the {{diameter}} mm holes",
+      "collapse": "Hide the {{diameter}} mm holes"
     }
   }
 }

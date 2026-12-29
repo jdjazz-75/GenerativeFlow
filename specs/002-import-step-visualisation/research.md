@@ -33,6 +33,7 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 
 - **Décision** : `BRepMesh_IncrementalMesh`, 0,05 mm et 0,2 rad, algorithme par défaut. **Delabella** sert seulement aux faces planes de plus de 50 arêtes, et son résultat est contrôlé : si l'aire des triangles n'est pas celle de la face, l'algorithme par défaut la refait. Normales calculées sur la surface exacte.
 - **Pourquoi** : une plaque de 484 perçages contient deux faces planes à 484 contours. L'algorithme par défaut y passe un temps quadratique.
+- **Face oubliée** : une face laissée sans triangle est refaite après avoir arrondi à 1e-10 les courbes de ses arêtes, vues sur la surface dépliée. Fusion n'écrit pas ces courbes ; le noyau les recalcule à la lecture, avec du bruit. Sur une vraie pièce, une couture inclinée de 5e-16 suffisait pour que le mailleur abandonne le cône d'un chanfrein, sans erreur, avec tous ses algorithmes. Les autres faces ne bougent pas, et le maillage reste fermé. Coût du contrôle : 2 ms pour 490 faces.
 - **Écarté** : Delabella pour toute la pièce. Sur la chape de test, il laisse deux faces planes sans aucun triangle, et n'annonce aucune erreur.
 
 | Pièce | Algorithme | Durée | Triangles | Écart de volume | Arêtes ouvertes |
@@ -96,6 +97,9 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 
 - **Décision** : une géométrie fusionnée, une couleur par sommet. Survoler ou sélectionner réécrit les couleurs de la plage concernée, et seule cette partie est renvoyée à la carte graphique.
 - **Pourquoi** : les sommets ne sont jamais partagés entre deux faces, donc une plage de sommets suffit. Aucun programme graphique à écrire, et le changement de thème suit le même chemin.
+- **Désignation** : le perçage entier, ou la face seule. Les numéros choisis portent l'identifiant de la pièce : une nouvelle pièce repart sans sélection, sans rien avoir à vider.
+- **Échap** : une étape à la fois. Quitte d'abord le mode de navigation, puis vide la sélection.
+- **Mesuré** avec 500 000 triangles en 500 faces : 60 images/s en tournant la vue, surbrillance affichée en 33 ms, 34 ms au pire.
 - **Face sous le curseur** : three-mesh-bvh en mode `indirect`. Par défaut, il réordonne les triangles, ce qui casserait la table des plages. La face est trouvée par recherche dichotomique.
 - **Transparent** : matériau translucide, arêtes visibles. Le clic prend toujours la face la plus proche.
 - **Lumière** : attachée à la caméra, pour qu'aucune face ne soit noire. Placée hors du repère de la pièce : une lumière directionnelle vise l'origine du monde.

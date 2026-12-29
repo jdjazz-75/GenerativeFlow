@@ -204,6 +204,32 @@
       "faces": "Faces",
       "holes": "Perçages",
       "ignored": "Le fichier contient aussi des surfaces ou des courbes. Seul le solide a été importé."
+    },
+    "area_value": "{{area}} mm²",
+    "selection": {
+      "title": "Sélection",
+      "empty": "Cliquez sur une face ou un perçage. Ctrl + clic pour en ajouter ou en retirer, Échap pour tout enlever.",
+      "kind": "Type",
+      "kinds": {
+        "plane": "Plan",
+        "cylinder": "Cylindre",
+        "other": "Autre",
+        "hole": "Perçage"
+      },
+      "diameter": "Diamètre",
+      "length": "Longueur",
+      "area": "Aire",
+      "count": "Éléments",
+      "total_area": "Aire totale"
+    },
+    "holes": {
+      "title": "Perçages ({{total}})",
+      "none": "Aucun perçage reconnu dans cette pièce.",
+      "group": "Ø {{diameter}} mm",
+      "times": "× {{number}}",
+      "hole": "Perçage {{number}}",
+      "expand": "Voir les perçages de {{diameter}} mm",
+      "collapse": "Masquer les perçages de {{diameter}} mm"
     }
   }
 }

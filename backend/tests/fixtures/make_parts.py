@@ -1,5 +1,8 @@
 """STEP files used by the tests, built with the CAD kernel instead of being stored in the repository.
 
+One exception, next to this file: noisy_countersink.step, cut out of a part exported by Fusion. Its
+rounding noise makes the mesher fail, and could not be reproduced with a generated part.
+
 .venv\\Scripts\\python.exe tests\\fixtures\\make_parts.py FOLDER
 """
 

@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 
-import { api, ApiError, type Part, type SolidChoice } from "@/lib/api/client";
+import { api, ApiError, type Hole, type Part, type SolidChoice } from "@/lib/api/client";
 import { useModel } from "@/lib/model/useModel";
 
 import { PartGeometry } from "./partGeometry";
@@ -10,6 +10,8 @@ export interface ShownPart {
   id: string;
   origin: [number, number, number];
   geometry: PartGeometry;
+  /** Whose faces are designated together. */
+  holes: readonly Hole[];
   /** Several solids, one of which must be chosen. */
   isChoice: boolean;
 }
@@ -37,13 +39,14 @@ export function useShownPart(): ShownPart | null {
 
   const shown = useMemo(() => {
     if (!loaded) return null;
-    const isChoice = "solids" in loaded.content;
-    const pieces = "solids" in loaded.content ? loaded.content.solids : loaded.content.faces;
+    const { content, buffer } = loaded;
+    const isChoice = "solids" in content;
+    const pieces = isChoice ? content.solids : content.faces;
     const geometry = new PartGeometry(
-      loaded.buffer,
+      buffer,
       pieces.map((piece) => piece.mesh),
     );
-    return { id: loaded.content.id, origin: loaded.content.origin_mm, geometry, isChoice };
+    return { id: content.id, origin: content.origin_mm, geometry, isChoice, holes: isChoice ? [] : content.holes };
   }, [loaded]);
 
   useEffect(() => () => shown?.geometry.dispose(), [shown]);

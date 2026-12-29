@@ -12,6 +12,8 @@ export type ModelState = components["schemas"]["ModelState"];
 export type Part = components["schemas"]["Part"];
 export type SolidChoice = components["schemas"]["SolidChoice"];
 export type SolidCandidate = components["schemas"]["SolidCandidate"];
+export type Face = components["schemas"]["Face"];
+export type Hole = components["schemas"]["Hole"];
 export type MeshRange = components["schemas"]["MeshRange"];
 type UnitCorrection = components["schemas"]["UnitCorrection"];
 

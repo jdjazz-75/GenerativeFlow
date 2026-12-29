@@ -1,7 +1,9 @@
 import { useTranslation } from "react-i18next";
 
+import { Section } from "@/components/Section";
 import { SidePanel } from "@/components/SidePanel";
 import { PartInfo } from "@/features/model/PartInfo";
+import { SelectionInfo } from "@/features/model/SelectionInfo";
 import { useModel } from "@/lib/model/useModel";
 
 export function PropertiesPanel() {
@@ -9,7 +11,16 @@ export function PropertiesPanel() {
   const { part } = useModel();
   return (
     <SidePanel side="right" title={t("layout.properties")}>
-      {part ? <PartInfo part={part} /> : <p className="text-muted">{t("properties.empty_text")}</p>}
+      {part ? (
+        <>
+          <PartInfo part={part} />
+          <Section title={t("model.selection.title")}>
+            <SelectionInfo part={part} />
+          </Section>
+        </>
+      ) : (
+        <p className="text-muted">{t("properties.empty_text")}</p>
+      )}
     </SidePanel>
   );
 }

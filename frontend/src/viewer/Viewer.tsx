@@ -13,6 +13,7 @@ import { GroundGrid } from "./GroundGrid";
 import { gridPlacement, isSamePlacement } from "./navigation";
 import { NavigationBar } from "./NavigationBar";
 import { PartView } from "./PartView";
+import { usePick } from "./pickStore";
 import { type ThemeColors, useThemeColors } from "./themeColors";
 import { type ShownPart, useShownPart } from "./useShownPart";
 import { ViewCube } from "./ViewCube";
@@ -30,6 +31,11 @@ export function Viewer() {
   const mode = useViewer((state) => state.mode);
   const [lost, setLost] = useState(false);
   const part = useShownPart();
+  const onMissed = (event: MouseEvent) => {
+    // Also called for the right button. With Ctrl, the user aims at something to add.
+    const isPlainClick = event.type === "click" && !event.ctrlKey;
+    if (isPlainClick && mode === "select" && !part?.isChoice) usePick.getState().clear();
+  };
 
   if (!available) {
     return (
@@ -53,6 +59,7 @@ export function Viewer() {
         camera={{ fov: 35 }}
         resize={{ debounce: 0 }}
         raycaster={{ firstHitOnly: true }}
+        onPointerMissed={onMissed}
       >
         <Scene container={container} part={part} />
         <ContextWatch onChange={setLost} />

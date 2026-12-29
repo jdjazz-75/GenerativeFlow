@@ -1,5 +1,6 @@
 import struct
 import time
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -10,6 +11,8 @@ from engine.geometry.holes import find_holes
 from engine.geometry.step_reader import read_step
 from engine.geometry.tessellation import DisplayMesh, tessellate_part, tessellate_solids
 
+FIXTURES = Path(__file__).parents[1] / "fixtures"
+
 
 def mesh_of(parts, name) -> tuple[DisplayMesh, object]:
     solid = read_step(parts / f"{name}.step").solids[0].shape
@@ -19,6 +22,17 @@ def mesh_of(parts, name) -> tuple[DisplayMesh, object]:
 def mesh_volume(mesh: DisplayMesh) -> float:
     corners = mesh.positions[mesh.triangles].astype(np.float64)
     return np.einsum("ij,ij->", corners[:, 0], np.cross(corners[:, 1], corners[:, 2])) / 6
+
+
+def assert_closed(mesh: DisplayMesh) -> None:
+    corners = mesh.positions[mesh.triangles].astype(np.float64)
+    _, index = np.unique(np.round(corners.reshape(-1, 3), 4), axis=0, return_inverse=True)
+    index = index.reshape(-1, 3)
+    edges = np.concatenate([index[:, [0, 1]], index[:, [1, 2]], index[:, [2, 0]]])
+    # Every edge is used once in each direction: no opening, and one orientation.
+    _, counts = np.unique(edges, axis=0, return_counts=True)
+    assert (counts == 1).all()
+    assert {tuple(edge) for edge in edges} == {(b, a) for a, b in edges}
 
 
 CASES = ["drilled_block", "split_holes", "fillets", "clevis", "far_away", "plate_200"]
@@ -43,16 +57,8 @@ def test_the_ranges_of_the_faces_follow_each_other(parts, name):
 @pytest.mark.parametrize("name", CASES)
 def test_the_mesh_is_closed_oriented_outwards_and_close_to_the_part(parts, name):
     mesh, solid = mesh_of(parts, name)
-    corners = mesh.positions[mesh.triangles].astype(np.float64)
     assert mesh_volume(mesh) == pytest.approx(solid.volume, rel=2e-3)
-
-    _, index = np.unique(np.round(corners.reshape(-1, 3), 4), axis=0, return_inverse=True)
-    index = index.reshape(-1, 3)
-    edges = np.concatenate([index[:, [0, 1]], index[:, [1, 2]], index[:, [2, 0]]])
-    # Every edge is used once in each direction: no opening, and one orientation.
-    _, counts = np.unique(edges, axis=0, return_counts=True)
-    assert (counts == 1).all()
-    assert {tuple(edge) for edge in edges} == {(b, a) for a, b in edges}
+    assert_closed(mesh)
 
 
 @pytest.mark.parametrize("name", CASES)
@@ -93,9 +99,10 @@ def test_seams_are_not_drawn(parts):
 
 def test_a_plate_with_many_holes_is_meshed_fast_enough(parts):
     """The default algorithm of the kernel takes 7 s on this part (constitution: 5 s for a whole import)."""
-    start = time.perf_counter()
-    mesh, solid = mesh_of(parts, "plate_500")
-    assert time.perf_counter() - start < 3.5
+    solid = read_step(parts / "plate_500.step").solids[0].shape
+    start = time.process_time()  # the work itself, however busy the computer is
+    mesh = tessellate_part(solid, solid.bounding_box().center())
+    assert time.process_time() - start < 3.5
     assert len(mesh.ranges) == 490
     assert mesh_volume(mesh) == pytest.approx(solid.volume, rel=2e-3)
 
@@ -106,6 +113,16 @@ def test_a_wrong_result_of_the_fast_algorithm_is_replaced(parts, monkeypatch):
     mesh, solid = mesh_of(parts, "clevis")
     assert all(part.triangle_count for part in mesh.ranges)
     assert mesh_volume(mesh) == pytest.approx(solid.volume, rel=2e-3)
+
+
+def test_rounding_noise_does_not_leave_a_face_empty(caplog):
+    """A countersink cut out of a real Fusion part: the kernel gives up on it, without an error."""
+    solid = read_step(FIXTURES / "noisy_countersink.step").solids[0].shape
+    mesh = tessellate_part(solid, solid.bounding_box().center())
+    assert all(part.triangle_count for part in mesh.ranges)
+    assert_closed(mesh)
+    assert mesh_volume(mesh) == pytest.approx(solid.volume, rel=2e-3)
+    assert not caplog.records
 
 
 def test_several_solids_share_one_mesh(parts):

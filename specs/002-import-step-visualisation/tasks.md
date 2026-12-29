@@ -81,17 +81,17 @@
 
 ### Tests
 
-- [ ] T028 [P] [US2] Tests Vitest dans `frontend/src/lib/model/selection.test.ts` : clic, Ctrl + clic, perçage entier, vidage, nombre d'éléments et aire totale, groupes par diamètre à 0,01 mm près
-- [ ] T029 [P] [US2] Tests dans `frontend/src/features/model/SelectionInfo.test.tsx` et `HoleList.test.tsx` : plan, cylindre, autre, perçage, plusieurs éléments, pièce sans perçage, liste et vue synchronisées
-- [ ] T030 [P] [US2] Parcours Playwright dans `frontend/e2e/selection.spec.ts` : clic sur un perçage de 5 mm et diamètre affiché, demi-cylindres pris ensemble, Ctrl + clic, Échap, clic dans le vide, navigation sans effet sur la sélection, clic sur le cube de vue sans effet, liste vers vue et vue vers liste, moteur arrêté
+- [X] T028 [P] [US2] Tests Vitest dans `frontend/src/lib/model/selection.test.ts` : clic, Ctrl + clic, perçage entier, vidage, nombre d'éléments et aire totale, groupes par diamètre à 0,01 mm près
+- [X] T029 [P] [US2] Tests dans `frontend/src/features/model/SelectionInfo.test.tsx` et `HoleList.test.tsx` : plan, cylindre, autre, perçage, plusieurs éléments, pièce sans perçage, liste et vue synchronisées
+- [X] T030 [P] [US2] Parcours Playwright dans `frontend/e2e/selection.spec.ts` : clic sur un perçage de 5 mm et diamètre affiché, demi-cylindres pris ensemble, Ctrl + clic, Échap, clic dans le vide, navigation sans effet sur la sélection, clic sur le cube de vue sans effet, liste vers vue et vue vers liste, moteur arrêté
 
 ### Implémentation
 
-- [ ] T031 [US2] Créer `frontend/src/lib/model/selection.ts` : éléments désignés (face ou perçage entier), règles de clic, regroupement selon `Hole.diameter_mm` et `Hole.faces` de `data-model.md`
-- [ ] T032 [US2] Relier `frontend/src/viewer/PartView.tsx` et `NavigationBar.tsx` à la sélection : seuil de mouvement, clic ignoré dans un mode de navigation, Échap
-- [ ] T033 [P] [US2] Créer `frontend/src/features/model/SelectionInfo.tsx` et l'afficher dans `PropertiesPanel.tsx`
-- [ ] T034 [P] [US2] Créer `frontend/src/features/model/HoleList.tsx` et l'afficher dans `BrowserPanel.tsx`
-- [ ] T035 [US2] Mesurer la fluidité avec 500 000 triangles, survol compris (SC-007, SC-008), dans `frontend/e2e/selection.spec.ts`
+- [X] T031 [US2] Créer `frontend/src/lib/model/selection.ts` : éléments désignés (face ou perçage entier), règles de clic, regroupement selon `Hole.diameter_mm` et `Hole.faces` de `data-model.md`
+- [X] T032 [US2] Relier `frontend/src/viewer/PartView.tsx` et `NavigationBar.tsx` à la sélection : seuil de mouvement, clic ignoré dans un mode de navigation, Échap
+- [X] T033 [P] [US2] Créer `frontend/src/features/model/SelectionInfo.tsx` et l'afficher dans `PropertiesPanel.tsx`
+- [X] T034 [P] [US2] Créer `frontend/src/features/model/HoleList.tsx` et l'afficher dans `BrowserPanel.tsx`
+- [X] T035 [US2] Mesurer la fluidité avec 500 000 triangles, survol compris (SC-007, SC-008), dans `frontend/e2e/selection.spec.ts`
 
 **Checkpoint**: chaque face se désigne. Arrêt pour essai.
 
