@@ -27,6 +27,7 @@ Résultat attendu : branche `005-analyse-statique` et `specs/005-analyse-statiqu
 ```text
 /speckit-plan Rédige en français. Respecte la pile technique de la constitution et réutilise le code existant avant d'en créer. Orientations :
 - Partir de prototypes/solver_multigrid.py : éléments cubiques, produit matrice-vecteur sans assemblage (Numba, 8 couleurs), gradient conjugué préconditionné par multigrille géométrique. Réécrire proprement dans engine/fem, avec des tests, sans importer le prototype.
+- Compilation Numba, reportée de la feature 001 : compiler les noyaux en arrière-plan dans le processus de calcul au premier lancement, avec cache sur disque, sans retarder l'affichage de l'interface. Le nombre de fils est déjà limité à (fils - 2) dans app/jobs/worker.py, avant tout import du moteur.
 - Fixations par ressorts raides et non par élimination : c'est ce qui rend la multigrille fiable avec de petits perçages. Raideur du prototype : 1000 x E x h.
 - Dimensions de grille multiples de 16 pour permettre 4 à 5 niveaux.
 - Voxelisation par lancer de rayons en colonnes (prototypes/step_pipeline.py, fonction voxelize). Décaler les rayons d'une fraction infime pour ne pas toucher les arêtes.

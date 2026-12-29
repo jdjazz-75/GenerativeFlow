@@ -69,7 +69,7 @@ Versions vérifiées le 2026-12-29 sur la machine de référence (Python 3.13.16
 - **Sélection sur le cube** : teinte claire qui s'estompe vers le milieu de la zone, avec un liseré d'environ un pixel. Les zones des coins s'arrêtent là où finit le biseau.
 - **Lisibilité du cube** : la lumière est fixe par rapport à l'écran et reste entre deux couleurs du thème, `--app-cube` et `--app-cube-shade`, choisies pour garder un contraste d'au moins 4,5 avec le nom des faces.
 - **Glisser le cube** : même rotation que Maj + bouton du milieu, avec Z toujours vertical, mais réglée pour que l'arête saisie reste sous le curseur (environ 70 px de souris pour un quart de tour). Moins de 3 px de mouvement compte comme un clic. `OrbitControls` est suspendu pendant le geste : en mode « Tourner », la vue tournerait deux fois.
-- **Grille** : pas adaptatif (1, 5, 10, 50, 100 mm…) selon la distance, avec graduations chiffrées.
+- **Grille** : pas adaptatif (1, 2, 5, 10, 20, 50 mm…) selon la distance, avec graduations chiffrées.
 - **Textes 3D** : dessinés sur un canevas avec la police système. Le composant `Text` de drei télécharge une police sur internet, ce qui violerait FR-007.
 - **Double-clic du milieu** : détecté par l'intervalle entre deux appuis ; l'événement `dblclick` ne concerne que le bouton gauche.
 - **Rendu à la demande** : aucune image calculée quand rien ne bouge.
@@ -89,4 +89,6 @@ Versions vérifiées le 2026-12-29 sur la machine de référence (Python 3.13.16
 ## R13. Tests
 
 - **Décision** : Playwright pilote Edge, déjà présent sur Windows, au lieu de télécharger un navigateur. Il teste la version construite, servie par `python -m app` avec un dossier de données temporaire.
+- **Parcours en parallèle** : trois applications de test tournent ensemble sur les ports 8421 à 8430. Une seule à la fois peut démarrer, être arrêtée ou se fermer ; sinon, une page se reconnecte à l'application d'un autre parcours (constaté).
+- **Couverture** : le processus de calcul est arrêté d'un coup, donc jamais mesuré. `engine/` a ses propres tests, par appel direct.
 - **Variables d'environnement** : `GENERATIVEFLOW_DATA_DIR` et `GENERATIVEFLOW_NO_BROWSER`.

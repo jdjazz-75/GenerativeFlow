@@ -1,6 +1,8 @@
 import json
 import os
 
+import pytest
+
 
 def _events(client):
     with client.stream("GET", "/api/events") as response:
@@ -38,6 +40,7 @@ def test_job_runs_in_the_worker_and_reports_progress(start_server):
     assert jobs[-1]["result"]["threads"] == "3"
 
 
+@pytest.mark.slow
 def test_silence_is_filled_by_heartbeats(server):
     events = _events(server.client)
     assert [next(events)["job"] for _ in range(3)] == [None, None, None]

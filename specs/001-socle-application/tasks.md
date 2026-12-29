@@ -173,9 +173,9 @@
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T053 Passer tous les contrôles de `quickstart.md` : tests rapides et lents, ruff, mypy, typecheck, lint, `check:api`, build, e2e ; vérifier les couvertures visées par la constitution
-- [ ] T054 Mettre à jour la documentation : `README.md`, `CLAUDE.md` (commandes, port 8421, pièges rencontrés : Vitest échoue si le dossier courant commence par `c:` en minuscule ; délai de redimensionnement du `Canvas`, R10), `backend/CLAUDE.md`, `frontend/CLAUDE.md`, et reporter la compilation Numba dans `features/005-analyse-statique/speckit.md`
-- [ ] T055 Rejouer `specs/001-socle-application/quickstart.md` en entier et noter les mesures obtenues
+- [X] T053 Passer tous les contrôles de `quickstart.md` : tests rapides et lents, ruff, mypy, typecheck, lint, `check:api`, build, e2e ; vérifier les couvertures visées par la constitution
+- [X] T054 Mettre à jour la documentation : `README.md`, `CLAUDE.md` (commandes, port 8421, pièges rencontrés : Vitest échoue si le dossier courant commence par `c:` en minuscule ; délai de redimensionnement du `Canvas`, R10), `backend/CLAUDE.md`, `frontend/CLAUDE.md`, et reporter la compilation Numba dans `features/005-analyse-statique/speckit.md`
+- [X] T055 Rejouer `specs/001-socle-application/quickstart.md` en entier et noter les mesures obtenues
 
 ---
 

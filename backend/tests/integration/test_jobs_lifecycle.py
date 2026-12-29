@@ -57,6 +57,7 @@ def test_cancelled_job_stops_and_keeps_its_worker(scenarios):
     assert _worker_pid(server, run) == pid
 
 
+@pytest.mark.slow
 def test_deaf_job_is_stopped_by_force_in_less_than_two_seconds(scenarios):
     server, run = scenarios
     pid = _worker_pid(server, run)

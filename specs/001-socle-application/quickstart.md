@@ -50,3 +50,28 @@ Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
 ```
 
 Le processus de calcul est celui dont la commande contient `spawn_main`. L'arrêter : `Stop-Process -Id <numéro> -Force`.
+
+## Mesures du 2026-12-29
+
+Machine de référence (Ryzen AI 7 350, Windows 11). Les contrôles 1 à 3 et 5 à 10 ont été rejoués par script avec le vrai `start.bat`, le contrôle 4 par les parcours Playwright.
+
+| # | Attendu | Obtenu |
+|---|---|---|
+| `install.bat`, copie neuve du dépôt | Installation terminée | 51 s, dans un dossier avec espace et accent |
+| 1 | Moins de 10 s | 1,8 s |
+| 2 | Une seule fenêtre | Second onglet en 0,8 s, aucun processus de plus |
+| 3 | Port 8422 annoncé | Oui, et navigateur ouvert dessus |
+| 4 | Gestes de Fusion | Oui, dans Edge et Chrome |
+| 5 | Moins de 2 s | 0,13 s |
+| 6 | Moins de 3 s | 0,03 s, puis un nouveau test aboutit |
+| 7 | Moins de 5 s | 1,3 s, vue 3D utilisable |
+| 8 | Reconnexion seule | 1,9 s après le double-clic, sans recharger la page |
+| 9 | Tout est conservé | Oui, aucun texte français |
+| 10 | Aucun processus | Tout est arrêté 0,1 s après la fermeture |
+
+- **API pendant un calcul** (moins de 200 ms) : réponse la plus lente en 3,5 ms, processeur chargé à 90 %.
+- **Vue 3D pendant un traitement** (au moins 30 images/s) : 60 images/s dans Edge, 54 dans Chrome.
+- **Tests** : 69 rapides et 10 lents pour le backend, 62 pour l'interface, 33 parcours dans Edge et dans Chrome.
+- **Couverture par les tests rapides** : `engine/` 100 % (85 % visés), `app/` 82 % (75 % visés).
+- **Firefox 162** : affichage, cube de vue, gestes, thème, langue et suivi d'un traitement contrôlés par script, sans les 33 parcours.
+- **Non contrôlé** : un vrai changement de thème dans les réglages de Windows (simulé dans Edge).
