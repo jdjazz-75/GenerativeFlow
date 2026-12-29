@@ -22,16 +22,17 @@ En cas de contradiction : constitution, puis spec de la feature, puis ce fichier
 
 ```text
 backend/
-  app/        API FastAPI : api/, schemas/, services/, jobs/, core/
+  app/        API FastAPI : api/, schemas/, services/, jobs/, core/ ; launcher/ (démarrage), tools/ (export OpenAPI)
   engine/     moteur pur : geometry/, fem/, topopt/, validation/
   tests/      unit/, integration/, validation/ (cas de référence), fixtures/
 frontend/src/
   app/        disposition, étapes
-  features/   un dossier par domaine (model, study, solve, result, export)
+  features/   un dossier par domaine (system, jobs, preferences ; puis model, study, solve, result, export)
   viewer/     vue 3D
   components/ composants d'interface réutilisables
-  lib/api/    client et types générés
+  lib/        api/ (client et types générés), engine/ (état du moteur), preferences/, format/
   i18n/       fr.json, en.json
+frontend/e2e/ parcours Playwright dans Edge
 prototypes/   preuves de faisabilité, à lire mais jamais à importer
 ```
 
@@ -39,17 +40,25 @@ Sens des dépendances : `frontend → API → services → engine`. `engine/` n'
 
 ## Commandes
 
-Disponibles à partir de la feature 001. À tenir à jour quand elles changent.
+À tenir à jour quand elles changent.
 
 ```powershell
-.\start.bat                                                # application complète
+.\install.bat                                              # installer, ou mettre à jour après un changement
+.\start.bat                                                # application complète (port 8421, sinon 8422 à 8430)
 cd backend; .\.venv\Scripts\Activate.ps1                   # environnement Python
-uvicorn app.main:app --reload --host 127.0.0.1             # API seule (dans backend/)
+uvicorn --factory app.main:create_app --reload --port 8421 # API seule (dans backend/)
 pytest -m "not slow"                                       # tests rapides
-pytest tests/validation                                    # cas de référence du moteur
+pytest -m slow                                             # lancement réel et plantages (interface construite)
+pytest tests/validation                                    # cas de référence du moteur (à partir de la 005)
 ruff check . ; ruff format --check . ; mypy app engine     # qualité Python
-npm run dev | test | typecheck | lint | build | gen:api    # dans frontend/
+npm run dev                                                # dans frontend/ : port 5173, relaie /api vers 8421
+npm run test | typecheck | lint | build                    # dans frontend/
+npm run gen:api | check:api                                # types de l'API : les générer, vérifier qu'ils sont à jour
+npm run build ; npm run e2e                                # parcours dans Edge, sur la version construite
 ```
+
+Pour ne pas toucher aux données de l'utilisateur pendant un essai : `GENERATIVEFLOW_DATA_DIR` (autre dossier) et
+`GENERATIVEFLOW_NO_BROWSER=1` (pas d'onglet).
 
 Avant de déclarer une tâche terminée : tests rapides, qualité Python et `npm run typecheck` au vert.
 Si `engine/fem` ou `engine/topopt` a changé : `pytest tests/validation` en plus.
@@ -65,7 +74,18 @@ Si `engine/fem` ou `engine/topopt` a changé : `pytest tests/validation` en plus
 
 ## Pièges déjà rencontrés
 
+Développement :
+
+- **Vitest et Playwright** : dossier courant avec `C:` en majuscule. Avec `c:`, comme dans certains terminaux, Vitest échoue sur tous les fichiers.
+- **Tests de lancement et parcours e2e** : jamais pendant `npm run build`, qui vide `frontend/dist`. Jamais les deux à la fois : ils utilisent les mêmes ports.
+- **Après une fusion ou un changement de branche** : les dates des fichiers changent, et `start.bat` peut demander `install.bat`. C'est normal.
+- **Port occupé** : Windows laisse ouvrir `127.0.0.1:port` même si un autre logiciel écoute sur `0.0.0.0:port`. Passer par `app/launcher/ports.py`.
+- **Couverture** : le code exécuté dans le processus de calcul n'est pas mesuré. Tester `engine/` directement.
 - **TypeScript** : rester en 5.9. `openapi-typescript` 7 et `typescript-eslint` 8 refusent la version 7.
+- **jsdom** : rester en 29. Les versions 30 et 31 refusent Node 22.17.
+
+Moteur, constatés dans les prototypes :
+
 - **Fixations** : ressorts raides, pas d'élimination de degrés de liberté, sinon les petits perçages disparaissent des grilles grossières.
 - **Marching cubes** : passer de `[z, y, x]` à `(x, y, z)` retourne les triangles. Vérifier que le volume est positif.
 - **Voxelisation** : décaler légèrement les rayons, sinon ils passent pile sur les arêtes.

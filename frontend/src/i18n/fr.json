@@ -1,0 +1,148 @@
+{
+  "layout": {
+    "app_bar": "Application",
+    "steps": "Étapes",
+    "ribbon": "Outils",
+    "browser": "Navigateur",
+    "viewer": "Vue 3D",
+    "properties": "Propriétés",
+    "status": "État"
+  },
+  "steps": {
+    "model": "Modèle",
+    "study": "Étude",
+    "solve": "Calcul",
+    "result": "Résultat",
+    "export": "Export",
+    "blocked": {
+      "study": "Il faut d'abord un modèle.",
+      "solve": "Il faut d'abord une étude.",
+      "result": "Il faut d'abord lancer un calcul.",
+      "export": "Il faut d'abord un résultat."
+    }
+  },
+  "ribbon": {
+    "display": "Affichage"
+  },
+  "browser": {
+    "empty_title": "Aucun modèle",
+    "empty_text": "Le contenu du projet s'affichera ici. L'import de fichiers STEP arrive dans la prochaine version."
+  },
+  "properties": {
+    "empty_text": "Les détails de l'élément sélectionné s'afficheront ici."
+  },
+  "status": {
+    "grid": "Grille : {{step}} mm"
+  },
+  "viewer": {
+    "navigation": "Navigation",
+    "orbit": "Tourner",
+    "pan": "Déplacer",
+    "zoom": "Zoomer",
+    "fit": "Cadrer tout",
+    "home": "Vue de départ",
+    "grid": "Grille",
+    "hints": {
+      "orbit": "Maj + bouton du milieu",
+      "pan": "Bouton du milieu",
+      "zoom": "Molette",
+      "fit": "F6, ou double-clic du milieu",
+      "grid": "Afficher ou masquer la grille au sol"
+    },
+    "faces": {
+      "top": "HAUT",
+      "bottom": "BAS",
+      "front": "AVANT",
+      "back": "ARRIÈRE",
+      "left": "GAUCHE",
+      "right": "DROITE"
+    },
+    "unavailable": "La vue 3D ne peut pas s'afficher dans ce navigateur. Activez l'accélération matérielle dans ses réglages, ou ouvrez l'application avec Edge, Chrome ou Firefox à jour.",
+    "lost": "La vue 3D est interrompue : la carte graphique a redémarré ou ne répond plus. La vue revient en général d'elle-même ; sinon, rechargez la page avec F5."
+  },
+  "engine": {
+    "connecting": "Connexion au moteur…",
+    "ready": "Moteur prêt",
+    "lost": "Moteur arrêté",
+    "blocked": {
+      "connecting": "Connexion au moteur en cours.",
+      "lost": "Le moteur est arrêté. Relancez-le avec start.bat."
+    },
+    "banner": {
+      "title": "Le moteur ne répond plus.",
+      "text": "Fermez la fenêtre de commande si elle est encore ouverte, puis double-cliquez sur start.bat. Cette page se reconnectera seule."
+    }
+  },
+  "jobs": {
+    "kinds": {
+      "demo": "Test du moteur"
+    },
+    "stages": {
+      "counting": "Compte à rebours"
+    },
+    "status": {
+      "queued": "En attente",
+      "running": "En cours",
+      "cancelling": "Annulation en cours",
+      "succeeded": "Terminé",
+      "cancelled": "Annulé",
+      "failed": "Échec",
+      "unknown": "Suivi interrompu"
+    },
+    "cancel": "Annuler",
+    "already_cancelling": "L'annulation est déjà demandée.",
+    "lost": "Le traitement en cours a été perdu quand le moteur s'est arrêté. Relancez-le.",
+    "test": {
+      "action": "Tester le moteur",
+      "help": "Lance un compte à rebours de 10 secondes, à suivre et à annuler dans la barre d'état.",
+      "busy": "Un traitement est déjà en cours. Attendez sa fin ou annulez-le."
+    }
+  },
+  "errors": {
+    "job_busy": "Un traitement est déjà en cours. Attendez sa fin ou annulez-le, puis recommencez.",
+    "job_not_found": "Ce traitement n'existe plus. Relancez-le.",
+    "job_failed": "Le traitement a échoué à cause d'une erreur inattendue. Relancez-le ; si l'erreur revient, consultez le journal.",
+    "worker_crashed": "Le calcul s'est arrêté brutalement. Le moteur a été relancé : vous pouvez recommencer.",
+    "forbidden_origin": "Cette demande vient d'un autre site et a été refusée. Ouvrez l'application avec start.bat.",
+    "invalid_request": "Une valeur envoyée au moteur n'est pas valable. Corrigez-la, puis recommencez.",
+    "not_found": "Cette fonction n'existe pas dans le moteur en cours. Relancez l'application avec start.bat.",
+    "internal_error": "Le moteur a rencontré une erreur inattendue. Recommencez ; si l'erreur revient, consultez le journal.",
+    "engine_unreachable": "Le moteur ne répond pas. Vérifiez que la fenêtre de commande de GenerativeFlow est ouverte."
+  },
+  "common": {
+    "close": "Fermer",
+    "picture": "GenerativeFlow : une pièce allégée pour l'impression 3D"
+  },
+  "about": {
+    "title": "À propos",
+    "version": "Version",
+    "cpu": "Processeur",
+    "memory": "Mémoire",
+    "memory_value": "{{size}} Go",
+    "threads": "Cœurs logiques",
+    "threads_value": "{{used}} utilisés pour le calcul, sur {{total}}",
+    "log": "Journal",
+    "log_help": "Il garde la trace des erreurs, pour en chercher la cause.",
+    "open_log": "Ouvrir le dossier du journal",
+    "check": "Vérification"
+  },
+  "panels": {
+    "collapse": "Replier le panneau",
+    "open": "Rouvrir le panneau",
+    "resize": "Largeur du panneau"
+  },
+  "preferences": {
+    "switch_language": "Passer en anglais",
+    "switch_theme": {
+      "light": "Passer au thème clair",
+      "dark": "Passer au thème sombre"
+    },
+    "settings": "Réglages",
+    "theme": "Thème",
+    "themes": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Celui de Windows"
+    }
+  }
+}

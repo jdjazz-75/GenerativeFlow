@@ -68,7 +68,7 @@ Navigation 3D (réglages par défaut de Fusion) :
 - Bouton du milieu : déplacer
 - Maj + bouton du milieu : tourner
 - Double-clic du milieu, ou F6 : cadrer tout
-- Cube de vue en haut à droite : faces, arêtes, coins
+- Cube de vue en haut à droite : clic sur une face, une arête ou un coin pour s'orienter ; glisser le cube pour tourner
 
 Sélection : survol en surbrillance, clic pour choisir, Ctrl + clic pour ajouter ou retirer, Échap pour vider.
 

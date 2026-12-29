@@ -10,22 +10,28 @@
 | `app/schemas/` | Schémas Pydantic, seule source de vérité des échanges | Dépendre de `engine/` |
 | `app/services/` | Cas d'usage, lecture et écriture des projets | Calcul numérique |
 | `app/jobs/` | Processus de calcul, progression, annulation | Logique propre à une feature |
-| `app/core/` | Réglages, erreurs, journal | |
+| `app/core/` | Réglages, erreurs, journal, sécurité, écriture de fichiers | |
+| `app/launcher/` | Démarrage : port, instance unique, contrôle de l'installation, fenêtre de commande | Dépendre du moteur |
+| `app/tools/` | Commandes de développement | |
 | `engine/` | Géométrie, calcul, optimisation : fonctions et dataclasses | FastAPI, Pydantic, `app/`, accès réseau |
 
 ## Conventions
 
 - Tout ce qui touche à build123d ou dure plus d'une seconde passe par `app/jobs`, dans le processus de travail.
 - Le moteur signale sa progression par une fonction reçue en paramètre, et consulte de la même façon une demande d'annulation.
-- Erreurs : lever `AppError(code, params, status)`. Pas de phrase destinée à l'utilisateur côté Python.
-- Écriture de fichier de projet : fichier temporaire, puis `os.replace`.
+- Nouveau traitement long : une fonction `engine/` qui reçoit un `RunContext` et appelle `ctx.checkpoint(fraction, étape)` plusieurs fois par seconde, une valeur dans `JobKind`, une ligne dans `app/jobs/registry.py`. Sans réponse à une annulation, le processus est arrêté de force après 1,5 s.
+- `app/jobs/registry.py` désigne les fonctions par leur nom : le processus de l'API ne charge jamais le moteur.
+- Erreurs : lever `AppError(code, params, status)`, ou `EngineError(code, params)` dans le moteur. Les codes sont dans la liste fermée `ErrorCode`. Pas de phrase destinée à l'utilisateur côté Python, sauf dans `launcher/messages.py`.
+- Écriture de fichier : `write_atomically` de `app/core/files.py`.
+- Rien dans la console après le démarrage : un clic dans la fenêtre figerait le serveur. Utiliser le journal.
 - Noyaux Numba : petites fonctions `@njit(cache=True)`, sans objet Python, avec un équivalent NumPy simple dans les tests.
 - Nom des variables avec l'unité quand elle n'est pas évidente : `voxel_mm`, `force_n`, `stress_mpa`.
 
 ## Tests
 
-- `tests/unit` : rapides, sans disque ni processus.
+- `tests/unit` : rapides, sans serveur ni processus. Le moteur s'y teste par appel direct.
 - `tests/integration` : API complète avec `httpx`, projets dans `tmp_path`.
 - `tests/validation` : comparaison à des solutions connues. Ne jamais élargir une tolérance pour faire passer un test : chercher la cause.
 - Marquer `@pytest.mark.slow` tout test de plus de 2 s.
+- `test_launch.py` démarre la vraie application : l'interface doit être construite.
 - Pièces STEP de test : générées par `tests/fixtures/make_parts.py`.

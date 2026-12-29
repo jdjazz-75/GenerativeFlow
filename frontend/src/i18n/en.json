@@ -1,0 +1,148 @@
+{
+  "layout": {
+    "app_bar": "Application",
+    "steps": "Steps",
+    "ribbon": "Tools",
+    "browser": "Browser",
+    "viewer": "3D view",
+    "properties": "Properties",
+    "status": "Status"
+  },
+  "steps": {
+    "model": "Model",
+    "study": "Study",
+    "solve": "Solve",
+    "result": "Result",
+    "export": "Export",
+    "blocked": {
+      "study": "A model is needed first.",
+      "solve": "A study is needed first.",
+      "result": "Run a computation first.",
+      "export": "A result is needed first."
+    }
+  },
+  "ribbon": {
+    "display": "Display"
+  },
+  "browser": {
+    "empty_title": "No model",
+    "empty_text": "The project content will appear here. STEP file import comes with the next version."
+  },
+  "properties": {
+    "empty_text": "Details of the selected item will appear here."
+  },
+  "status": {
+    "grid": "Grid: {{step}} mm"
+  },
+  "viewer": {
+    "navigation": "Navigation",
+    "orbit": "Orbit",
+    "pan": "Pan",
+    "zoom": "Zoom",
+    "fit": "Fit all",
+    "home": "Home view",
+    "grid": "Grid",
+    "hints": {
+      "orbit": "Shift + middle button",
+      "pan": "Middle button",
+      "zoom": "Wheel",
+      "fit": "F6, or middle button double-click",
+      "grid": "Show or hide the ground grid"
+    },
+    "faces": {
+      "top": "TOP",
+      "bottom": "BOTTOM",
+      "front": "FRONT",
+      "back": "BACK",
+      "left": "LEFT",
+      "right": "RIGHT"
+    },
+    "unavailable": "The 3D view cannot be displayed in this browser. Turn on hardware acceleration in its settings, or open the application with an up-to-date Edge, Chrome or Firefox.",
+    "lost": "The 3D view is interrupted: the graphics card restarted or no longer responds. The view usually comes back by itself; if not, reload the page with F5."
+  },
+  "engine": {
+    "connecting": "Connecting to the engine…",
+    "ready": "Engine ready",
+    "lost": "Engine stopped",
+    "blocked": {
+      "connecting": "Connecting to the engine.",
+      "lost": "The engine has stopped. Restart it with start.bat."
+    },
+    "banner": {
+      "title": "The engine is not responding.",
+      "text": "Close the command window if it is still open, then double-click start.bat. This page will reconnect by itself."
+    }
+  },
+  "jobs": {
+    "kinds": {
+      "demo": "Engine test"
+    },
+    "stages": {
+      "counting": "Countdown"
+    },
+    "status": {
+      "queued": "Waiting",
+      "running": "Running",
+      "cancelling": "Cancelling",
+      "succeeded": "Done",
+      "cancelled": "Cancelled",
+      "failed": "Failed",
+      "unknown": "Tracking interrupted"
+    },
+    "cancel": "Cancel",
+    "already_cancelling": "Cancellation has already been requested.",
+    "lost": "The running task was lost when the engine stopped. Start it again.",
+    "test": {
+      "action": "Test the engine",
+      "help": "Runs a 10-second countdown that you can follow and cancel in the status bar.",
+      "busy": "A task is already running. Wait for it to finish or cancel it."
+    }
+  },
+  "errors": {
+    "job_busy": "A task is already running. Wait for it to finish or cancel it, then try again.",
+    "job_not_found": "This task no longer exists. Start it again.",
+    "job_failed": "The task failed because of an unexpected error. Start it again; if the error comes back, check the log.",
+    "worker_crashed": "The computation stopped abruptly. The engine has been restarted: you can try again.",
+    "forbidden_origin": "This request came from another site and was refused. Open the application with start.bat.",
+    "invalid_request": "A value sent to the engine is not valid. Correct it, then try again.",
+    "not_found": "The running engine does not have this feature. Restart the application with start.bat.",
+    "internal_error": "The engine met an unexpected error. Try again; if the error comes back, check the log.",
+    "engine_unreachable": "The engine is not responding. Check that the GenerativeFlow command window is open."
+  },
+  "common": {
+    "close": "Close",
+    "picture": "GenerativeFlow: a lightened part for 3D printing"
+  },
+  "about": {
+    "title": "About",
+    "version": "Version",
+    "cpu": "Processor",
+    "memory": "Memory",
+    "memory_value": "{{size}} GB",
+    "threads": "Logical cores",
+    "threads_value": "{{used}} used for computing, out of {{total}}",
+    "log": "Log",
+    "log_help": "It keeps a record of errors, to help find their cause.",
+    "open_log": "Open the log folder",
+    "check": "Check"
+  },
+  "panels": {
+    "collapse": "Collapse the panel",
+    "open": "Reopen the panel",
+    "resize": "Panel width"
+  },
+  "preferences": {
+    "switch_language": "Switch to French",
+    "switch_theme": {
+      "light": "Switch to the light theme",
+      "dark": "Switch to the dark theme"
+    },
+    "settings": "Settings",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Same as Windows"
+    }
+  }
+}
