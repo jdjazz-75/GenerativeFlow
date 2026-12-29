@@ -3,11 +3,10 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BoxGeometry, EdgesGeometry } from "three";
 
-import { type Direction, VIEW_DIRECTIONS } from "./navigation";
+import { CUBE_SIZE as SIZE, type Direction, VIEW_DIRECTIONS } from "./navigation";
 import { textTexture } from "./textTexture";
 import type { ThemeColors } from "./themeColors";
 
-const SIZE = 62;
 const BORDER = 0.2 * SIZE;
 const MIDDLE = SIZE - 2 * BORDER;
 
@@ -23,17 +22,18 @@ const FACES = [
 
 interface ViewCubeProps {
   colors: ThemeColors;
-  onSelect: (direction: Direction) => void;
+  /** The left button went down on a part of the cube. */
+  onPress: (event: PointerEvent, direction: Direction) => void;
 }
 
-/** Cube of 26 clickable parts: faces, edges and corners. */
-export function ViewCube({ colors, onSelect }: ViewCubeProps) {
+/** Cube of 26 parts to click, faces, edges and corners. It is also a handle that turns the view. */
+export function ViewCube({ colors, onPress }: ViewCubeProps) {
   const { t } = useTranslation();
   const outline = useMemo(() => new EdgesGeometry(new BoxGeometry(SIZE, SIZE, SIZE)), []);
   return (
     <group>
       {VIEW_DIRECTIONS.map((direction) => (
-        <CubePart key={direction.join()} direction={direction} colors={colors} onSelect={onSelect} />
+        <CubePart key={direction.join()} direction={direction} colors={colors} onPress={onPress} />
       ))}
       <lineSegments geometry={outline}>
         <lineBasicMaterial color={colors["grid-major"]} toneMapped={false} />
@@ -59,26 +59,27 @@ export function ViewCube({ colors, onSelect }: ViewCubeProps) {
 }
 
 function ignorePointer() {
-  // The parts of the cube, behind the texts, receive the clicks.
+  // The parts of the cube, behind the texts, receive the mouse.
 }
 
-function CubePart({ direction, colors, onSelect }: ViewCubeProps & { direction: Direction }) {
+function CubePart({ direction, colors, onPress }: ViewCubeProps & { direction: Direction }) {
   const [hovered, setHovered] = useState(false);
   const size = direction.map((value) => (value === 0 ? MIDDLE : BORDER)) as [number, number, number];
   const position = direction.map((value) => (value * (SIZE - BORDER)) / 2) as [number, number, number];
-  const hover = (event: ThreeEvent<PointerEvent>, inside: boolean) => {
+  const onPointerMove = (event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();
-    setHovered(inside);
+    setHovered(event.buttons === 0); // during a drag, the parts pass under the mouse
+  };
+  const onPointerDown = (event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    if (event.button === 0) onPress(event.nativeEvent, direction);
   };
   return (
     <mesh
       position={position}
-      onPointerOver={(event) => hover(event, true)}
-      onPointerOut={(event) => hover(event, false)}
-      onClick={(event) => {
-        event.stopPropagation();
-        onSelect(direction);
-      }}
+      onPointerMove={onPointerMove}
+      onPointerOut={() => setHovered(false)}
+      onPointerDown={onPointerDown}
     >
       <boxGeometry args={size} />
       <meshBasicMaterial color={hovered ? colors.accent : colors.surface} toneMapped={false} />

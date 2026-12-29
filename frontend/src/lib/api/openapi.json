@@ -36,6 +36,61 @@
         }
       }
     },
+    "/api/system": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Read System",
+        "operationId": "read_system_api_system_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemInfo"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system/open-logs": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Open Logs",
+        "operationId": "open_logs_api_system_open_logs_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/jobs": {
       "post": {
         "tags": [
@@ -97,6 +152,48 @@
         ],
         "responses": {
           "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/jobs/{job_id}/cancel": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Cancel Job",
+        "operationId": "cancel_job_api_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
             "description": "Successful Response",
             "content": {
               "application/json": {
@@ -286,13 +383,12 @@
           "stage": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/JobStage"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Stage"
+            ]
           },
           "result": {
             "anyOf": [
@@ -348,6 +444,14 @@
         ],
         "title": "JobRequest"
       },
+      "JobStage": {
+        "type": "string",
+        "enum": [
+          "counting"
+        ],
+        "title": "JobStage",
+        "description": "Closed list, like the error codes: the frontend must translate every value."
+      },
       "JobStatus": {
         "type": "string",
         "enum": [
@@ -359,6 +463,44 @@
           "failed"
         ],
         "title": "JobStatus"
+      },
+      "SystemInfo": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "cpu_name": {
+            "type": "string",
+            "title": "Cpu Name"
+          },
+          "memory_gb": {
+            "type": "number",
+            "title": "Memory Gb"
+          },
+          "cpu_threads": {
+            "type": "integer",
+            "title": "Cpu Threads"
+          },
+          "cpu_threads_used": {
+            "type": "integer",
+            "title": "Cpu Threads Used"
+          },
+          "log_dir": {
+            "type": "string",
+            "title": "Log Dir"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "cpu_name",
+          "memory_gb",
+          "cpu_threads",
+          "cpu_threads_used",
+          "log_dir"
+        ],
+        "title": "SystemInfo"
       }
     }
   }

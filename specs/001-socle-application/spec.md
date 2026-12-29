@@ -20,6 +20,7 @@ Dans ce document, le **moteur** désigne la partie de l'application qui répond 
 
 - Q: Que se passe-t-il quand l'utilisateur ferme l'onglet du navigateur alors que la fenêtre de commande est ouverte ? → A: L'application continue. Seule la fermeture de la fenêtre de commande arrête tout.
 - Q: Que montre l'interface quand le moteur ne répond plus ? → A: Un bandeau explique quoi faire ; la vue 3D et les panneaux restent utilisables ; seules les actions qui ont besoin du moteur sont grisées ; tout se rétablit seul à son retour.
+- Q: Que fait un glisser sur le cube de vue ? (retour du premier essai) → A: Il tourne la vue ; le cube suit la souris.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -59,6 +60,7 @@ L'utilisateur retrouve la disposition de Fusion et manipule la vue 3D avec les m
 4. **Given** la vue 3D, **When** il utilise la molette, le bouton du milieu, ou Maj + bouton du milieu, **Then** la vue zoome vers le curseur, se déplace, ou tourne.
 5. **Given** une vue quelconque, **When** il double-clique du bouton du milieu ou appuie sur F6, **Then** tout le contenu est cadré.
 6. **Given** le cube de vue, **When** il clique sur une face, une arête ou un coin, **Then** la caméra prend l'orientation correspondante.
+7. **Given** le cube de vue, **When** il le fait glisser avec le bouton gauche, **Then** le cube et la vue tournent avec la souris, même si elle sort du cube, et le relâchement ne choisit aucune face.
 
 ---
 
@@ -165,7 +167,7 @@ L'utilisateur redimensionne ou replie les panneaux gauche et droit pour agrandir
 - **FR-009** : Les étapes Modèle, Étude, Calcul, Résultat et Export DOIVENT être visibles. Seule Modèle est active ; les autres sont grisées avec une infobulle qui dit ce qui manque.
 - **FR-010** : La vue 3D DOIT afficher une grille au sol graduée en mm, le repère X/Y/Z (Z vers le haut) et le cube de vue.
 - **FR-011** : La navigation DOIT suivre Fusion : molette pour zoomer vers le curseur, bouton du milieu pour déplacer, Maj + bouton du milieu pour tourner, double-clic du milieu ou F6 pour cadrer tout.
-- **FR-012** : Le cube de vue DOIT orienter la caméra selon la face, l'arête ou le coin cliqué.
+- **FR-012** : Le cube de vue DOIT orienter la caméra selon la face, l'arête ou le coin cliqué, et tourner la vue en suivant la souris quand l'utilisateur le fait glisser.
 - **FR-013** : L'interface DOIT être complète et sans défilement à partir de 1280 px de large.
 - **FR-014** : Les actions de la vue 3D DOIVENT aussi être proposées par une barre de navigation visible.
 

@@ -10,12 +10,20 @@ import { followEngine } from "./lib/engine/connection";
 
 followEngine();
 
+const queryClient = new QueryClient({
+  // The engine is on this PC: never wait for a network, and never hide a failure behind retries.
+  defaultOptions: {
+    queries: { networkMode: "always", retry: false },
+    mutations: { networkMode: "always" },
+  },
+});
+
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");
 
 createRoot(root).render(
   <StrictMode>
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <App />
     </QueryClientProvider>
   </StrictMode>,

@@ -15,7 +15,7 @@ interface EngineState {
   forgetLostJob: () => void;
 }
 
-export const isActive = (job: Job | null): job is Job =>
+export const isActive = (job: Job | null): boolean =>
   job !== null && ["queued", "running", "cancelling"].includes(job.status);
 
 /** What the engine says about itself. Filled only by the event stream. */

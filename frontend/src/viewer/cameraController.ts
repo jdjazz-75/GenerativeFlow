@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 import {
   createDoublePressDetector,
+  cubeTurn,
   type Direction,
   framingDistance,
   mouseButtonsFor,
@@ -22,6 +23,8 @@ const HOME_DIRECTION: Direction = [1, -1, 0.9];
 const MOVE_DURATION_MS = 300;
 /** Looking exactly along Z would leave the horizontal direction undefined. */
 const MIN_POLAR = 1e-3;
+/** A press on the view cube that moves less than this is a click. */
+const CLICK_TOLERANCE_PX = 3;
 
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 const mix = (from: number, to: number, t: number) => from + (to - from) * t;
@@ -32,6 +35,7 @@ export class CameraController {
   private readonly middlePresses = createDoublePressDetector();
   private readonly content = new Sphere(new Vector3(), 110);
   private move: { from: CameraView; to: CameraView; start: number | null } | null = null;
+  private readonly disposal = new AbortController();
 
   constructor(
     private readonly camera: PerspectiveCamera,
@@ -55,6 +59,7 @@ export class CameraController {
   }
 
   dispose() {
+    this.disposal.abort();
     this.controls.dispose();
     this.element.removeEventListener("pointerdown", this.onPointerDown);
     this.element.removeEventListener("pointerup", this.onPointerUp);
@@ -74,8 +79,43 @@ export class CameraController {
     this.moveTo(this.framed(viewAngles(HOME_DIRECTION)));
   };
 
-  lookFrom(direction: Direction) {
+  private lookFrom(direction: Direction) {
     this.moveTo({ ...this.view(), ...viewAngles(direction) });
+  }
+
+  /** The left button went down on the view cube: a drag turns the view, a click looks from this side. */
+  pressCube(press: PointerEvent, direction: Direction) {
+    let last = { x: press.clientX, y: press.clientY };
+    let dragging = false;
+    const released = new AbortController();
+    const signal = AbortSignal.any([released.signal, this.disposal.signal]);
+
+    this.controls.enabled = false; // the left button may already orbit, pan or zoom
+    this.element.setPointerCapture(press.pointerId); // follow the mouse outside the cube and the window
+    this.element.addEventListener(
+      "pointermove",
+      ({ clientX: x, clientY: y }) => {
+        const [dx, dy] = [x - last.x, y - last.y];
+        if (!dragging && Math.hypot(dx, dy) <= CLICK_TOLERANCE_PX) return;
+        if (!dragging) this.stopMove();
+        dragging = true;
+        last = { x, y };
+        const view = this.view();
+        const turn = cubeTurn(dx, dy);
+        this.apply({ ...view, azimuth: view.azimuth + turn.azimuth, polar: view.polar + turn.polar });
+      },
+      { signal },
+    );
+    this.element.addEventListener("pointerup", () => !dragging && this.lookFrom(direction), { signal });
+    // Always the last event of the press, even when Windows interrupts it.
+    this.element.addEventListener(
+      "lostpointercapture",
+      () => {
+        released.abort();
+        this.controls.enabled = true;
+      },
+      { signal },
+    );
   }
 
   /** Continue the current movement. Called before each frame. */

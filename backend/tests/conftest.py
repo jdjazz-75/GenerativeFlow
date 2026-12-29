@@ -65,9 +65,9 @@ def start_server(settings: Settings) -> Iterator[Callable[..., LiveServer]]:
     """Start a real server whose demonstration job is replaced by a function of tests/support/jobs.py."""
     stack = []
 
-    def start(job: str | None = None) -> LiveServer:
+    def start(job: str | None = None, custom_settings: Settings | None = None) -> LiveServer:
         registry = {"demo": f"tests.support.jobs:{job}"} if job else JOBS
-        manager = run_server(settings, registry)
+        manager = run_server(custom_settings or settings, registry)
         stack.append(manager)
         return manager.__enter__()
 

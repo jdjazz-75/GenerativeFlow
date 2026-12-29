@@ -8,7 +8,7 @@
 | `kind` | `demo` | Une valeur par type de traitement ; les features suivantes en ajoutent |
 | `status` | voir états | |
 | `progress` | 0 à 1 | Ne diminue jamais ; vaut 1 seulement si `succeeded` |
-| `stage` | code ou vide | Étape courante, traduite par le frontend |
+| `stage` | `JobStage` ou vide | Étape courante. Énumération fermée, traduite par le frontend ; un code inconnu du moteur est noté au journal et ignoré |
 | `result` | objet ou vide | Rempli seulement si `succeeded` |
 | `error` | `ErrorInfo` ou vide | Rempli seulement si `failed` |
 
@@ -70,7 +70,7 @@ Côté frontend, l'état de connexion vaut `connecting`, `ready` ou `lost`. Si u
 |---|---|
 | `job_busy` | Un traitement est déjà en cours |
 | `job_not_found` | Traitement inconnu (serveur relancé entre-temps) |
-| `job_failed` | Erreur inattendue dans le moteur |
+| `job_failed` | Erreur inattendue dans le moteur, ou code d'erreur absent de cette liste |
 | `worker_crashed` | Le processus de calcul s'est arrêté |
 | `forbidden_origin` | Requête venant d'un autre site |
 | `invalid_request` | Données refusées par le schéma |

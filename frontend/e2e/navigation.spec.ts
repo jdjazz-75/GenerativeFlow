@@ -92,6 +92,65 @@ test("the view cube gives faces and corners", async ({ home }) => {
   expect((await readCamera(home)).azimuth).toBeCloseTo(-Math.PI / 4, 1);
 });
 
+/** Half a diagonal of the view cube: the distance the mouse moves for one radian. */
+const CUBE_RADIUS = 62 / Math.SQRT2;
+
+async function dragCube(page: Page, dx: number, dy: number) {
+  const { right, top } = await viewerCenter(page);
+  await page.mouse.move(right - 64, top + 64);
+  await page.mouse.down();
+  await page.mouse.move(right - 64 + dx, top + 64 + dy, { steps: 8 });
+  const held = await readCamera(page);
+  await page.mouse.up();
+  return held;
+}
+
+test("dragging the view cube turns the view with the mouse", async ({ home }) => {
+  const before = await readCamera(home);
+  const held = await dragCube(home, -90, -20); // ends outside the cube
+  expect(held.azimuth).toBeCloseTo(before.azimuth + 90 / CUBE_RADIUS, 2);
+  expect(held.polar).toBeCloseTo(before.polar + 20 / CUBE_RADIUS, 2);
+  expect(held.distance).toBeCloseTo(before.distance, 3);
+  expect(held.target).toEqual(before.target);
+  await settled(home);
+  expect(await readCamera(home)).toEqual(held); // the release does not choose a face
+});
+
+test("a drag that ends on the view cube does not choose a face", async ({ home }) => {
+  const held = await dragCube(home, 12, 8);
+  await settled(home);
+  expect(await readCamera(home)).toEqual(held);
+});
+
+test("dragging the view cube stops at the top view", async ({ home }) => {
+  const { polar } = await dragCube(home, 0, 300);
+  expect(polar).toBeCloseTo(0, 2);
+});
+
+test("a click on the view cube accepts a trembling hand", async ({ home }) => {
+  const { right, top } = await viewerCenter(home);
+  await home.mouse.move(right - 64, top + 44);
+  await home.mouse.down();
+  await home.mouse.move(right - 62, top + 45);
+  await home.mouse.up();
+  await settled(home);
+  expect((await readCamera(home)).polar).toBeCloseTo(0, 1);
+});
+
+test("the view cube turns the view only once when the left button already orbits", async ({ home }) => {
+  await home.getByRole("button", { name: "Tourner" }).click();
+  const before = await readCamera(home);
+  const held = await dragCube(home, 40, 0);
+  expect(held.azimuth).toBeCloseTo(before.azimuth - 40 / CUBE_RADIUS, 2);
+  // Elsewhere, the left button orbits as before.
+  const { x, y } = await viewerCenter(home);
+  await home.mouse.move(x, y);
+  await home.mouse.down();
+  await home.mouse.move(x + 100, y, { steps: 5 });
+  await home.mouse.up();
+  expect(Math.abs((await readCamera(home)).azimuth - held.azimuth)).toBeGreaterThan(0.2);
+});
+
 test("the navigation bar gives its action to the left button", async ({ home }) => {
   const orbit = home.getByRole("button", { name: "Tourner" });
   await orbit.click();

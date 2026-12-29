@@ -63,6 +63,7 @@ Versions vérifiées le 2026-12-29 sur la machine de référence (Python 3.13.16
 
 - **Navigation** : `OrbitControls` de three.js, bouton du milieu en mode déplacement. Ce contrôle passe de lui-même en rotation quand Maj est enfoncé, ce qui donne exactement les gestes de Fusion. `zoomToCursor` activé, axe vertical Z.
 - **Cube de vue** : composant maison. Celui de drei suppose Y vers le haut : ses libellés seraient couchés. L'animation passe par le contrôleur de caméra de l'application, qui sert aussi à F6 et à la vue de départ.
+- **Glisser le cube** : même rotation que Maj + bouton du milieu, avec Z toujours vertical, mais réglée pour que l'arête saisie reste sous le curseur (62 px de côté, soit environ 70 px de souris pour un quart de tour). Moins de 3 px de mouvement compte comme un clic. `OrbitControls` est suspendu pendant le geste : en mode « Tourner », la vue tournerait deux fois.
 - **Grille** : pas adaptatif (1, 5, 10, 50, 100 mm…) selon la distance, avec graduations chiffrées.
 - **Textes 3D** : dessinés sur un canevas avec la police système. Le composant `Text` de drei télécharge une police sur internet, ce qui violerait FR-007.
 - **Double-clic du milieu** : détecté par l'intervalle entre deux appuis ; l'événement `dblclick` ne concerne que le bouton gauche.

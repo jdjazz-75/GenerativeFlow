@@ -1,11 +1,21 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { type Page, test as base } from "@playwright/test";
 
 const BACKEND = join(import.meta.dirname, "..", "..", "backend");
+const PYTHON = join(BACKEND, ".venv", "Scripts", "python.exe");
+
+const KILL_WORKER = `
+import psutil, sys
+for process in psutil.Process(int(sys.argv[1])).children(recursive=True):
+    if "spawn_main" in " ".join(process.cmdline()):
+        process.kill()
+        print(process.pid)
+`;
 
 /** The real application, built interface included, with its own data folder. */
 export class RunningApp {
@@ -14,7 +24,7 @@ export class RunningApp {
   private process: ChildProcess | null = null;
 
   async start() {
-    this.process = spawn(join(BACKEND, ".venv", "Scripts", "python.exe"), ["-m", "app"], {
+    this.process = spawn(PYTHON, ["-m", "app"], {
       cwd: BACKEND,
       env: { ...process.env, GENERATIVEFLOW_DATA_DIR: this.dataDir, GENERATIVEFLOW_NO_BROWSER: "1" },
       stdio: "ignore",
@@ -50,10 +60,39 @@ export class RunningApp {
     this.process = null;
   }
 
+  /** Start again at the same address, as the usual port allows when nothing else changed. */
+  async restart() {
+    const previous = this.url;
+    const port = Number(new URL(previous).port);
+    // A port freed meanwhile by another test would be chosen first.
+    const blockers = await Promise.all(Array.from({ length: port - FIRST_PORT }, (_, i) => occupy(FIRST_PORT + i)));
+    this.stop();
+    await this.start();
+    for (const blocker of blockers) blocker?.close();
+    if (this.url !== previous) throw new Error(`restarted on ${this.url} instead of ${previous}`);
+  }
+
+  /** Stop the worker process alone, as a crash of the computation would. */
+  killWorker() {
+    const killed = execFileSync(PYTHON, ["-c", KILL_WORKER, String(this.process?.pid)], { encoding: "utf-8" });
+    if (killed.trim() === "") throw new Error("no worker process");
+  }
+
   dispose() {
     this.stop();
     rmSync(this.dataDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
+}
+
+const FIRST_PORT = 8421;
+
+/** Hold a port, or return null when it is already taken. */
+function occupy(port: number): Promise<Server | null> {
+  return new Promise((resolve) => {
+    const server = createServer();
+    server.once("error", () => resolve(null));
+    server.listen(port, "127.0.0.1", () => resolve(server));
+  });
 }
 
 export interface Camera {

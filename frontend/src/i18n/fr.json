@@ -62,17 +62,39 @@
   "engine": {
     "connecting": "Connexion au moteur…",
     "ready": "Moteur prêt",
-    "lost": "Moteur arrêté"
+    "lost": "Moteur arrêté",
+    "blocked": {
+      "connecting": "Connexion au moteur en cours.",
+      "lost": "Le moteur est arrêté. Relancez-le avec start.bat."
+    },
+    "banner": {
+      "title": "Le moteur ne répond plus.",
+      "text": "Fermez la fenêtre de commande si elle est encore ouverte, puis double-cliquez sur start.bat. Cette page se reconnectera seule."
+    }
   },
   "jobs": {
-    "test_engine": "Tester le moteur",
+    "kinds": {
+      "demo": "Test du moteur"
+    },
+    "stages": {
+      "counting": "Compte à rebours"
+    },
     "status": {
       "queued": "En attente",
       "running": "En cours",
       "cancelling": "Annulation en cours",
       "succeeded": "Terminé",
       "cancelled": "Annulé",
-      "failed": "Échec"
+      "failed": "Échec",
+      "unknown": "Suivi interrompu"
+    },
+    "cancel": "Annuler",
+    "already_cancelling": "L'annulation est déjà demandée.",
+    "lost": "Le traitement en cours a été perdu quand le moteur s'est arrêté. Relancez-le.",
+    "test": {
+      "action": "Tester le moteur",
+      "help": "Lance un compte à rebours de 10 secondes, à suivre et à annuler dans la barre d'état.",
+      "busy": "Un traitement est déjà en cours. Attendez sa fin ou annulez-le."
     }
   },
   "errors": {
@@ -85,5 +107,21 @@
     "not_found": "Cette fonction n'existe pas dans le moteur en cours. Relancez l'application avec start.bat.",
     "internal_error": "Le moteur a rencontré une erreur inattendue. Recommencez ; si l'erreur revient, consultez le journal.",
     "engine_unreachable": "Le moteur ne répond pas. Vérifiez que la fenêtre de commande de GenerativeFlow est ouverte."
+  },
+  "common": {
+    "close": "Fermer"
+  },
+  "about": {
+    "title": "À propos",
+    "version": "Version",
+    "cpu": "Processeur",
+    "memory": "Mémoire",
+    "memory_value": "{{size}} Go",
+    "threads": "Cœurs logiques",
+    "threads_value": "{{used}} utilisés pour le calcul, sur {{total}}",
+    "log": "Journal",
+    "log_help": "Il garde la trace des erreurs, pour en chercher la cause.",
+    "open_log": "Ouvrir le dossier du journal",
+    "check": "Vérification"
   }
 }

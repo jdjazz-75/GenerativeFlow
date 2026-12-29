@@ -10,6 +10,12 @@ class JobKind(StrEnum):
     DEMO = "demo"
 
 
+class JobStage(StrEnum):
+    """Closed list, like the error codes: the frontend must translate every value."""
+
+    COUNTING = "counting"
+
+
 class JobStatus(StrEnum):
     QUEUED = "queued"
     RUNNING = "running"
@@ -31,7 +37,7 @@ class Job(BaseModel, frozen=True):
     kind: JobKind
     status: JobStatus
     progress: float = Field(ge=0, le=1)
-    stage: str | None
+    stage: JobStage | None
     result: dict[str, Any] | None
     error: ErrorInfo | None
 

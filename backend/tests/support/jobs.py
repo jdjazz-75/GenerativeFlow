@@ -1,6 +1,8 @@
 """Job functions used only by the tests. They run inside the real worker process."""
 
+import hashlib
 import os
+import threading
 import time
 from typing import Any
 
@@ -36,6 +38,56 @@ def refusing(ctx: RunContext) -> dict[str, Any]:
     raise EngineError("job_failed", {"reason": 3})
 
 
+def unknown_codes(ctx: RunContext) -> dict[str, Any]:
+    ctx.report(0.5, "unknown stage")
+    raise EngineError("unknown code")
+
+
 def crashing(ctx: RunContext) -> dict[str, Any]:
     ctx.report(0.2, "counting")
     os._exit(9)
+
+
+def stubborn(ctx: RunContext) -> dict[str, Any]:
+    """Finishes normally in spite of a cancellation request."""
+    ctx.report(0.5, "counting")
+    while not ctx.is_cancelled():
+        time.sleep(0.01)
+    return {"pid": os.getpid()}
+
+
+def crashing_when_cancelled(ctx: RunContext) -> dict[str, Any]:
+    ctx.report(0.5, "counting")
+    while not ctx.is_cancelled():
+        time.sleep(0.01)
+    os._exit(9)
+
+
+def blink(ctx: RunContext) -> dict[str, Any]:
+    ctx.checkpoint(0.5, "counting")
+    time.sleep(0.02)
+    ctx.checkpoint(1.0, "counting")
+    return {}
+
+
+def busy(ctx: RunContext) -> dict[str, Any]:
+    """Keeps every allowed thread at work, as a real computation does."""
+    block = bytes(4_000_000)
+    stop = time.monotonic() + 30
+
+    def work() -> None:
+        while time.monotonic() < stop and not ctx.is_cancelled():
+            hashlib.sha256(block).digest()  # native code, without Python's global lock
+
+    threads = [threading.Thread(target=work) for _ in range(int(os.environ["NUMBA_NUM_THREADS"]))]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    ctx.checkpoint(0.9, "counting")
+    return {}
+
+
+def scenario(ctx: RunContext, name: str = "quick") -> dict[str, Any]:
+    """Runs another function of this file, so that one server can chain several of them."""
+    return dict(globals()[name](ctx))

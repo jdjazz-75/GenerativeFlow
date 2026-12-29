@@ -62,17 +62,39 @@
   "engine": {
     "connecting": "Connecting to the engine…",
     "ready": "Engine ready",
-    "lost": "Engine stopped"
+    "lost": "Engine stopped",
+    "blocked": {
+      "connecting": "Connecting to the engine.",
+      "lost": "The engine has stopped. Restart it with start.bat."
+    },
+    "banner": {
+      "title": "The engine is not responding.",
+      "text": "Close the command window if it is still open, then double-click start.bat. This page will reconnect by itself."
+    }
   },
   "jobs": {
-    "test_engine": "Test the engine",
+    "kinds": {
+      "demo": "Engine test"
+    },
+    "stages": {
+      "counting": "Countdown"
+    },
     "status": {
       "queued": "Waiting",
       "running": "Running",
       "cancelling": "Cancelling",
       "succeeded": "Done",
       "cancelled": "Cancelled",
-      "failed": "Failed"
+      "failed": "Failed",
+      "unknown": "Tracking interrupted"
+    },
+    "cancel": "Cancel",
+    "already_cancelling": "Cancellation has already been requested.",
+    "lost": "The running task was lost when the engine stopped. Start it again.",
+    "test": {
+      "action": "Test the engine",
+      "help": "Runs a 10-second countdown that you can follow and cancel in the status bar.",
+      "busy": "A task is already running. Wait for it to finish or cancel it."
     }
   },
   "errors": {
@@ -85,5 +107,21 @@
     "not_found": "The running engine does not have this feature. Restart the application with start.bat.",
     "internal_error": "The engine met an unexpected error. Try again; if the error comes back, check the log.",
     "engine_unreachable": "The engine is not responding. Check that the GenerativeFlow command window is open."
+  },
+  "common": {
+    "close": "Close"
+  },
+  "about": {
+    "title": "About",
+    "version": "Version",
+    "cpu": "Processor",
+    "memory": "Memory",
+    "memory_value": "{{size}} GB",
+    "threads": "Logical cores",
+    "threads_value": "{{used}} used for computing, out of {{total}}",
+    "log": "Log",
+    "log_help": "It keeps a record of errors, to help find their cause.",
+    "open_log": "Open the log folder",
+    "check": "Check"
   }
 }

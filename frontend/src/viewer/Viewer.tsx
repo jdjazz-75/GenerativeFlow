@@ -104,7 +104,10 @@ function Corners({ camera, colors }: { camera: PerspectiveCamera; colors: ThemeC
     <>
       <OrthographicCamera makeDefault position={[0, 0, 200]} near={1} far={400} />
       <group ref={cube} position={[size.width / 2 - CUBE_MARGIN, size.height / 2 - CUBE_MARGIN, 0]}>
-        <ViewCube colors={colors} onSelect={(direction) => useViewer.getState().controller?.lookFrom(direction)} />
+        <ViewCube
+          colors={colors}
+          onPress={(event, direction) => useViewer.getState().controller?.pressCube(event, direction)}
+        />
       </group>
       <group ref={triad} position={[TRIAD_MARGIN - size.width / 2, TRIAD_MARGIN - size.height / 2, 0]}>
         <AxisTriad colors={colors} />

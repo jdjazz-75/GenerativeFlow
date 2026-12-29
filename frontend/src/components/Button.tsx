@@ -11,6 +11,8 @@ interface ToolProps {
   hint?: string;
   /** Set for a tool that stays on, such as a navigation mode. */
   pressed?: boolean;
+  /** For a panel title or the status bar. */
+  compact?: boolean;
   onClick: () => void;
 }
 
@@ -18,7 +20,7 @@ const toolColors = (pressed: boolean | undefined) =>
   pressed ? "bg-accent-soft text-accent" : "text-ink hover:bg-hover";
 
 /** Icon alone. Its name is given by the tooltip and to screen readers. */
-export function IconButton({ icon: Icon, label, hint, pressed, onClick }: ToolProps) {
+export function IconButton({ icon: Icon, label, hint, pressed, compact = false, onClick }: ToolProps) {
   return (
     <Tooltip text={label} hint={hint}>
       {(help) => (
@@ -26,11 +28,11 @@ export function IconButton({ icon: Icon, label, hint, pressed, onClick }: ToolPr
           type="button"
           aria-label={label}
           aria-pressed={pressed}
-          className={`flex size-8 items-center justify-center rounded ${toolColors(pressed)} ${FOCUS}`}
+          className={`flex ${compact ? "size-6" : "size-8"} items-center justify-center rounded ${toolColors(pressed)} ${FOCUS}`}
           onClick={onClick}
           {...help}
         >
-          <Icon size={18} strokeWidth={1.75} aria-hidden />
+          <Icon size={compact ? 14 : 18} strokeWidth={1.75} aria-hidden />
         </button>
       )}
     </Tooltip>
@@ -59,17 +61,28 @@ export function ToolButton({ icon: Icon, label, hint, pressed, onClick }: ToolPr
 
 interface ButtonProps {
   children: ReactNode;
+  /** Why the button cannot be used now. It stays visible, greyed, and says so. */
+  blocked?: string | undefined;
+  /** For the status bar. */
+  compact?: boolean;
   onClick: () => void;
 }
 
-export function Button({ children, onClick }: ButtonProps) {
+export function Button({ children, blocked, compact = false, onClick }: ButtonProps) {
+  const colors = blocked === undefined ? "hover:bg-hover" : "cursor-not-allowed text-muted opacity-60";
   return (
-    <button
-      type="button"
-      className={`rounded border border-line bg-surface px-3 py-1.5 hover:bg-hover ${FOCUS}`}
-      onClick={onClick}
-    >
-      {children}
-    </button>
+    <Tooltip text={blocked}>
+      {(help) => (
+        <button
+          type="button"
+          aria-disabled={blocked !== undefined}
+          className={`rounded border border-line bg-surface ${compact ? "px-2" : "px-3 py-1.5"} ${colors} ${FOCUS}`}
+          onClick={blocked === undefined ? onClick : undefined}
+          {...help}
+        >
+          {children}
+        </button>
+      )}
+    </Tooltip>
   );
 }

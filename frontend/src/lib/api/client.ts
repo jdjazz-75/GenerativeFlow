@@ -4,6 +4,7 @@ import type { components, paths } from "./schema";
 
 export type Job = components["schemas"]["Job"];
 export type EngineEvent = components["schemas"]["EngineEvent"];
+export type SystemInfo = components["schemas"]["SystemInfo"];
 export type ErrorInfo = components["schemas"]["ErrorInfo"];
 
 /** Codes sent by the engine, plus the one the browser finds out by itself. */
@@ -36,4 +37,7 @@ async function call<T>(request: Promise<{ data?: T; error?: unknown }>): Promise
 
 export const api = {
   startJob: (kind: Job["kind"]) => call(http.POST("/api/jobs", { body: { kind } })),
+  cancelJob: (id: string) => call(http.POST("/api/jobs/{job_id}/cancel", { params: { path: { job_id: id } } })),
+  systemInfo: () => call(http.GET("/api/system")),
+  openLogs: () => call(http.POST("/api/system/open-logs")),
 };

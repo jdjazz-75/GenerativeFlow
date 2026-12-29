@@ -2,7 +2,8 @@ import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 
 interface TooltipProps {
-  text: string;
+  /** Without text, nothing is shown. */
+  text: string | undefined;
   /** Second line, for a shortcut or a reason. */
   hint?: string | undefined;
   children: (props: { "aria-describedby": string | undefined }) => ReactNode;
@@ -15,6 +16,7 @@ export function Tooltip({ text, hint, children }: TooltipProps) {
   const id = useId();
   const anchor = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
+  const visible = open && text !== undefined;
   return (
     <span
       ref={anchor}
@@ -25,8 +27,8 @@ export function Tooltip({ text, hint, children }: TooltipProps) {
       onFocus={(event) => setOpen(event.target.matches(":focus-visible"))}
       onBlur={() => setOpen(false)}
     >
-      {children({ "aria-describedby": open ? id : undefined })}
-      {open && createPortal(<Bubble id={id} anchor={anchor} text={text} hint={hint} />, document.body)}
+      {children({ "aria-describedby": visible ? id : undefined })}
+      {visible && createPortal(<Bubble id={id} anchor={anchor} text={text} hint={hint} />, document.body)}
     </span>
   );
 }

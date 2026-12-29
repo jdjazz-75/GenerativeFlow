@@ -33,7 +33,7 @@ npm run e2e
 | 1 | Double-cliquer sur `start.bat` | Interface utilisable en moins de 10 s | US1, SC-001 |
 | 2 | Double-cliquer de nouveau | Nouvel onglet, une seule fenêtre reste | FR-003 |
 | 3 | Lancer `py -m http.server 8421 --bind 127.0.0.1`, puis `start.bat` | La fenêtre annonce 8422, le navigateur s'ouvre dessus | FR-004 |
-| 4 | Tourner, déplacer, zoomer, double-clic du milieu, F6, cube de vue | Mêmes gestes que Fusion | US2, SC-008 |
+| 4 | Tourner, déplacer, zoomer, double-clic du milieu, F6, cube de vue (clic et glisser) | Mêmes gestes que Fusion | US2, SC-008 |
 | 5 | À propos → Tester le moteur, puis Annuler dans la barre d'état | Arrêt en moins de 2 s, état « annulé » | US3, SC-003 |
 | 6 | Relancer le test, tuer le processus de calcul (commande ci-dessous) | Erreur claire en moins de 3 s ; un nouveau test aboutit | SC-004 |
 | 7 | Fermer la fenêtre de commande, la page restant ouverte | Bandeau en moins de 5 s, vue 3D utilisable | US4, SC-006 |

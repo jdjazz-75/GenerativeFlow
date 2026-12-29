@@ -1,6 +1,14 @@
+import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-export function AppBar() {
+import { IconButton } from "@/components/Button";
+
+interface AppBarProps {
+  aboutOpen: boolean;
+  onToggleAbout: () => void;
+}
+
+export function AppBar({ aboutOpen, onToggleAbout }: AppBarProps) {
   const { t } = useTranslation();
   return (
     <section
@@ -9,6 +17,9 @@ export function AppBar() {
     >
       <img src="/icon.svg" alt="" className="size-5" />
       <h1 className="text-sm font-semibold">GenerativeFlow</h1>
+      <div className="ml-auto flex items-center">
+        <IconButton icon={Info} label={t("about.title")} pressed={aboutOpen} onClick={onToggleAbout} />
+      </div>
     </section>
   );
 }

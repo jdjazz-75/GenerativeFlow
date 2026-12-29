@@ -88,6 +88,7 @@
 - [X] T030 [US2] Créer `frontend/src/viewer/NavigationBar.tsx` : tourner, déplacer, zoomer, cadrer au bouton gauche (FR-014)
 - [X] T031 [US2] Créer `frontend/src/app/AppBar.tsx`, `StepTabs.tsx`, `steps.ts`, `Ribbon.tsx`, `BrowserPanel.tsx`, `PropertiesPanel.tsx`, `StatusBar.tsx` et terminer `App.tsx`. Le bouton de démonstration se place provisoirement dans le panneau de propriétés, jusqu'à T038
 - [X] T032 [US2] Contrôler le rendu sur captures d'écran, en thème clair, à 1280 et 1920 px
+- [X] T056 [US2] Retour du premier essai : glisser le cube de vue tourne la vue (FR-012), dans `frontend/src/viewer/ViewCube.tsx`, `cameraController.ts` et `navigation.ts`, avec tests Vitest et Playwright
 
 **Checkpoint**: les deux stories P1 fonctionnent. Arrêt pour essai par l'utilisateur.
 
@@ -101,15 +102,15 @@
 
 ### Tests
 
-- [ ] T033 [P] [US3] Tests dans `backend/tests/integration/test_jobs_lifecycle.py` : annulation coopérative, annulation forcée d'un traitement sourd sous 2 s, second traitement refusé, processus tué puis nouveau traitement réussi, annulation au moment de la fin, API sous 200 ms pendant un traitement qui occupe tous les fils autorisés (constitution, principe IV)
-- [ ] T034 [P] [US3] Tests dans `frontend/src/features/jobs/JobProgress.test.tsx` : chaque état affiché, actions grisées si le moteur est perdu, traitement perdu après redémarrage
-- [ ] T035 [P] [US3] Parcours Playwright dans `frontend/e2e/engine.spec.ts` : démonstration complète, annulation, rechargement en cours de route, second onglet, processus tué avec erreur affichée en moins de 3 s (SC-004), fluidité de la vue 3D (SC-007)
+- [X] T033 [P] [US3] Tests dans `backend/tests/integration/test_jobs_lifecycle.py` : annulation coopérative, annulation forcée d'un traitement sourd sous 2 s, second traitement refusé, processus tué puis nouveau traitement réussi, annulation au moment de la fin, API sous 200 ms pendant un traitement qui occupe tous les fils autorisés (constitution, principe IV)
+- [X] T034 [P] [US3] Tests dans `frontend/src/features/jobs/JobProgress.test.tsx` : chaque état affiché, actions grisées si le moteur est perdu, traitement perdu après redémarrage
+- [X] T035 [P] [US3] Parcours Playwright dans `frontend/e2e/engine.spec.ts` : démonstration complète, annulation, rechargement en cours de route, second onglet, processus tué avec erreur affichée en moins de 3 s (SC-004), fluidité de la vue 3D (SC-007)
 
 ### Implémentation
 
-- [ ] T036 [US3] Compléter `backend/app/jobs/manager.py` : annulation, arrêt forcé après 1,5 s, plantage et remplacement du processus, selon les transitions de `Job.status` dans `data-model.md`
-- [ ] T037 [US3] Ajouter l'annulation à `backend/app/api/jobs.py` et régénérer les types du frontend
-- [ ] T038 [US3] Créer `frontend/src/features/jobs/JobProgress.tsx` dans la barre d'état et `TestEngineButton.tsx` dans la page « À propos », à la place du bouton provisoire
+- [X] T036 [US3] Compléter `backend/app/jobs/manager.py` : annulation, arrêt forcé après 1,5 s, plantage et remplacement du processus, selon les transitions de `Job.status` dans `data-model.md`
+- [X] T037 [US3] Ajouter l'annulation à `backend/app/api/jobs.py` et régénérer les types du frontend
+- [X] T038 [US3] Créer `frontend/src/features/jobs/JobProgress.tsx` dans la barre d'état et `TestEngineButton.tsx` dans la page « À propos », à la place du bouton provisoire
 
 ---
 
@@ -121,15 +122,15 @@
 
 ### Tests
 
-- [ ] T039 [P] [US4] Tests dans `backend/tests/integration/test_system.py` : informations système, ouverture du dossier du journal (appel simulé), journal limité en taille
-- [ ] T040 [P] [US4] Tests dans `frontend/src/lib/engine/connection.test.ts` : perte par coupure, perte par silence de 4 s, reconnexion, changement d'instance
-- [ ] T041 [P] [US4] Parcours Playwright dans `frontend/e2e/engine.spec.ts` : serveur tué puis relancé, bandeau, vue 3D utilisable, retour sans recharger la page
+- [X] T039 [P] [US4] Tests dans `backend/tests/integration/test_system.py` : informations système, ouverture du dossier du journal (appel simulé), journal limité en taille
+- [X] T040 [P] [US4] Tests dans `frontend/src/lib/engine/connection.test.ts` : perte par coupure, perte par silence de 4 s, reconnexion, changement d'instance
+- [X] T041 [P] [US4] Parcours Playwright dans `frontend/e2e/engine.spec.ts` : serveur tué puis relancé, bandeau, vue 3D utilisable, retour sans recharger la page
 
 ### Implémentation
 
-- [ ] T042 [US4] Créer `backend/app/schemas/system.py` (`SystemInfo.cpu_threads_used` selon `data-model.md`), `backend/app/services/system_info.py` et `backend/app/api/system.py`, puis régénérer les types
-- [ ] T043 [US4] Créer `frontend/src/app/EngineBanner.tsx`, l'indicateur de la barre d'état et le grisage des actions qui ont besoin du moteur
-- [ ] T044 [US4] Créer `frontend/src/features/system/AboutPanel.tsx`, affiché dans le panneau de droite
+- [X] T042 [US4] Créer `backend/app/schemas/system.py` (`SystemInfo.cpu_threads_used` selon `data-model.md`), `backend/app/services/system_info.py` et `backend/app/api/system.py`, puis régénérer les types
+- [X] T043 [US4] Créer `frontend/src/app/EngineBanner.tsx`, l'indicateur de la barre d'état et le grisage des actions qui ont besoin du moteur
+- [X] T044 [US4] Créer `frontend/src/features/system/AboutPanel.tsx`, affiché dans le panneau de droite
 
 ---
 

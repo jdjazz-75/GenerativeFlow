@@ -14,7 +14,7 @@
 ## Vue 3D
 
 - Repère de la pièce : Z vers le haut, en mm, comme dans Fusion et les slicers. Régler l'axe vertical de la caméra une fois pour toutes, ne jamais pivoter la pièce.
-- Navigation : molette pour zoomer vers le curseur, milieu pour déplacer, Maj + milieu pour tourner.
+- Navigation : molette pour zoomer vers le curseur, milieu pour déplacer, Maj + milieu pour tourner. Cube de vue : clic pour s'orienter, glisser pour tourner.
 - Une seule géométrie fusionnée par pièce, avec une table de correspondance triangle vers face. Pas un objet par face.
 - Rendu à la demande (`frameloop="demand"`), pour laisser le processeur au calcul.
 - Libérer géométries et matériaux quand un modèle est remplacé.
