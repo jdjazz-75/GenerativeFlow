@@ -18,6 +18,8 @@ interface ToolProps {
   onClick: () => void;
 }
 
+const BLOCKED = "cursor-not-allowed text-muted opacity-60";
+
 const toolColors = (pressed: boolean | undefined) =>
   pressed ? "bg-accent-soft text-accent" : "text-ink hover:bg-hover";
 
@@ -43,16 +45,22 @@ export function IconButton({ icon: Icon, label, hint, pressed, expanded, compact
   );
 }
 
+interface RibbonToolProps extends Omit<ToolProps, "expanded" | "compact"> {
+  /** The hint then says why the tool cannot be used now. */
+  blocked?: boolean;
+}
+
 /** Icon above its label, for the ribbon. */
-export function ToolButton({ icon: Icon, label, hint, pressed, onClick }: ToolProps) {
+export function ToolButton({ icon: Icon, label, hint, pressed, blocked = false, onClick }: RibbonToolProps) {
   return (
     <Tooltip text={label} hint={hint}>
       {(help) => (
         <button
           type="button"
           aria-pressed={pressed}
-          className={`flex h-12 min-w-16 flex-col items-center justify-center gap-0.5 rounded px-2 ${toolColors(pressed)} ${FOCUS}`}
-          onClick={onClick}
+          aria-disabled={blocked}
+          className={`flex h-12 min-w-16 flex-col items-center justify-center gap-0.5 rounded px-2 ${blocked ? BLOCKED : toolColors(pressed)} ${FOCUS}`}
+          onClick={blocked ? undefined : onClick}
           {...help}
         >
           <Icon size={20} strokeWidth={1.5} aria-hidden />
@@ -67,20 +75,23 @@ interface ButtonProps {
   children: ReactNode;
   /** Why the button cannot be used now. It stays visible, greyed, and says so. */
   blocked?: string | undefined;
+  /** The expected answer, where there are several buttons. */
+  primary?: boolean;
   /** For the status bar. */
   compact?: boolean;
   onClick: () => void;
 }
 
-export function Button({ children, blocked, compact = false, onClick }: ButtonProps) {
-  const colors = blocked === undefined ? "hover:bg-hover" : "cursor-not-allowed text-muted opacity-60";
+export function Button({ children, blocked, primary = false, compact = false, onClick }: ButtonProps) {
+  const usable = primary ? "border-accent bg-accent text-white hover:brightness-110" : "border-line bg-surface hover:bg-hover";
+  const colors = blocked === undefined ? usable : `border-line bg-surface ${BLOCKED}`;
   return (
     <Tooltip text={blocked}>
       {(help) => (
         <button
           type="button"
           aria-disabled={blocked !== undefined}
-          className={`rounded border border-line bg-surface ${compact ? "px-2" : "px-3 py-1.5"} ${colors} ${FOCUS}`}
+          className={`rounded border ${compact ? "px-2" : "px-3 py-1.5"} ${colors} ${FOCUS}`}
           onClick={blocked === undefined ? onClick : undefined}
           {...help}
         >

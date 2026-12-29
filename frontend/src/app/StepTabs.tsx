@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { Tooltip } from "@/components/Tooltip";
+import { useModel } from "@/lib/model/useModel";
 
 import { blockedStepReason, type Step, STEPS } from "./steps";
 
@@ -19,7 +20,8 @@ export function StepTabs({ active }: { active: Step }) {
 
 function StepTab({ step, active }: { step: Step; active: boolean }) {
   const { t } = useTranslation();
-  const blocked = blockedStepReason(step);
+  const { part } = useModel();
+  const blocked = blockedStepReason(step, part !== null);
   const label = t(`steps.${step}`);
   const colors = active
     ? "border-accent font-semibold text-ink"

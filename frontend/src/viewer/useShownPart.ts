@@ -1,0 +1,51 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo } from "react";
+
+import { api, ApiError, type Part, type SolidChoice } from "@/lib/api/client";
+import { useModel } from "@/lib/model/useModel";
+
+import { PartGeometry } from "./partGeometry";
+
+export interface ShownPart {
+  id: string;
+  origin: [number, number, number];
+  geometry: PartGeometry;
+  /** Several solids, one of which must be chosen. */
+  isChoice: boolean;
+}
+
+async function load(content: Part | SolidChoice) {
+  return { content, buffer: await api.loadMesh(content.id) };
+}
+
+/** What the 3D view shows. The previous content stays until the mesh of the next one is there. */
+export function useShownPart(): ShownPart | null {
+  const { part, choice } = useModel();
+  const content = choice ?? part;
+  const mesh = useQuery({
+    queryKey: ["mesh", content?.id],
+    queryFn: () => (content ? load(content) : null),
+    enabled: content !== null,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    gcTime: 0, // tens of megabytes, that the browser keeps on the disk anyway
+    structuralSharing: false,
+    retry: (_, error) => error instanceof ApiError && error.code === "engine_unreachable",
+    retryDelay: 1000,
+  });
+  const loaded = content ? mesh.data : null;
+
+  const shown = useMemo(() => {
+    if (!loaded) return null;
+    const isChoice = "solids" in loaded.content;
+    const pieces = "solids" in loaded.content ? loaded.content.solids : loaded.content.faces;
+    const geometry = new PartGeometry(
+      loaded.buffer,
+      pieces.map((piece) => piece.mesh),
+    );
+    return { id: loaded.content.id, origin: loaded.content.origin_mm, geometry, isChoice };
+  }, [loaded]);
+
+  useEffect(() => () => shown?.geometry.dispose(), [shown]);
+  return shown;
+}

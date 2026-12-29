@@ -32,6 +32,11 @@ class Settings:
     def log_dir(self) -> Path:
         return self.data_dir / "logs"
 
+    @property
+    def session_dir(self) -> Path:
+        """The imported part. Emptied each time the application starts."""
+        return self.data_dir / "session"
+
     @classmethod
     def from_env(cls) -> "Settings":
         custom_dir = os.environ.get("GENERATIVEFLOW_DATA_DIR")

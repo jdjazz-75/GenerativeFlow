@@ -39,6 +39,14 @@ const cancelButton = () => screen.getByRole("button", { name: "Annuler" });
 const testButton = () => screen.getByRole("button", { name: "Tester le moteur" });
 
 describe("job progress", () => {
+  it("leaves the reason of a failed import to the message over the 3D view", () => {
+    const job: Job = { ...running, kind: "import_step", stage: null };
+    show({ job: { ...job, status: "failed", error: { code: "step_unreadable", params: {} } } });
+    expect(screen.getByRole("alert")).toHaveTextContent(/^Import · Échec$/);
+    show({ job: { ...job, status: "succeeded" } });
+    expect(screen.queryByText(/Import/)).toBeNull();
+  });
+
   it("shows nothing without a job", () => {
     show({});
     expect(screen.queryByText(/Test du moteur/)).toBeNull();

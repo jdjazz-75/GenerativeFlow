@@ -69,7 +69,7 @@ describe("preferences", () => {
     await wait(10 * SAVE_DELAY_MS);
     save.mockClear().mockImplementation((preferences) => Promise.resolve(preferences));
 
-    useEngine.getState().receive({ instance_id: "b", job: null });
+    useEngine.getState().receive({ instance_id: "b", model_revision: 0, job: null });
     await wait(0);
     expect(save).toHaveBeenCalledExactlyOnceWith({ ...DEFAULT_PREFERENCES, theme: "dark" });
     expect(load).not.toHaveBeenCalled();
@@ -78,7 +78,7 @@ describe("preferences", () => {
 
   it("are read again when the engine comes back, if nothing changed here", async () => {
     useEngine.getState().lose();
-    useEngine.getState().receive({ instance_id: "b", job: null });
+    useEngine.getState().receive({ instance_id: "b", model_revision: 0, job: null });
     await wait(0);
     expect(current()).toEqual(english);
     expect(save).not.toHaveBeenCalled();

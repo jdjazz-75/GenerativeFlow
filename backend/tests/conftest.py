@@ -16,6 +16,7 @@ from app.jobs.manager import JobManager
 from app.jobs.registry import JOBS
 from app.main import create_app
 from app.schemas.jobs import FINAL_STATUSES
+from tests.fixtures.make_parts import make_parts
 
 
 @dataclass
@@ -56,6 +57,12 @@ def run_server(settings: Settings, registry: Mapping[str, str]) -> Iterator[Live
         assert not thread.is_alive()
 
 
+@pytest.fixture(scope="session")
+def parts(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Folder of the STEP files described in tests/fixtures/make_parts.py."""
+    return make_parts(tmp_path_factory.mktemp("parts"))
+
+
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
     return Settings(data_dir=tmp_path / "data", frontend_dir=tmp_path / "dist", compute_threads=3)
@@ -66,8 +73,12 @@ def start_server(settings: Settings) -> Iterator[Callable[..., LiveServer]]:
     """Start a real server whose demonstration job is replaced by a function of tests/support/jobs.py."""
     stack = []
 
-    def start(job: str | None = None, custom_settings: Settings | None = None) -> LiveServer:
-        registry = {"demo": f"tests.support.jobs:{job}"} if job else JOBS
+    def start(
+        job: str | None = None, custom_settings: Settings | None = None, import_job: str | None = None
+    ) -> LiveServer:
+        registry = {"demo": f"tests.support.jobs:{job}"} if job else dict(JOBS)
+        if import_job:
+            registry["import_step"] = f"tests.support.jobs:{import_job}"
         manager = run_server(custom_settings or settings, registry)
         stack.append(manager)
         return manager.__enter__()

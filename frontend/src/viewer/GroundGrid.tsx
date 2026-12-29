@@ -1,6 +1,6 @@
 import { Grid, Line } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import type { PerspectiveCamera } from "three";
+import type { Material, Mesh, PerspectiveCamera } from "three";
 
 import { Label } from "./Label";
 import { graduations, type GridPlacement } from "./navigation";
@@ -8,13 +8,18 @@ import type { ThemeColors } from "./themeColors";
 
 const LABEL_HEIGHT_PX = 15;
 
+/** The grid must not hide the numbers that cross it. Its material takes no option for this. */
+function letThrough(grid: Mesh | null) {
+  if (grid) (grid.material as Material).depthWrite = false;
+}
+
 /** Ground grid in the XY plane, graduated in mm. Its spacing follows the zoom. */
 export function GroundGrid({ placement, colors }: { placement: GridPlacement; colors: ThemeColors }) {
   const { minor, major, x, y } = placement;
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   const viewHeight = useThree((state) => state.size.height);
   const height = (LABEL_HEIGHT_PX / viewHeight) * 2 * Math.tan((camera.fov * Math.PI) / 360);
-  const label = { color: colors.muted, height, fixedSize: true };
+  const label = { color: colors.muted, height, fixedSize: true, solid: true };
   const xs = graduations(x, major);
   const ys = graduations(y, major);
   const lift = minor * 0.02; // just above the grid, or both would flicker
@@ -22,6 +27,8 @@ export function GroundGrid({ placement, colors }: { placement: GridPlacement; co
     <group>
       <Grid
         rotation-x={Math.PI / 2}
+        ref={letThrough}
+        renderOrder={-1} // before a transparent part, whatever the point of view
         infiniteGrid
         cellSize={minor}
         sectionSize={major}

@@ -146,6 +146,59 @@ def test_worker_killed_at_rest_is_replaced(scenarios):
     assert _worker_pid(server, run) != pid
 
 
+@pytest.fixture
+def followed(scenarios):
+    """Start a job, and note each call of its end function with the state visible at that time."""
+    server, _ = scenarios
+    calls = []
+
+    def run(name: str) -> str:
+        def on_finish(job):
+            calls.append((job.id, job.status.value, server.jobs.current.is_final))
+
+        return server.jobs.submit(JobKind.DEMO, {"name": name}, on_finish).id
+
+    return server, run, calls
+
+
+@pytest.mark.parametrize(
+    ("name", "status"), [("quick", "succeeded"), ("failing", "failed"), ("crashing", "failed")]
+)
+def test_the_end_of_a_job_is_handled_once_before_it_is_visible(followed, name, status):
+    server, run, calls = followed
+    job_id = run(name)
+    assert server.wait_job(job_id)["status"] == status
+    assert calls == [(job_id, status, False)]
+
+
+@pytest.mark.parametrize("name", ["slow", "deaf", "crashing_when_cancelled", "stubborn"])
+def test_the_end_of_a_cancelled_job_is_handled_once(followed, name):
+    server, run, calls = followed
+    job_id = run(name)
+    _wait_progress(server, job_id)
+    _cancel(server, job_id)
+    assert server.wait_job(job_id)["status"] == "cancelled"
+    assert calls == [(job_id, "cancelled", False)]
+
+
+def test_the_end_of_a_job_cancelled_before_its_start_is_handled(followed):
+    server, run, calls = followed
+    job_id = run("quick")  # the process of the new server is still starting
+    assert _cancel(server, job_id)["status"] == "cancelled"
+    assert calls == [(job_id, "cancelled", False)]
+
+
+def test_an_error_at_the_end_of_a_job_makes_it_fail(scenarios):
+    server, run = scenarios
+
+    def broken(job):
+        raise OSError("disk full")
+
+    job = server.wait_job(server.jobs.submit(JobKind.DEMO, {"name": "quick"}, broken).id)
+    assert (job["status"], job["error"]["code"], job["result"]) == ("failed", "job_failed", None)
+    _worker_pid(server, run)
+
+
 @pytest.mark.slow
 def test_cancellation_at_any_moment_gives_one_final_state(scenarios):
     server, run = scenarios

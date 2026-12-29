@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 from fastapi import APIRouter
 from fastapi.sse import EventSourceResponse
 
-from app.api.dependencies import InstanceId, Jobs
+from app.api.dependencies import InstanceId, Jobs, Model
 from app.schemas.jobs import EngineEvent
 
 router = APIRouter(tags=["events"])
@@ -15,7 +15,7 @@ MIN_INTERVAL_S = 0.1
 
 
 @router.get("/events", response_class=EventSourceResponse)
-async def stream_events(jobs: Jobs, instance_id: InstanceId) -> AsyncIterator[EngineEvent]:
+async def stream_events(jobs: Jobs, model: Model, instance_id: InstanceId) -> AsyncIterator[EngineEvent]:
     """Always send the full state, so a new or reconnected page needs nothing else."""
     changed = asyncio.Event()
     loop = asyncio.get_running_loop()
@@ -27,7 +27,8 @@ async def stream_events(jobs: Jobs, instance_id: InstanceId) -> AsyncIterator[En
     with jobs.listening(on_change):
         while True:
             changed.clear()
-            yield EngineEvent(instance_id=instance_id, job=jobs.current)
+            job = jobs.current  # first: a finished import has already changed the model
+            yield EngineEvent(instance_id=instance_id, job=job, model_revision=model.revision)
             await asyncio.sleep(MIN_INTERVAL_S)
             with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(changed.wait(), HEARTBEAT_S - MIN_INTERVAL_S)

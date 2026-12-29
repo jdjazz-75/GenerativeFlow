@@ -77,6 +77,7 @@ class JobManager:
         self._lock = threading.Lock()
         self._job: Job | None = None
         self._request: RunJob | None = None
+        self._on_finish: Callable[[Job], None] | None = None
         self._cancel_deadline = 0.0
         self._listeners: set[Callable[[], None]] = set()
         self._stopping = False
@@ -98,7 +99,16 @@ class JobManager:
         """The active job, or the last finished one."""
         return self._job
 
-    def submit(self, kind: JobKind, params: Mapping[str, Any] | None = None) -> Job:
+    def submit(
+        self,
+        kind: JobKind,
+        params: Mapping[str, Any] | None = None,
+        on_finish: Callable[[Job], None] | None = None,
+    ) -> Job:
+        """Start a job. `on_finish` receives it once, whatever its end, just before anyone else sees it.
+
+        It runs under the lock of the manager: it must be short, and never call the manager.
+        """
         with self._lock:
             if self._job is not None and not self._job.is_final:
                 raise AppError(ErrorCode.JOB_BUSY, status=409)
@@ -112,6 +122,7 @@ class JobManager:
                 error=None,
             )
             self._request = RunJob(job.id, self._registry[kind], dict(params or {}))
+            self._on_finish = on_finish
             self._job = job
         self._wake()
         self._notify()
@@ -131,11 +142,10 @@ class JobManager:
                 return job
             if job.status is JobStatus.QUEUED:
                 self._request = None
-                job = job.model_copy(update={"status": JobStatus.CANCELLED})
+                job = self._end(job.model_copy(update={"status": JobStatus.CANCELLED}))
             else:
                 self._cancel_deadline = time.monotonic() + CANCEL_GRACE_S
-                job = job.model_copy(update={"status": JobStatus.CANCELLING})
-            self._job = job
+                self._job = job = job.model_copy(update={"status": JobStatus.CANCELLING})
         self._wake()
         self._notify()
         return job
@@ -166,8 +176,24 @@ class JobManager:
                 return
             if job.status is JobStatus.CANCELLING:
                 status, changes = JobStatus.CANCELLED, {}
-            self._job = job.model_copy(update={"status": status, "stage": None, **changes})
+            self._end(job.model_copy(update={"status": status, "stage": None, **changes}))
         self._notify()
+
+    def _end(self, job: Job) -> Job:
+        """Make a final state visible, once its owner has dealt with it. Called under the lock."""
+        on_finish, self._on_finish = self._on_finish, None
+        if on_finish is not None:
+            try:
+                on_finish(job)
+            except Exception:
+                logger.exception("The end of job %s could not be handled", job.id)
+                if job.status is JobStatus.SUCCEEDED:
+                    error = ErrorInfo(code=ErrorCode.JOB_FAILED)
+                    job = job.model_copy(
+                        update={"status": JobStatus.FAILED, "progress": 0, "result": None, "error": error}
+                    )
+        self._job = job
+        return job
 
     def _notify(self) -> None:
         for listener in tuple(self._listeners):

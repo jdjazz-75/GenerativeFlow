@@ -1,0 +1,119 @@
+# Recherche : Import STEP et visualisation
+
+Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.0 et nanocct 8.0.2.2 (OpenCASCADE 8.0.2).
+
+## R1. Lire le fichier et reconnaître un fichier illisible
+
+- **Décision** : deux temps, dans le processus de calcul. D'abord `STEPControl_Reader.ReadFile`, qui donne l'état du fichier et son unité. Ensuite `build123d.import_step`, qui donne les solides, leur nom et leur position.
+- **Pourquoi** : constaté, `import_step` ne lève aucune erreur sur un fichier vide, tronqué ou qui n'est pas du STEP. Il rend un ensemble vide, impossible à distinguer d'un fichier sans solide. La première lecture rend un code d'échec clair.
+- **Coût** : 0,002 s pour 15 faces, 0,09 s pour 490 faces.
+- **Attention** : interroger l'unité d'un fichier dont la lecture a échoué fait planter le noyau. L'état est testé avant tout autre appel.
+- **Fichier en partie abîmé** : le noyau lit ce qu'il peut. S'il ne reste aucun solide fermé, le message évoque les deux causes possibles.
+
+## R2. Aucun texte du noyau dans la console
+
+- **Décision** : retirer l'imprimante du messager d'OpenCASCADE dès le chargement de `engine/geometry`.
+- **Pourquoi** : le noyau écrit ses erreurs de syntaxe sur la sortie standard. Le projet l'interdit : un clic dans la fenêtre de commande y bloque toute écriture, donc le processus (feature 001, R4). Un test lance un import de fichier corrompu et vérifie que rien ne sort.
+
+## R3. Solide fermé
+
+- **Décision** : un solide est retenu si toutes ses coques sont fermées et son volume positif. Le contrôle de validité du noyau ne sert pas à refuser.
+- **Pourquoi** : ce contrôle déclare invalides des pièces utilisables. Constaté sur une pièce aux cylindres découpés, au volume pourtant exact.
+- **Reste du fichier** : surfaces et courbes isolées sont ignorées, et la pièce porte l'indication `has_ignored_shapes`.
+- **Noms** : celui du composant qui contient le solide. L'interface numérote les solides sans nom.
+
+## R4. Unité
+
+- **Décision** : le noyau convertit en mm. L'unité déclarée est lue à part, parmi mm, cm, m, pouce, pied et micromètre.
+- **Correction** : l'utilisateur choisit l'unité réelle du dessin. Facteur = unité choisie ÷ unité déclarée. Le solide est agrandi avant l'analyse et la tessellation.
+- **Pourquoi** : agrandir un maillage déjà fait multiplierait son écart. Une pièce de 0,5 mm maillée à 0,05 mm près, puis agrandie 1000 fois, serait fausse de 50 mm. Vérifié : un agrandissement uniforme garde les cylindres et l'ordre des faces.
+- **Unité inconnue**, ou plusieurs unités dans le fichier : l'avertissement s'affiche sans proposer de correction, car le facteur serait deviné.
+
+## R5. Tessellation
+
+- **Décision** : `BRepMesh_IncrementalMesh`, 0,05 mm et 0,2 rad, algorithme par défaut. **Delabella** sert seulement aux faces planes de plus de 50 arêtes, et son résultat est contrôlé : si l'aire des triangles n'est pas celle de la face, l'algorithme par défaut la refait. Normales calculées sur la surface exacte.
+- **Pourquoi** : une plaque de 484 perçages contient deux faces planes à 484 contours. L'algorithme par défaut y passe un temps quadratique.
+- **Écarté** : Delabella pour toute la pièce. Sur la chape de test, il laisse deux faces planes sans aucun triangle, et n'annonce aucune erreur.
+
+| Pièce | Algorithme | Durée | Triangles | Écart de volume | Arêtes ouvertes |
+|---|---|---|---|---|---|
+| 490 faces | par défaut | 6,94 s | 123 916 | 0,02 % | 0 |
+| 490 faces | par défaut, 14 fils | 3,61 s | 123 916 | 0,02 % | 0 |
+| 490 faces | Delabella | 0,64 s | 123 916 | 0,02 % | 0 |
+| Congés, 25 faces | Delabella | 0,01 s | 2 960 | 0,01 % | 0 |
+
+- **Normales** : une moyenne des triangles voisins ferait apparaître une ligne entre deux demi-cylindres. Le noyau les calcule sur la surface.
+- **Volume affiché** : intégrale exacte du solide, jamais celle du maillage.
+- **Positions** : simple précision, relatives au centre de la pièce, lui-même transmis en double précision. Une pièce loin de l'origine reste nette.
+- **Durée totale** pour 490 faces, de l'envoi du fichier à l'affichage, moteur tout juste relancé : 3,9 s. Pour 200 faces : 2,9 s, puis 1,6 s pour les imports suivants.
+
+## R6. Numéro et signature des faces
+
+- **Décision** : le numéro d'une face est son rang dans le parcours du solide par le noyau. Chaque face porte aussi son type, son aire, son centre et sa direction (normale d'un plan, axe d'un cylindre).
+- **Pourquoi** : vérifié, l'ordre est le même entre deux processus pour un même fichier. La signature servira à la feature 011, quand le fichier aura changé.
+
+## R7. Perçages
+
+- **Décision** :
+  1. garder les faces cylindriques dont la normale sortante pointe vers l'axe (matière à l'extérieur) ;
+  2. réunir celles de même axe et de même rayon dont les étendues le long de l'axe se touchent ;
+  3. garder un groupe si ses faces couvrent ensemble 360° autour de l'axe.
+- **Pourquoi** : le point 2 réunit les demi-cylindres et sépare les deux bras d'une chape. Le point 3 écarte congés creux et bouts de rainure.
+- **Tolérances** : 0,001 mm sur le rayon et l'axe, 0,01 mm le long de l'axe, 1° sur l'angle.
+- **Conséquence** : un trou lamé donne deux perçages alignés, un trou fraisé un seul, comme décidé dans la spec.
+- **Limite** : un cylindre exporté comme surface libre (NURBS) n'est pas reconnu. Fusion écrit de vrais cylindres.
+
+## R8. Faces tangentes
+
+- **Décision** : pour chaque arête commune à deux faces, comparer les deux normales sorties de la surface exacte en trois points. Tangence si l'écart reste sous 1°. La liste des voisines tangentes est calculée à l'import ; l'extension de proche en proche se fait dans l'interface.
+- **Pourquoi** : trois points, parce qu'une arête peut être vive à une seule extrémité. L'interface répond aussitôt, même si le moteur est arrêté.
+
+## R9. Arêtes affichées
+
+- **Décision** : les arêtes du maillage du noyau, en segments. Les coutures sont omises : arête dont les deux côtés sont la même face, ou deux faces d'une même surface de révolution (cylindre, cône, sphère, tore).
+- **Pourquoi** : Fusion ne montre pas ces coutures, qui viennent seulement du format STEP.
+
+## R10. Transfert et dossier de séance
+
+- **Décision** : un dossier par import, `session/<id>/`, avec `source.step`, `mesh.bin` et `description.json`. Le résultat du traitement transmis par le flux d'événements reste minuscule.
+- **Pourquoi** : l'état complet du traitement part au moins une fois par seconde vers chaque onglet ; il ne doit pas contenir le maillage. Un fichier évite aussi de faire passer des dizaines de mégaoctets par le canal du processus.
+- **Envoi du fichier** : corps binaire brut, nom dans l'adresse. Écrit au fil de l'eau, 200 Mo au plus. Un fichier refusé est reçu jusqu'au bout, sans être gardé : un navigateur qui envoie encore ne lit pas la réponse, et annoncerait un moteur arrêté. Extension contrôlée par l'interface et par l'API.
+- **Écarté** : formulaire `multipart` (une dépendance de plus pour un seul fichier) ; chemin du fichier sur le disque (un navigateur ne le donne pas).
+
+## R11. Pièce en cours
+
+- **Décision** : `JobManager.submit` reçoit une fonction appelée à la fin du traitement, sous son verrou, juste avant que l'état final soit visible. Succès : la pièce est installée et `model_revision` augmente. Sinon : le dossier de l'import est effacé et rien ne change.
+- **Pourquoi** : une page qui voit « terminé » doit trouver la nouvelle pièce. Et un import annulé au dernier moment ne doit pas s'installer.
+- **Onglets** : un choix de solide ou une correction d'unité porte l'identifiant de la pièce affichée. S'il ne correspond plus, la demande est refusée (`model_changed`).
+- **Redémarrage du moteur** : la séance est vidée. La pièce reste visible tant que le moteur est arrêté, puis disparaît à son retour. La feature 003 règlera ce point.
+
+## R12. Annulation pendant la lecture
+
+- **Décision** : aucun ajout. La lecture est un seul appel au noyau et n'écoute pas l'annulation ; le socle arrête alors le processus de force après 1,5 s.
+- **Conséquence** : l'import suivant recharge build123d (1,3 s). Progression affichée par étapes : lecture, analyse, maillage.
+
+## R13. Affichage et surbrillance
+
+- **Décision** : une géométrie fusionnée, une couleur par sommet. Survoler ou sélectionner réécrit les couleurs de la plage concernée, et seule cette partie est renvoyée à la carte graphique.
+- **Pourquoi** : les sommets ne sont jamais partagés entre deux faces, donc une plage de sommets suffit. Aucun programme graphique à écrire, et le changement de thème suit le même chemin.
+- **Face sous le curseur** : three-mesh-bvh en mode `indirect`. Par défaut, il réordonne les triangles, ce qui casserait la table des plages. La face est trouvée par recherche dichotomique.
+- **Transparent** : matériau translucide, arêtes visibles. Le clic prend toujours la face la plus proche.
+- **Lumière** : attachée à la caméra, pour qu'aucune face ne soit noire. Placée hors du repère de la pièce : une lumière directionnelle vise l'origine du monde.
+- **Position** : la pièce garde ses coordonnées de Fusion par rapport à la grille.
+
+## R14. Plan de coupe
+
+- **Décision** : plan de découpe de three.js, et matière tranchée dessinée grâce au tampon « stencil » : les faces arrière ajoutent 1, les faces avant retirent 1, le plan est peint où il reste quelque chose.
+- **Pourquoi** : le maillage est étanche, condition de cette méthode. Rien à recalculer quand le plan bouge.
+- **Sélection** : les impacts du côté masqué sont ignorés. Si le premier impact visible est l'arrière d'une face, le curseur est sur la matière tranchée : rien n'est désigné.
+- **Écarté** : découpe du maillage par le moteur, avec un aller-retour à chaque mouvement.
+
+## R15. Cadrage
+
+- **Décision** : `CameraController` reçoit la sphère du contenu. Les distances minimale et maximale suivent la taille de la pièce, pour des pièces de 0,1 mm à 10 m.
+
+## R16. Tests
+
+- **Pièces** : `tests/fixtures/make_parts.py` écrit les fichiers STEP dans un dossier temporaire, une fois par session de tests. Demi-cylindres obtenus par `ShapeUpgrade_ShapeDivideAngle`, comme dans les fichiers de Fusion.
+- **Rapidité** : le moteur se teste par appel direct. Un petit nombre de tests passe par le vrai processus de calcul.
+- **e2e** : les mêmes pièces sont générées avant les parcours. Un point de la pièce est converti en pixels à partir de la caméra, déjà exposée par la vue.

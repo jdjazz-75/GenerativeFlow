@@ -5,7 +5,10 @@ description = "Local generative design for FDM 3D printing"
 requires-python = "==3.13.*"
 # Direct dependencies only. Installation uses requirements.lock, which also pins transitive ones.
 dependencies = [
+    "build123d==0.15.0",
     "fastapi==0.170.2",
+    "nanocct==8.0.2.2",
+    "numpy==2.6.0",
     "psutil==7.2.2",
     "pydantic==2.14.4",
     "uvicorn==0.58.0",

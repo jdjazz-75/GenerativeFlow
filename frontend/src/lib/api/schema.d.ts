@@ -124,6 +124,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Model */
+        get: operations["read_model_api_model_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/model/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Step */
+        post: operations["import_step_api_model_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/model/solid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Choose Solid */
+        post: operations["choose_solid_api_model_solid_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/model/choice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Drop Choice */
+        delete: operations["drop_choice_api_model_choice_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/model/unit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct Unit */
+        post: operations["correct_unit_api_model_unit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/model/meshes/{mesh_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Mesh
+         * @description The format is described in specs/002-import-step-visualisation/contracts/mesh.md.
+         */
+        get: operations["read_mesh_api_model_meshes__mesh_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events": {
         parameters: {
             query?: never;
@@ -156,13 +261,15 @@ export interface components {
             /** Instance Id */
             instance_id: string;
             job: components["schemas"]["Job"] | null;
+            /** Model Revision */
+            model_revision: number;
         };
         /**
          * ErrorCode
          * @description Closed list: the frontend must translate every value, or it does not compile.
          * @enum {string}
          */
-        ErrorCode: "job_busy" | "job_not_found" | "job_failed" | "worker_crashed" | "forbidden_origin" | "invalid_request" | "not_found" | "internal_error";
+        ErrorCode: "job_busy" | "job_not_found" | "job_failed" | "worker_crashed" | "forbidden_origin" | "invalid_request" | "not_found" | "internal_error" | "unsupported_format" | "mesh_format" | "file_too_large" | "step_unreadable" | "no_closed_solid" | "model_changed";
         /** ErrorInfo */
         ErrorInfo: {
             code: components["schemas"]["ErrorCode"];
@@ -171,6 +278,25 @@ export interface components {
                 [key: string]: string | number;
             };
         };
+        /**
+         * Face
+         * @description Its number is its rank in the part, the same every time the file is imported.
+         */
+        Face: {
+            kind: components["schemas"]["FaceKind"];
+            /** Area Mm2 */
+            area_mm2: number;
+            center: components["schemas"]["Vector3"];
+            direction: components["schemas"]["Vector3"] | null;
+            /** Radius Mm */
+            radius_mm: number | null;
+            mesh: components["schemas"]["MeshRange"];
+        };
+        /**
+         * FaceKind
+         * @enum {string}
+         */
+        FaceKind: "plane" | "cylinder" | "other";
         /** Health */
         Health: {
             /** App */
@@ -179,6 +305,20 @@ export interface components {
             version: string;
             /** Instance Id */
             instance_id: string;
+        };
+        /**
+         * Hole
+         * @description Cylindrical wall of a round hole, whatever the number of faces it is made of.
+         */
+        Hole: {
+            /** Faces */
+            faces: number[];
+            /** Diameter Mm */
+            diameter_mm: number;
+            axis: components["schemas"]["Vector3"];
+            center: components["schemas"]["Vector3"];
+            /** Length Mm */
+            length_mm: number;
         };
         /** Job */
         Job: {
@@ -199,17 +339,21 @@ export interface components {
          * JobKind
          * @enum {string}
          */
-        JobKind: "demo";
+        JobKind: "demo" | "import_step";
         /** JobRequest */
         JobRequest: {
-            kind: components["schemas"]["JobKind"];
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "demo";
         };
         /**
          * JobStage
          * @description Closed list, like the error codes: the frontend must translate every value.
          * @enum {string}
          */
-        JobStage: "counting";
+        JobStage: "counting" | "reading" | "analysing" | "meshing";
         /**
          * JobStatus
          * @enum {string}
@@ -220,6 +364,30 @@ export interface components {
          * @enum {string}
          */
         Language: "fr" | "en";
+        /**
+         * LengthUnit
+         * @enum {string}
+         */
+        LengthUnit: "mm" | "cm" | "m" | "inch" | "foot" | "micrometre";
+        /**
+         * MeshRange
+         * @description Where a face, or a solid, is in the mesh. Ranges follow each other without any gap.
+         */
+        MeshRange: {
+            /** First Triangle */
+            first_triangle: number;
+            /** Triangle Count */
+            triangle_count: number;
+            /** First Vertex */
+            first_vertex: number;
+            /** Vertex Count */
+            vertex_count: number;
+        };
+        /** ModelState */
+        ModelState: {
+            part: components["schemas"]["Part"] | null;
+            choice: components["schemas"]["SolidChoice"] | null;
+        };
         /** PanelLayout */
         PanelLayout: {
             /** Width */
@@ -227,12 +395,60 @@ export interface components {
             /** Collapsed */
             collapsed: boolean;
         };
+        /** Part */
+        Part: {
+            /** Id */
+            id: string;
+            /** File Name */
+            file_name: string;
+            size_mm: components["schemas"]["Vector3"];
+            origin_mm: components["schemas"]["Vector3"];
+            /** Volume Mm3 */
+            volume_mm3: number;
+            unit: components["schemas"]["LengthUnit"] | null;
+            /** Is Size Doubtful */
+            is_size_doubtful: boolean;
+            /** Has Ignored Shapes */
+            has_ignored_shapes: boolean;
+            /** Faces */
+            faces: components["schemas"]["Face"][];
+            /** Holes */
+            holes: components["schemas"]["Hole"][];
+        };
         /** Preferences */
         Preferences: {
             language: components["schemas"]["Language"];
             theme: components["schemas"]["Theme"];
             left_panel: components["schemas"]["PanelLayout"];
             right_panel: components["schemas"]["PanelLayout"];
+        };
+        /** SolidCandidate */
+        SolidCandidate: {
+            /** Index */
+            index: number;
+            /** Name */
+            name: string | null;
+            size_mm: components["schemas"]["Vector3"];
+            /** Volume Mm3 */
+            volume_mm3: number;
+            mesh: components["schemas"]["MeshRange"];
+        };
+        /** SolidChoice */
+        SolidChoice: {
+            /** Id */
+            id: string;
+            /** File Name */
+            file_name: string;
+            origin_mm: components["schemas"]["Vector3"];
+            /** Solids */
+            solids: components["schemas"]["SolidCandidate"][];
+        };
+        /** SolidSelection */
+        SolidSelection: {
+            /** Choice Id */
+            choice_id: string;
+            /** Index */
+            index: number;
         };
         /** SystemInfo */
         SystemInfo: {
@@ -254,6 +470,21 @@ export interface components {
          * @enum {string}
          */
         Theme: "light" | "dark" | "system";
+        /** UnitCorrection */
+        UnitCorrection: {
+            /** Part Id */
+            part_id: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "mm" | "cm" | "m" | "inch";
+        };
+        Vector3: [
+            number,
+            number,
+            number
+        ];
     };
     responses: never;
     parameters: never;
@@ -492,6 +723,194 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_model_api_model_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelState"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    import_step_api_model_import_post: {
+        parameters: {
+            query: {
+                file_name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    choose_solid_api_model_solid_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolidSelection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    drop_choice_api_model_choice_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    correct_unit_api_model_unit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitCorrection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_mesh_api_model_meshes__mesh_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mesh_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
                 };
             };
             /** @description Default Response */

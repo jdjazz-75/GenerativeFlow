@@ -12,6 +12,8 @@ import httpx
 import psutil
 import pytest
 
+from app.launcher.instance import InstanceLock
+
 pytestmark = pytest.mark.slow
 
 BACKEND_DIR = Path(__file__).parents[2]
@@ -125,6 +127,16 @@ def test_two_simultaneous_launches_start_one_server(launcher):
     assert [p.poll() for p in processes].count(None) == 1
     assert [p.poll() for p in processes].count(0) == 1
     assert httpx.get(f"{url}/api/health").status_code == 200
+
+
+def test_starts_once_the_previous_one_has_finished_closing(launcher):
+    launcher.data_dir.mkdir()
+    closing = InstanceLock(launcher.data_dir)  # its window is closed, but Windows is not done with it
+    assert closing.acquire()
+    launcher.start()
+    time.sleep(1.5)
+    closing.release()
+    launcher.wait_ready(timeout=5)
 
 
 def test_falls_back_when_the_usual_port_is_taken(launcher):

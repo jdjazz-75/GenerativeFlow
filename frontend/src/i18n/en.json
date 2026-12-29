@@ -18,18 +18,21 @@
       "study": "A model is needed first.",
       "solve": "A study is needed first.",
       "result": "Run a computation first.",
-      "export": "A result is needed first."
+      "export": "A result is needed first.",
+      "coming": "This step is coming in a future version."
     }
   },
   "ribbon": {
-    "display": "Display"
+    "display": "Display",
+    "model": "Model",
+    "view": "View"
   },
   "browser": {
     "empty_title": "No model",
-    "empty_text": "The project content will appear here. STEP file import comes with the next version."
+    "empty_text": "Click “Import a STEP”, or drop the file in the 3D view."
   },
   "properties": {
-    "empty_text": "Details of the selected item will appear here."
+    "empty_text": "The measurements of the part will be shown here."
   },
   "status": {
     "grid": "Grid: {{step}} mm"
@@ -47,7 +50,10 @@
       "pan": "Middle button",
       "zoom": "Wheel",
       "fit": "F6, or middle button double-click",
-      "grid": "Show or hide the ground grid"
+      "grid": "Show or hide the ground grid",
+      "shaded_edges": "Shaded part, with its edges",
+      "shaded": "Shaded part, without edges",
+      "transparent": "See through the part"
     },
     "faces": {
       "top": "TOP",
@@ -58,7 +64,12 @@
       "right": "RIGHT"
     },
     "unavailable": "The 3D view cannot be displayed in this browser. Turn on hardware acceleration in its settings, or open the application with an up-to-date Edge, Chrome or Firefox.",
-    "lost": "The 3D view is interrupted: the graphics card restarted or no longer responds. The view usually comes back by itself; if not, reload the page with F5."
+    "lost": "The 3D view is interrupted: the graphics card restarted or no longer responds. The view usually comes back by itself; if not, reload the page with F5.",
+    "display": {
+      "shaded_edges": "With edges",
+      "shaded": "Shaded",
+      "transparent": "Transparent"
+    }
   },
   "engine": {
     "connecting": "Connecting to the engine…",
@@ -75,10 +86,14 @@
   },
   "jobs": {
     "kinds": {
-      "demo": "Engine test"
+      "demo": "Engine test",
+      "import_step": "Import"
     },
     "stages": {
-      "counting": "Countdown"
+      "counting": "Countdown",
+      "reading": "Reading the file",
+      "analysing": "Analysing the faces",
+      "meshing": "Preparing the display"
     },
     "status": {
       "queued": "Waiting",
@@ -94,9 +109,9 @@
     "lost": "The running task was lost when the engine stopped. Start it again.",
     "test": {
       "action": "Test the engine",
-      "help": "Runs a 10-second countdown that you can follow and cancel in the status bar.",
-      "busy": "A task is already running. Wait for it to finish or cancel it."
-    }
+      "help": "Runs a 10-second countdown that you can follow and cancel in the status bar."
+    },
+    "busy": "A task is already running. Wait for it to finish or cancel it."
   },
   "errors": {
     "job_busy": "A task is already running. Wait for it to finish or cancel it, then try again.",
@@ -107,11 +122,21 @@
     "invalid_request": "A value sent to the engine is not valid. Correct it, then try again.",
     "not_found": "The running engine does not have this feature. Restart the application with start.bat.",
     "internal_error": "The engine met an unexpected error. Try again; if the error comes back, check the log.",
-    "engine_unreachable": "The engine is not responding. Check that the GenerativeFlow command window is open."
+    "engine_unreachable": "The engine is not responding. Check that the GenerativeFlow command window is open.",
+    "unsupported_format": "This type of file is not accepted. Export the part from Fusion as STEP (.step or .stp).",
+    "mesh_format": "A {{extension}} file only holds triangles: faces and holes are lost in it. Export the part from Fusion as STEP.",
+    "file_too_large": "This file is larger than {{limit_mb}} MB. Export only the body to optimise, then try again.",
+    "step_unreadable": "This STEP file cannot be read: it is empty, damaged or incomplete. Export it again from Fusion.",
+    "no_closed_solid": "This file holds no closed solid, only surfaces. In Fusion, stitch or thicken them into a solid body, then export again.",
+    "model_changed": "The part on display has changed in the meantime, maybe in another tab. Try again with this one.",
+    "file_unreadable": "Windows does not allow this file to be read. Check that it still exists and that no other program is using it, then try again.",
+    "several_files": "Import one file at a time."
   },
   "common": {
     "close": "Close",
-    "picture": "GenerativeFlow: a lightened part for 3D printing"
+    "picture": "GenerativeFlow: a lightened part for 3D printing",
+    "ok": "OK",
+    "cancel": "Cancel"
   },
   "about": {
     "title": "About",
@@ -143,6 +168,42 @@
       "light": "Light",
       "dark": "Dark",
       "system": "Same as Windows"
+    }
+  },
+  "model": {
+    "import": "Import a STEP",
+    "import_hint": "A .step or .stp file exported from Fusion",
+    "drop": "Drop the STEP file here",
+    "import_failed": "The file was not imported",
+    "import_crashed": "Reading this file stopped the computing engine, which has been restarted. The file is probably damaged: export it again from Fusion.",
+    "size_value": "{{size}} mm",
+    "volume_value": "{{volume}} cm³",
+    "unit": {
+      "title": "Is this part the right size?",
+      "text": "Size read: {{size}}. The drawing may have been made in another unit.",
+      "unknown": "Size read: {{size}}. The file does not clearly state its unit. If the size is wrong, correct the unit in Fusion, then export again.",
+      "keep": "Keep this size",
+      "correct": "The drawing is in:",
+      "names": {
+        "mm": "mm",
+        "cm": "cm",
+        "m": "m",
+        "inch": "inches"
+      }
+    },
+    "choice": {
+      "title": "Choose a solid",
+      "text": "{{file}} holds {{count}} solids. Only one part can be imported: pick it in the view or in this list.",
+      "unnamed": "Solid {{number}}",
+      "nothing": "Pick a solid first."
+    },
+    "info": {
+      "file": "File",
+      "size": "Size X × Y × Z",
+      "volume": "Volume",
+      "faces": "Faces",
+      "holes": "Holes",
+      "ignored": "The file also holds surfaces or curves. Only the solid was imported."
     }
   }
 }

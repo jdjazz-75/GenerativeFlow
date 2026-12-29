@@ -286,6 +286,242 @@
         }
       }
     },
+    "/api/model": {
+      "get": {
+        "tags": [
+          "model"
+        ],
+        "summary": "Read Model",
+        "operationId": "read_model_api_model_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelState"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/model/import": {
+      "post": {
+        "tags": [
+          "model"
+        ],
+        "summary": "Import Step",
+        "operationId": "import_step_api_model_import_post",
+        "parameters": [
+          {
+            "name": "file_name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "File Name"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/model/solid": {
+      "post": {
+        "tags": [
+          "model"
+        ],
+        "summary": "Choose Solid",
+        "operationId": "choose_solid_api_model_solid_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolidSelection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/model/choice": {
+      "delete": {
+        "tags": [
+          "model"
+        ],
+        "summary": "Drop Choice",
+        "operationId": "drop_choice_api_model_choice_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/model/unit": {
+      "post": {
+        "tags": [
+          "model"
+        ],
+        "summary": "Correct Unit",
+        "operationId": "correct_unit_api_model_unit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitCorrection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/model/meshes/{mesh_id}": {
+      "get": {
+        "tags": [
+          "model"
+        ],
+        "summary": "Read Mesh",
+        "description": "The format is described in specs/002-import-step-visualisation/contracts/mesh.md.",
+        "operationId": "read_mesh_api_model_meshes__mesh_id__get",
+        "parameters": [
+          {
+            "name": "mesh_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mesh Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/events": {
       "get": {
         "tags": [
@@ -358,12 +594,17 @@
                 "type": "null"
               }
             ]
+          },
+          "model_revision": {
+            "type": "integer",
+            "title": "Model Revision"
           }
         },
         "type": "object",
         "required": [
           "instance_id",
-          "job"
+          "job",
+          "model_revision"
         ],
         "title": "EngineEvent",
         "description": "Full state, sent on every change and at least once per second."
@@ -378,7 +619,13 @@
           "forbidden_origin",
           "invalid_request",
           "not_found",
-          "internal_error"
+          "internal_error",
+          "unsupported_format",
+          "mesh_format",
+          "file_too_large",
+          "step_unreadable",
+          "no_closed_solid",
+          "model_changed"
         ],
         "title": "ErrorCode",
         "description": "Closed list: the frontend must translate every value, or it does not compile."
@@ -409,6 +656,66 @@
         ],
         "title": "ErrorInfo"
       },
+      "Face": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/FaceKind"
+          },
+          "area_mm2": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Area Mm2"
+          },
+          "center": {
+            "$ref": "#/components/schemas/Vector3"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vector3"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radius Mm"
+          },
+          "mesh": {
+            "$ref": "#/components/schemas/MeshRange"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "area_mm2",
+          "center",
+          "direction",
+          "radius_mm",
+          "mesh"
+        ],
+        "title": "Face",
+        "description": "Its number is its rank in the part, the same every time the file is imported."
+      },
+      "FaceKind": {
+        "type": "string",
+        "enum": [
+          "plane",
+          "cylinder",
+          "other"
+        ],
+        "title": "FaceKind"
+      },
       "Health": {
         "properties": {
           "app": {
@@ -431,6 +738,45 @@
           "instance_id"
         ],
         "title": "Health"
+      },
+      "Hole": {
+        "properties": {
+          "faces": {
+            "items": {
+              "type": "integer",
+              "minimum": 0.0
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Faces"
+          },
+          "diameter_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Diameter Mm"
+          },
+          "axis": {
+            "$ref": "#/components/schemas/Vector3"
+          },
+          "center": {
+            "$ref": "#/components/schemas/Vector3"
+          },
+          "length_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Length Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "faces",
+          "diameter_mm",
+          "axis",
+          "center",
+          "length_mm"
+        ],
+        "title": "Hole",
+        "description": "Cylindrical wall of a round hole, whatever the number of faces it is made of."
       },
       "Job": {
         "properties": {
@@ -498,14 +844,17 @@
       "JobKind": {
         "type": "string",
         "enum": [
-          "demo"
+          "demo",
+          "import_step"
         ],
         "title": "JobKind"
       },
       "JobRequest": {
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/JobKind"
+            "type": "string",
+            "const": "demo",
+            "title": "Kind"
           }
         },
         "type": "object",
@@ -517,7 +866,10 @@
       "JobStage": {
         "type": "string",
         "enum": [
-          "counting"
+          "counting",
+          "reading",
+          "analysing",
+          "meshing"
         ],
         "title": "JobStage",
         "description": "Closed list, like the error codes: the frontend must translate every value."
@@ -542,6 +894,81 @@
         ],
         "title": "Language"
       },
+      "LengthUnit": {
+        "type": "string",
+        "enum": [
+          "mm",
+          "cm",
+          "m",
+          "inch",
+          "foot",
+          "micrometre"
+        ],
+        "title": "LengthUnit"
+      },
+      "MeshRange": {
+        "properties": {
+          "first_triangle": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "First Triangle"
+          },
+          "triangle_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Triangle Count"
+          },
+          "first_vertex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "First Vertex"
+          },
+          "vertex_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Vertex Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_triangle",
+          "triangle_count",
+          "first_vertex",
+          "vertex_count"
+        ],
+        "title": "MeshRange",
+        "description": "Where a face, or a solid, is in the mesh. Ranges follow each other without any gap."
+      },
+      "ModelState": {
+        "properties": {
+          "part": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Part"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SolidChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "choice"
+        ],
+        "title": "ModelState"
+      },
       "PanelLayout": {
         "properties": {
           "width": {
@@ -561,6 +988,75 @@
           "collapsed"
         ],
         "title": "PanelLayout"
+      },
+      "Part": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "size_mm": {
+            "$ref": "#/components/schemas/Vector3"
+          },
+          "origin_mm": {
+            "$ref": "#/components/schemas/Vector3"
+          },
+          "volume_mm3": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Volume Mm3"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LengthUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_size_doubtful": {
+            "type": "boolean",
+            "title": "Is Size Doubtful"
+          },
+          "has_ignored_shapes": {
+            "type": "boolean",
+            "title": "Has Ignored Shapes"
+          },
+          "faces": {
+            "items": {
+              "$ref": "#/components/schemas/Face"
+            },
+            "type": "array",
+            "title": "Faces"
+          },
+          "holes": {
+            "items": {
+              "$ref": "#/components/schemas/Hole"
+            },
+            "type": "array",
+            "title": "Holes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "file_name",
+          "size_mm",
+          "origin_mm",
+          "volume_mm3",
+          "unit",
+          "is_size_doubtful",
+          "has_ignored_shapes",
+          "faces",
+          "holes"
+        ],
+        "title": "Part"
       },
       "Preferences": {
         "properties": {
@@ -585,6 +1081,96 @@
           "right_panel"
         ],
         "title": "Preferences"
+      },
+      "SolidCandidate": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Index"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "size_mm": {
+            "$ref": "#/components/schemas/Vector3"
+          },
+          "volume_mm3": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Volume Mm3"
+          },
+          "mesh": {
+            "$ref": "#/components/schemas/MeshRange"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "name",
+          "size_mm",
+          "volume_mm3",
+          "mesh"
+        ],
+        "title": "SolidCandidate"
+      },
+      "SolidChoice": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "origin_mm": {
+            "$ref": "#/components/schemas/Vector3"
+          },
+          "solids": {
+            "items": {
+              "$ref": "#/components/schemas/SolidCandidate"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Solids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "file_name",
+          "origin_mm",
+          "solids"
+        ],
+        "title": "SolidChoice"
+      },
+      "SolidSelection": {
+        "properties": {
+          "choice_id": {
+            "type": "string",
+            "title": "Choice Id"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Index"
+          }
+        },
+        "type": "object",
+        "required": [
+          "choice_id",
+          "index"
+        ],
+        "title": "SolidSelection"
       },
       "SystemInfo": {
         "properties": {
@@ -632,6 +1218,46 @@
           "system"
         ],
         "title": "Theme"
+      },
+      "UnitCorrection": {
+        "properties": {
+          "part_id": {
+            "type": "string",
+            "title": "Part Id"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "m",
+              "inch"
+            ],
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id",
+          "unit"
+        ],
+        "title": "UnitCorrection"
+      },
+      "Vector3": {
+        "prefixItems": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          }
+        ],
+        "type": "array",
+        "maxItems": 3,
+        "minItems": 3
       }
     }
   }

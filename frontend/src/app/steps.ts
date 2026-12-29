@@ -1,10 +1,11 @@
 export const STEPS = ["model", "study", "solve", "result", "export"] as const;
 
 export type Step = (typeof STEPS)[number];
-export type BlockedStep = Exclude<Step, "model">;
+/** Why a step cannot open: what it needs first, or that it does not exist yet. */
+export type BlockedReason = Exclude<Step, "model"> | "coming";
 
-/** The step whose content is missing before this one can open, or null if it is open. */
-export function blockedStepReason(step: Step): BlockedStep | null {
-  // Each step needs the content of the previous one, and nothing can be imported yet.
-  return step === "model" ? null : step;
+/** Each step needs the content of the previous one. Null when the step is open. */
+export function blockedStepReason(step: Step, hasPart: boolean): BlockedReason | null {
+  if (step === "model") return null;
+  return step === "study" && hasPart ? "coming" : step;
 }

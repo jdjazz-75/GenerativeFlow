@@ -6,8 +6,8 @@ import { join } from "node:path";
 
 import { type Page, test as base } from "@playwright/test";
 
-const BACKEND = join(import.meta.dirname, "..", "..", "backend");
-const PYTHON = join(BACKEND, ".venv", "Scripts", "python.exe");
+export const BACKEND = join(import.meta.dirname, "..", "..", "backend");
+export const PYTHON = join(BACKEND, ".venv", "Scripts", "python.exe");
 
 const KILL_WORKER = `
 import psutil, sys

@@ -6,6 +6,9 @@ export type NavigationMode = "select" | "orbit" | "pan" | "zoom";
 
 export type Direction = readonly [number, number, number];
 
+/** A press that moves less than this is a click. */
+export const CLICK_TOLERANCE_PX = 3;
+
 const LEFT_BUTTON = { select: null, orbit: MOUSE.ROTATE, pan: MOUSE.PAN, zoom: MOUSE.DOLLY } as const;
 
 /** OrbitControls turns PAN into ROTATE while Shift is held: exactly the gestures of Fusion. */
@@ -78,9 +81,12 @@ export function viewAngles([x, y, z]: Direction) {
 export const nearestAngle = (from: number, to: number) =>
   to + Math.round((from - to) / (2 * Math.PI)) * 2 * Math.PI;
 
-/** Distance from which a sphere fits in the view, with a small margin. */
+/** Leaves the navigation bar, at the bottom of the view, out of the part. */
+const FRAMING_MARGIN = 1.2;
+
+/** Distance from which a sphere fits in the view, with a margin. */
 export function framingDistance(radius: number, verticalFovDegrees: number, aspect: number) {
   const halfVertical = (verticalFovDegrees * Math.PI) / 360;
   const halfHorizontal = Math.atan(Math.tan(halfVertical) * aspect);
-  return (radius * 1.05) / Math.sin(Math.min(halfVertical, halfHorizontal));
+  return (radius * FRAMING_MARGIN) / Math.sin(Math.min(halfVertical, halfHorizontal));
 }

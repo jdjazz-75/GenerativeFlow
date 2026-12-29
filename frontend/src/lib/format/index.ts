@@ -6,3 +6,14 @@ export const formatPercent = (ratio: number, language: Language) =>
 
 export const formatNumber = (value: number, language: Language, maximumFractionDigits = 1) =>
   new Intl.NumberFormat(language, { maximumFractionDigits }).format(value);
+
+/** Length, width and height in mm, to the micrometre as in Fusion: `50 × 25.4 × 0.5`. */
+export const formatSize = (size: readonly number[], language: Language) =>
+  size.map((length) => formatNumber(length, language, 3)).join(" × ");
+
+/** A volume in mm³, written in cm³ with five significant digits: enough to compare with Fusion. */
+export function formatVolume(mm3: number, language: Language) {
+  const cm3 = mm3 / 1000;
+  const digits = 4 - Math.floor(Math.log10(cm3));
+  return formatNumber(cm3, language, Math.min(20, Math.max(0, digits)));
+}
