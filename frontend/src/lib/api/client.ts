@@ -1,0 +1,39 @@
+import createClient from "openapi-fetch";
+
+import type { components, paths } from "./schema";
+
+export type Job = components["schemas"]["Job"];
+export type EngineEvent = components["schemas"]["EngineEvent"];
+export type ErrorInfo = components["schemas"]["ErrorInfo"];
+
+/** Codes sent by the engine, plus the one the browser finds out by itself. */
+export type ErrorCode = ErrorInfo["code"] | "engine_unreachable";
+
+export class ApiError extends Error {
+  constructor(
+    readonly code: ErrorCode,
+    readonly params: Record<string, string | number> = {},
+  ) {
+    super(code);
+  }
+}
+
+const http = createClient<paths>({ baseUrl: window.location.origin });
+
+/** Return the data of a call, or throw an ApiError the interface can translate. */
+async function call<T>(request: Promise<{ data?: T; error?: unknown }>): Promise<T> {
+  let result;
+  try {
+    result = await request;
+  } catch {
+    throw new ApiError("engine_unreachable");
+  }
+  if (result.error === undefined) return result.data as T;
+  const info = result.error as Partial<ErrorInfo>;
+  // A development proxy answers without our error shape when the engine is stopped.
+  throw info.code ? new ApiError(info.code, info.params) : new ApiError("engine_unreachable");
+}
+
+export const api = {
+  startJob: (kind: Job["kind"]) => call(http.POST("/api/jobs", { body: { kind } })),
+};

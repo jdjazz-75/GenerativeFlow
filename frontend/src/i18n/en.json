@@ -1,0 +1,89 @@
+{
+  "layout": {
+    "app_bar": "Application",
+    "steps": "Steps",
+    "ribbon": "Tools",
+    "browser": "Browser",
+    "viewer": "3D view",
+    "properties": "Properties",
+    "status": "Status"
+  },
+  "steps": {
+    "model": "Model",
+    "study": "Study",
+    "solve": "Solve",
+    "result": "Result",
+    "export": "Export",
+    "blocked": {
+      "study": "A model is needed first.",
+      "solve": "A study is needed first.",
+      "result": "Run a computation first.",
+      "export": "A result is needed first."
+    }
+  },
+  "ribbon": {
+    "display": "Display"
+  },
+  "browser": {
+    "empty_title": "No model",
+    "empty_text": "The project content will appear here. STEP file import comes with the next version."
+  },
+  "properties": {
+    "empty_text": "Details of the selected item will appear here."
+  },
+  "status": {
+    "grid": "Grid: {{step}} mm"
+  },
+  "viewer": {
+    "navigation": "Navigation",
+    "orbit": "Orbit",
+    "pan": "Pan",
+    "zoom": "Zoom",
+    "fit": "Fit all",
+    "home": "Home view",
+    "grid": "Grid",
+    "hints": {
+      "orbit": "Shift + middle button",
+      "pan": "Middle button",
+      "zoom": "Wheel",
+      "fit": "F6, or middle button double-click",
+      "grid": "Show or hide the ground grid"
+    },
+    "faces": {
+      "top": "TOP",
+      "bottom": "BOTTOM",
+      "front": "FRONT",
+      "back": "BACK",
+      "left": "LEFT",
+      "right": "RIGHT"
+    },
+    "unavailable": "The 3D view cannot be displayed in this browser. Turn on hardware acceleration in its settings, or open the application with an up-to-date Edge, Chrome or Firefox."
+  },
+  "engine": {
+    "connecting": "Connecting to the engine…",
+    "ready": "Engine ready",
+    "lost": "Engine stopped"
+  },
+  "jobs": {
+    "test_engine": "Test the engine",
+    "status": {
+      "queued": "Waiting",
+      "running": "Running",
+      "cancelling": "Cancelling",
+      "succeeded": "Done",
+      "cancelled": "Cancelled",
+      "failed": "Failed"
+    }
+  },
+  "errors": {
+    "job_busy": "A task is already running. Wait for it to finish or cancel it, then try again.",
+    "job_not_found": "This task no longer exists. Start it again.",
+    "job_failed": "The task failed because of an unexpected error. Start it again; if the error comes back, check the log.",
+    "worker_crashed": "The computation stopped abruptly. The engine has been restarted: you can try again.",
+    "forbidden_origin": "This request came from another site and was refused. Open the application with start.bat.",
+    "invalid_request": "A value sent to the engine is not valid. Correct it, then try again.",
+    "not_found": "The running engine does not have this feature. Restart the application with start.bat.",
+    "internal_error": "The engine met an unexpected error. Try again; if the error comes back, check the log.",
+    "engine_unreachable": "The engine is not responding. Check that the GenerativeFlow command window is open."
+  }
+}

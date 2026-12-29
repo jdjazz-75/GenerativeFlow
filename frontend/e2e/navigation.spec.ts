@@ -1,0 +1,108 @@
+import type { Page } from "@playwright/test";
+
+import { expect, readCamera, test } from "./fixtures";
+
+async function viewerCenter(page: Page) {
+  const box = await page.getByTestId("viewer").boundingBox();
+  if (!box) throw new Error("no viewer");
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2, right: box.x + box.width, top: box.y };
+}
+
+async function dragMiddle(page: Page, dx: number, dy: number) {
+  const { x, y } = await viewerCenter(page);
+  await page.mouse.move(x, y);
+  await page.mouse.down({ button: "middle" });
+  await page.mouse.move(x + dx, y + dy, { steps: 5 });
+  await page.mouse.up({ button: "middle" });
+}
+
+const settled = (page: Page) => page.waitForTimeout(450);
+
+test("the wheel zooms towards the cursor", async ({ home }) => {
+  const before = await readCamera(home);
+  const { x, y } = await viewerCenter(home);
+  await home.mouse.move(x + 200, y + 100);
+  await home.mouse.wheel(0, -400);
+  await expect.poll(async () => (await readCamera(home)).distance).toBeLessThan(before.distance * 0.9);
+  const after = await readCamera(home);
+  expect(after.target).not.toEqual(before.target); // the centre moved towards the cursor
+  expect(after.azimuth).toBeCloseTo(before.azimuth, 3);
+});
+
+test("the middle button pans", async ({ home }) => {
+  const before = await readCamera(home);
+  await dragMiddle(home, 120, 60);
+  const after = await readCamera(home);
+  expect(after.target).not.toEqual(before.target);
+  expect(after.azimuth).toBeCloseTo(before.azimuth, 3);
+  expect(after.polar).toBeCloseTo(before.polar, 3);
+});
+
+test("Shift and the middle button orbit", async ({ home }) => {
+  const before = await readCamera(home);
+  await home.keyboard.down("Shift");
+  await dragMiddle(home, 120, 40);
+  await home.keyboard.up("Shift");
+  const after = await readCamera(home);
+  expect(Math.abs(after.azimuth - before.azimuth)).toBeGreaterThan(0.2);
+  expect(after.target).toEqual(before.target);
+});
+
+for (const [name, fit] of Object.entries({
+  "F6": async (page: Page) => page.keyboard.press("F6"),
+  "a double click of the middle button": async (page: Page) => {
+    const { x, y } = await viewerCenter(page);
+    await page.mouse.move(x, y);
+    for (let i = 0; i < 2; i++) await page.mouse.click(x, y, { button: "middle" });
+  },
+  "the navigation bar": async (page: Page) =>
+    page.getByRole("toolbar", { name: "Navigation" }).getByRole("button", { name: "Cadrer tout" }).click(),
+})) {
+  test(`${name} frames everything and keeps the orientation`, async ({ home }) => {
+    const start = await readCamera(home);
+    const { x, y } = await viewerCenter(home);
+    await home.mouse.move(x + 150, y);
+    await home.mouse.wheel(0, -600);
+    await home.keyboard.down("Shift");
+    await dragMiddle(home, 90, 0);
+    await home.keyboard.up("Shift");
+    const turned = await readCamera(home);
+    await fit(home);
+    await settled(home);
+    const framed = await readCamera(home);
+    expect(framed.distance).toBeCloseTo(start.distance, 0);
+    expect(framed.target.map(Math.round)).toEqual(start.target.map(Math.round));
+    expect(framed.azimuth).toBeCloseTo(turned.azimuth, 2);
+  });
+}
+
+test("the view cube gives faces and corners", async ({ home }) => {
+  const { right, top } = await viewerCenter(home);
+  const cube = { x: right - 64, y: top + 64 };
+  await home.mouse.click(cube.x, cube.y - 20); // top face, seen from the starting corner
+  await settled(home);
+  expect((await readCamera(home)).polar).toBeCloseTo(0, 1);
+  await home.mouse.click(cube.x, cube.y + 26); // lower edge of the top face: between top and front
+  await settled(home);
+  const edge = await readCamera(home);
+  expect(edge.polar).toBeCloseTo(Math.PI / 4, 1);
+  expect(edge.azimuth).toBeCloseTo(-Math.PI / 2, 1);
+  await home.getByRole("button", { name: "Vue de départ" }).first().click();
+  await settled(home);
+  expect((await readCamera(home)).azimuth).toBeCloseTo(-Math.PI / 4, 1);
+});
+
+test("the navigation bar gives its action to the left button", async ({ home }) => {
+  const orbit = home.getByRole("button", { name: "Tourner" });
+  await orbit.click();
+  await expect(orbit).toHaveAttribute("aria-pressed", "true");
+  const before = await readCamera(home);
+  const { x, y } = await viewerCenter(home);
+  await home.mouse.move(x, y);
+  await home.mouse.down();
+  await home.mouse.move(x + 100, y, { steps: 5 });
+  await home.mouse.up();
+  expect(Math.abs((await readCamera(home)).azimuth - before.azimuth)).toBeGreaterThan(0.2);
+  await home.keyboard.press("Escape");
+  await expect(orbit).toHaveAttribute("aria-pressed", "false");
+});

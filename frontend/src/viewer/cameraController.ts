@@ -1,0 +1,158 @@
+import { type PerspectiveCamera, Sphere, Vector3 } from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+import {
+  createDoublePressDetector,
+  type Direction,
+  framingDistance,
+  mouseButtonsFor,
+  type NavigationMode,
+  nearestAngle,
+  viewAngles,
+} from "./navigation";
+
+export interface CameraView {
+  azimuth: number;
+  polar: number;
+  distance: number;
+  target: Vector3;
+}
+
+const HOME_DIRECTION: Direction = [1, -1, 0.9];
+const MOVE_DURATION_MS = 300;
+/** Looking exactly along Z would leave the horizontal direction undefined. */
+const MIN_POLAR = 1e-3;
+
+const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
+const mix = (from: number, to: number, t: number) => from + (to - from) * t;
+
+/** Moves the camera: mouse gestures of Fusion, framing and standard views. */
+export class CameraController {
+  private readonly controls: OrbitControls;
+  private readonly middlePresses = createDoublePressDetector();
+  private readonly content = new Sphere(new Vector3(), 110);
+  private move: { from: CameraView; to: CameraView; start: number | null } | null = null;
+
+  constructor(
+    private readonly camera: PerspectiveCamera,
+    private readonly element: HTMLElement,
+    private readonly requestFrame: () => void,
+    private readonly onChange: (view: CameraView) => void,
+  ) {
+    camera.up.set(0, 0, 1); // read by OrbitControls when it is created
+    this.controls = new OrbitControls(camera, element);
+    this.controls.enableDamping = false;
+    this.controls.zoomToCursor = true;
+    this.controls.minDistance = 2;
+    this.controls.maxDistance = 20_000;
+    this.setMode("select");
+    this.apply(this.framed(viewAngles(HOME_DIRECTION)));
+    this.controls.addEventListener("start", this.stopMove);
+    this.controls.addEventListener("change", this.publish);
+    element.addEventListener("pointerdown", this.onPointerDown);
+    element.addEventListener("pointerup", this.onPointerUp);
+    element.addEventListener("mousedown", preventAutoscroll);
+  }
+
+  dispose() {
+    this.controls.dispose();
+    this.element.removeEventListener("pointerdown", this.onPointerDown);
+    this.element.removeEventListener("pointerup", this.onPointerUp);
+    this.element.removeEventListener("mousedown", preventAutoscroll);
+  }
+
+  setMode(mode: NavigationMode) {
+    this.controls.mouseButtons = mouseButtonsFor(mode);
+  }
+
+  /** Frame everything without changing the orientation. */
+  fit = () => {
+    this.moveTo(this.framed(this.view()));
+  };
+
+  home = () => {
+    this.moveTo(this.framed(viewAngles(HOME_DIRECTION)));
+  };
+
+  lookFrom(direction: Direction) {
+    this.moveTo({ ...this.view(), ...viewAngles(direction) });
+  }
+
+  /** Continue the current movement. Called before each frame. */
+  advance(now: number) {
+    if (!this.move) return;
+    this.move.start ??= now;
+    const { from, to, start } = this.move;
+    const progress = Math.min(1, (now - start) / MOVE_DURATION_MS);
+    const t = easeInOut(progress);
+    if (progress === 1) this.move = null;
+    this.apply({
+      azimuth: mix(from.azimuth, to.azimuth, t),
+      polar: mix(from.polar, to.polar, t),
+      distance: mix(from.distance, to.distance, t),
+      target: from.target.clone().lerp(to.target, t),
+    });
+    this.requestFrame();
+  }
+
+  view(): CameraView {
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const distance = offset.length();
+    return {
+      azimuth: Math.atan2(offset.y, offset.x),
+      polar: Math.acos(Math.min(1, Math.max(-1, offset.z / distance))),
+      distance,
+      target: this.controls.target.clone(),
+    };
+  }
+
+  private framed({ azimuth, polar }: Pick<CameraView, "azimuth" | "polar">): CameraView {
+    const { center, radius } = this.content;
+    const distance = framingDistance(radius, this.camera.fov, this.camera.aspect);
+    return { azimuth, polar, distance, target: center.clone() };
+  }
+
+  private moveTo(to: CameraView) {
+    const from = this.view();
+    this.move = { from, to: { ...to, azimuth: nearestAngle(from.azimuth, to.azimuth) }, start: null };
+    this.requestFrame();
+  }
+
+  private apply({ azimuth, polar, distance, target }: CameraView) {
+    const safePolar = Math.min(Math.PI - MIN_POLAR, Math.max(MIN_POLAR, polar));
+    const flat = distance * Math.sin(safePolar);
+    this.controls.target.copy(target);
+    this.camera.position.set(
+      target.x + flat * Math.cos(azimuth),
+      target.y + flat * Math.sin(azimuth),
+      target.z + distance * Math.cos(safePolar),
+    );
+    this.controls.update();
+    this.publish();
+  }
+
+  private readonly publish = () => {
+    const view = this.view();
+    this.camera.near = view.distance / 100;
+    this.camera.far = view.distance * 100;
+    this.camera.updateProjectionMatrix();
+    this.onChange(view);
+    this.requestFrame();
+  };
+
+  private readonly stopMove = () => {
+    this.move = null;
+  };
+
+  private readonly onPointerDown = (event: PointerEvent) => {
+    if (event.button === 1 && this.middlePresses.press(event.timeStamp, event.clientX, event.clientY)) this.fit();
+  };
+
+  private readonly onPointerUp = (event: PointerEvent) => {
+    if (event.button === 1) this.middlePresses.release(event.clientX, event.clientY);
+  };
+}
+
+function preventAutoscroll(event: MouseEvent) {
+  if (event.button === 1) event.preventDefault();
+}

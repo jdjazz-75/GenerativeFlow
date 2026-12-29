@@ -42,13 +42,15 @@ Sens des dépendances : `frontend → API → services → engine`. `engine/` n'
 Disponibles à partir de la feature 001. À tenir à jour quand elles changent.
 
 ```powershell
-.\start.bat                                                # application complète
+.\install.bat                                              # installer, ou mettre à jour après un changement
+.\start.bat                                                # application complète (port 8421)
 cd backend; .\.venv\Scripts\Activate.ps1                   # environnement Python
-uvicorn app.main:app --reload --host 127.0.0.1             # API seule (dans backend/)
+uvicorn --factory app.main:create_app --reload --port 8421 # API seule (dans backend/)
 pytest -m "not slow"                                       # tests rapides
 pytest tests/validation                                    # cas de référence du moteur
 ruff check . ; ruff format --check . ; mypy app engine     # qualité Python
 npm run dev | test | typecheck | lint | build | gen:api    # dans frontend/
+npm run build ; npm run e2e                                # parcours dans Edge, sur la version construite
 ```
 
 Avant de déclarer une tâche terminée : tests rapides, qualité Python et `npm run typecheck` au vert.

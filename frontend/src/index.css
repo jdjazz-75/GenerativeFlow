@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* Colours of features/000-general/features.md. Components use the token names only. */
+:root {
+  color-scheme: light;
+  --app-surface: #ffffff;
+  --app-panel: #f5f6f8;
+  --app-hover: #e6eaef;
+  --app-line: #d3d8de;
+  --app-ink: #1c2229;
+  --app-muted: #59636e;
+  --app-accent: #1f78c8;
+  --app-accent-soft: #dcebf8;
+  --app-viewer-top: #eef1f5;
+  --app-viewer-bottom: #cfd6de;
+  --app-grid: #aeb7c1;
+  --app-grid-major: #86919d;
+  --app-axis-x: #c2342d;
+  --app-axis-y: #3c7d22;
+  --app-axis-z: #2a62c9;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --app-surface: #24282e;
+  --app-panel: #1d2025;
+  --app-hover: #343a42;
+  --app-line: #3d444d;
+  --app-ink: #e8ebee;
+  --app-muted: #a3adb8;
+  --app-accent: #4a9be0;
+  --app-accent-soft: #23405a;
+  --app-viewer-top: #3a414a;
+  --app-viewer-bottom: #202429;
+  --app-grid: #56606b;
+  --app-grid-major: #7a8591;
+  --app-axis-x: #f0746c;
+  --app-axis-y: #7fc25f;
+  --app-axis-z: #7ba7f5;
+}
+
+@theme inline {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --color-surface: var(--app-surface);
+  --color-panel: var(--app-panel);
+  --color-hover: var(--app-hover);
+  --color-line: var(--app-line);
+  --color-ink: var(--app-ink);
+  --color-muted: var(--app-muted);
+  --color-accent: var(--app-accent);
+  --color-accent-soft: var(--app-accent-soft);
+  --color-preserved: #3fa34d;
+  --color-obstacle: #d64545;
+  --color-support: #7a5cc7;
+  --color-load: #e08a1e;
+  --color-matter: #b8bec6;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--app-panel);
+  color: var(--app-ink);
+  font-size: 13px;
+  user-select: none;
+}
+
+.viewer {
+  background: linear-gradient(var(--app-viewer-top), var(--app-viewer-bottom));
+}
+
+.viewer[data-mode="orbit"] canvas,
+.viewer[data-mode="pan"] canvas {
+  cursor: grab;
+}
+
+.viewer[data-mode="zoom"] canvas {
+  cursor: zoom-in;
+}

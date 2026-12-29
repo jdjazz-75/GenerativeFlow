@@ -1,0 +1,57 @@
+"""Builds the application. In development: `uvicorn --factory app.main:create_app --reload --port 8421`."""
+
+import uuid
+from collections.abc import AsyncIterator, Mapping
+from contextlib import asynccontextmanager
+
+from fastapi import APIRouter, FastAPI
+
+from app.api import events, health, jobs
+from app.api.frontend import InterfaceFiles
+from app.core.config import Settings, app_version
+from app.core.errors import AppError, install_error_handlers
+from app.core.logs import setup_logging
+from app.core.security import LocalOnlyMiddleware
+from app.jobs.manager import JobManager
+from app.jobs.registry import JOBS
+from app.schemas.common import ErrorCode, ErrorInfo
+
+
+def create_app(settings: Settings | None = None, registry: Mapping[str, str] = JOBS) -> FastAPI:
+    settings = settings or Settings.from_env()
+    manager = JobManager(registry, settings.compute_threads, settings.log_dir)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        setup_logging(settings.log_dir, "app")
+        manager.start()
+        yield
+        manager.stop()
+
+    app = FastAPI(
+        title="GenerativeFlow",
+        version=app_version(),
+        lifespan=lifespan,
+        docs_url=None,  # these pages load their scripts from the internet
+        redoc_url=None,
+        openapi_url="/api/openapi.json",
+        responses={"default": {"model": ErrorInfo}},
+    )
+    app.state.settings = settings
+    app.state.jobs = manager
+    app.state.instance_id = uuid.uuid4().hex
+    app.add_middleware(LocalOnlyMiddleware)
+    install_error_handlers(app)
+
+    api = APIRouter(prefix="/api")
+    for module in (health, jobs, events):
+        api.include_router(module.router)
+
+    @api.api_route("/{path:path}", include_in_schema=False)
+    async def unknown_api_path(path: str) -> None:
+        raise AppError(ErrorCode.NOT_FOUND, status=404)
+
+    app.include_router(api)
+    if settings.frontend_dir.is_dir():
+        app.mount("/", InterfaceFiles(settings.frontend_dir))
+    return app

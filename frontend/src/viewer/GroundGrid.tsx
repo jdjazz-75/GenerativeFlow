@@ -1,0 +1,46 @@
+import { Grid, Line } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
+import type { PerspectiveCamera } from "three";
+
+import { Label } from "./Label";
+import { graduations, type GridPlacement } from "./navigation";
+import type { ThemeColors } from "./themeColors";
+
+const LABEL_HEIGHT_PX = 15;
+
+/** Ground grid in the XY plane, graduated in mm. Its spacing follows the zoom. */
+export function GroundGrid({ placement, colors }: { placement: GridPlacement; colors: ThemeColors }) {
+  const { minor, major, x, y } = placement;
+  const camera = useThree((state) => state.camera) as PerspectiveCamera;
+  const viewHeight = useThree((state) => state.size.height);
+  const height = (LABEL_HEIGHT_PX / viewHeight) * 2 * Math.tan((camera.fov * Math.PI) / 360);
+  const label = { color: colors.muted, height, fixedSize: true };
+  const xs = graduations(x, major);
+  const ys = graduations(y, major);
+  const lift = minor * 0.02; // just above the grid, or both would flicker
+  return (
+    <group>
+      <Grid
+        rotation-x={Math.PI / 2}
+        infiniteGrid
+        cellSize={minor}
+        sectionSize={major}
+        cellThickness={0.6}
+        sectionThickness={1}
+        cellColor={colors.grid}
+        sectionColor={colors["grid-major"]}
+        fadeDistance={major * 40}
+        fadeStrength={1.5}
+      />
+      <Line points={[[0, 0, lift], [major * 8, 0, lift]]} color={colors["axis-x"]} lineWidth={1.8} />
+      <Line points={[[0, 0, lift], [0, major * 8, lift]]} color={colors["axis-y"]} lineWidth={1.8} />
+      {xs.map((value) => (
+        <Label key={`x${value}`} text={String(value)} position={[value, -minor * 0.8, 0]} {...label} />
+      ))}
+      {ys.map((value) => (
+        <Label key={`y${value}`} text={String(value)} position={[-minor * 0.8, value, 0]} {...label} />
+      ))}
+      <Label text="0" position={[-minor * 0.7, -minor * 0.7, 0]} {...label} />
+    </group>
+  );
+}

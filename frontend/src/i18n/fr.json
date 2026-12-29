@@ -1,0 +1,89 @@
+{
+  "layout": {
+    "app_bar": "Application",
+    "steps": "Étapes",
+    "ribbon": "Outils",
+    "browser": "Navigateur",
+    "viewer": "Vue 3D",
+    "properties": "Propriétés",
+    "status": "État"
+  },
+  "steps": {
+    "model": "Modèle",
+    "study": "Étude",
+    "solve": "Calcul",
+    "result": "Résultat",
+    "export": "Export",
+    "blocked": {
+      "study": "Il faut d'abord un modèle.",
+      "solve": "Il faut d'abord une étude.",
+      "result": "Il faut d'abord lancer un calcul.",
+      "export": "Il faut d'abord un résultat."
+    }
+  },
+  "ribbon": {
+    "display": "Affichage"
+  },
+  "browser": {
+    "empty_title": "Aucun modèle",
+    "empty_text": "Le contenu du projet s'affichera ici. L'import de fichiers STEP arrive dans la prochaine version."
+  },
+  "properties": {
+    "empty_text": "Les détails de l'élément sélectionné s'afficheront ici."
+  },
+  "status": {
+    "grid": "Grille : {{step}} mm"
+  },
+  "viewer": {
+    "navigation": "Navigation",
+    "orbit": "Tourner",
+    "pan": "Déplacer",
+    "zoom": "Zoomer",
+    "fit": "Cadrer tout",
+    "home": "Vue de départ",
+    "grid": "Grille",
+    "hints": {
+      "orbit": "Maj + bouton du milieu",
+      "pan": "Bouton du milieu",
+      "zoom": "Molette",
+      "fit": "F6, ou double-clic du milieu",
+      "grid": "Afficher ou masquer la grille au sol"
+    },
+    "faces": {
+      "top": "HAUT",
+      "bottom": "BAS",
+      "front": "AVANT",
+      "back": "ARRIÈRE",
+      "left": "GAUCHE",
+      "right": "DROITE"
+    },
+    "unavailable": "La vue 3D ne peut pas s'afficher dans ce navigateur. Activez l'accélération matérielle dans ses réglages, ou ouvrez l'application avec Edge, Chrome ou Firefox à jour."
+  },
+  "engine": {
+    "connecting": "Connexion au moteur…",
+    "ready": "Moteur prêt",
+    "lost": "Moteur arrêté"
+  },
+  "jobs": {
+    "test_engine": "Tester le moteur",
+    "status": {
+      "queued": "En attente",
+      "running": "En cours",
+      "cancelling": "Annulation en cours",
+      "succeeded": "Terminé",
+      "cancelled": "Annulé",
+      "failed": "Échec"
+    }
+  },
+  "errors": {
+    "job_busy": "Un traitement est déjà en cours. Attendez sa fin ou annulez-le, puis recommencez.",
+    "job_not_found": "Ce traitement n'existe plus. Relancez-le.",
+    "job_failed": "Le traitement a échoué à cause d'une erreur inattendue. Relancez-le ; si l'erreur revient, consultez le journal.",
+    "worker_crashed": "Le calcul s'est arrêté brutalement. Le moteur a été relancé : vous pouvez recommencer.",
+    "forbidden_origin": "Cette demande vient d'un autre site et a été refusée. Ouvrez l'application avec start.bat.",
+    "invalid_request": "Une valeur envoyée au moteur n'est pas valable. Corrigez-la, puis recommencez.",
+    "not_found": "Cette fonction n'existe pas dans le moteur en cours. Relancez l'application avec start.bat.",
+    "internal_error": "Le moteur a rencontré une erreur inattendue. Recommencez ; si l'erreur revient, consultez le journal.",
+    "engine_unreachable": "Le moteur ne répond pas. Vérifiez que la fenêtre de commande de GenerativeFlow est ouverte."
+  }
+}

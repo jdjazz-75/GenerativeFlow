@@ -1,0 +1,72 @@
+import { expect, test } from "./fixtures";
+
+test("shows every zone of the common layout", async ({ home }) => {
+  for (const zone of ["Application", "Étapes", "Outils", "Navigateur", "Vue 3D", "Propriétés", "État"]) {
+    await expect(home.getByRole("region", { name: zone, exact: true }), zone).toBeVisible();
+  }
+  await expect(home.getByRole("region", { name: "État", exact: true })).toContainText("Moteur prêt");
+});
+
+test("only the model step is open, and the others say what is missing", async ({ home }) => {
+  await expect(home.getByRole("button", { name: "Modèle", exact: true })).toHaveAttribute("aria-current", "step");
+  const missing = { Étude: "modèle", Calcul: "étude", Résultat: "calcul", Export: "résultat" };
+  for (const [step, reason] of Object.entries(missing)) {
+    const button = home.getByRole("button", { name: step, exact: true });
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await button.hover();
+    await expect(home.getByRole("tooltip")).toContainText(reason);
+    await button.click({ force: true }); // Playwright would wait for it to be enabled
+    await expect(button).not.toHaveAttribute("aria-current", "step");
+  }
+});
+
+for (const width of [1280, 1920]) {
+  test(`fits without scrolling at ${width} px`, async ({ home }) => {
+    await home.setViewportSize({ width, height: 800 });
+    const overflow = await home.evaluate(() => {
+      const root = document.documentElement;
+      return [root.scrollWidth - root.clientWidth, root.scrollHeight - root.clientHeight];
+    });
+    expect(overflow).toEqual([0, 0]);
+  });
+}
+
+test("scrolls instead of overlapping below 1280 px", async ({ home }) => {
+  await home.setViewportSize({ width: 900, height: 700 });
+  const boxes = await Promise.all(
+    ["Navigateur", "Vue 3D", "Propriétés"].map((name) =>
+      home.getByRole("region", { name, exact: true }).boundingBox(),
+    ),
+  );
+  const [left, view, right] = boxes.map((box) => box ?? { x: 0, width: 0 });
+  if (!left || !view || !right) throw new Error("missing zone");
+  expect(left.x + left.width).toBeLessThanOrEqual(view.x + 1);
+  expect(view.x + view.width).toBeLessThanOrEqual(right.x + 1);
+  expect(right.x + right.width).toBeGreaterThan(900);
+  await home.mouse.move(100, 20);
+  await home.mouse.wheel(600, 0);
+  await expect.poll(() => home.evaluate(() => window.scrollX)).toBeGreaterThan(300);
+});
+
+test("explains the problem when 3D is not available", async ({ app, page }) => {
+  await page.addInitScript(`
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      return type.startsWith("webgl") ? null : original.call(this, type, ...rest);
+    };
+  `);
+  await page.goto(app.url);
+  await expect(page.getByRole("region", { name: "Vue 3D" })).toContainText("accélération matérielle");
+  await expect(page.getByRole("region", { name: "État", exact: true })).toContainText("Moteur prêt");
+});
+
+test("never contacts another address", async ({ app, page }) => {
+  const foreign: string[] = [];
+  page.on("request", (request) => {
+    if (!request.url().startsWith(app.url) && !/^(data|blob):/.test(request.url())) foreign.push(request.url());
+  });
+  await page.goto(app.url);
+  await page.locator("[data-testid=viewer][data-camera]").waitFor();
+  await page.waitForTimeout(1000);
+  expect(foreign).toEqual([]);
+});
