@@ -1,0 +1,109 @@
+# Étude technique
+
+Ce qu'il faut pour réaliser GenerativeFlow, ce qui a été vérifié, et ce qui reste incertain.
+Mesures faites le 29 décembre 2026 sur le PC cible : Ryzen AI 7 350 (8 cœurs), 32 Go de RAM, Windows 11, Python 3.13.
+
+## Conclusion
+
+Le projet est réalisable avec des bibliothèques libres, installées nativement sous Windows, sans Docker ni carte graphique dédiée.
+Un prototype a parcouru toute la chaîne sur une pièce de test : lecture du STEP, choix des perçages, optimisation sous deux cas de charge, perçages exacts, export 3MF, STL et STEP.
+
+![Forme obtenue par le prototype](images/prototype-equerre.png)
+
+*Bloc de 80 × 40 × 60 mm, 15 % de masse conservée, fixé par deux perçages, chargé à 100 N vers le bas et 40 N de côté.*
+
+## Le format STEP est-il le bon choix ?
+
+**Oui en entrée. En sortie, le 3MF est meilleur pour imprimer, et le STEP reste utile pour revenir dans Fusion.**
+
+| Sens | Format | Pourquoi |
+|---|---|---|
+| Fusion vers GenerativeFlow | **STEP** | Garde les vraies faces : un perçage reste un cylindre avec son diamètre, qu'on sélectionne d'un clic. Un STL ne contient que des triangles. |
+| GenerativeFlow vers slicer | **3MF** | Contient l'unité et le nom de la pièce, fichier compact. Le STL reste proposé pour les slicers anciens. |
+| GenerativeFlow vers Fusion | **STEP allégé** | S'ouvre comme un solide, mais à facettes : une forme organique n'a pas de surfaces simples. |
+
+La version personnelle de Fusion [conserve l'export STEP](https://www.autodesk.com/products/fusion-360/blog/changes-to-fusion-360-for-personal-use/).
+
+Le STEP de sortie grossit vite, d'où la limite proposée de 5 000 facettes :
+
+| Facettes | Taille du STEP | Temps d'écriture |
+|---|---|---|
+| 5 000 | 12,6 Mo | environ 6 s |
+| 20 000 | 52 Mo | environ 17 s |
+
+Un STEP à surfaces lisses, comme celui du vrai Generative Design, demande une reconstruction en surfaces NURBS. Aucun outil libre ne le fait de façon fiable. C'est une piste expérimentale pour plus tard.
+
+## Briques nécessaires
+
+| Besoin | Choix | Alternatives écartées |
+|---|---|---|
+| Lire et écrire le STEP | **build123d** (noyau OpenCASCADE) | FreeCAD : lourd à embarquer |
+| Calcul de structure | **Solveur interne** : éléments cubiques, multigrille, NumPy et Numba | FEniCSx : pas de paquet Windows. CalculiX : programme externe, demande un maillage à chaque étape |
+| Optimisation | **SIMP**, méthode classique et bien documentée | [PyTopo3D](https://arxiv.org/abs/2504.05604) et [pyMOTO](https://pymoto.readthedocs.io/) : utiles comme références, moins adaptés à nos zones, efforts et suivi en direct |
+| Maillage de calcul | **Grille de voxels** | gmsh : maillage plus fin aux bords, mais plus lent, et licence GPL |
+| Passage des voxels à la surface | **scikit-image**, **trimesh** | |
+| Perçages exacts | **manifold3d** (opérations booléennes sur maillages) | OpenCASCADE : trop lent sur des milliers de facettes |
+| Export 3MF | **lib3mf** | trimesh seul : demande une dépendance de plus |
+| Affichage 3D | **three.js** avec React Three Fiber | |
+
+L'ensemble côté Python a été installé dans un seul environnement, sans conflit.
+
+## Ce que le prototype a démontré
+
+| Vérification | Résultat |
+|---|---|
+| Lecture du STEP | Volume identique à l'original, perçages reconnus comme cylindres |
+| Justesse du calcul | Flèche d'une poutre à 2,1 % de la théorie |
+| Solveur | 14 itérations internes en moyenne par étape sur un cas simple (20 au maximum), contre 558 sans multigrille |
+| Pièce réelle | 17 à 45 itérations internes : la multigrille tient avec de petits perçages |
+| Perçages après optimisation | Entièrement dégagés, paroi pleine à 100 % |
+| Maillage final | Étanche, un seul morceau |
+| STEP allégé | Solide valide, volume relu à 0,1 % près |
+| Mémoire | 0,5 Go pour 1 million de voxels (cas simple) |
+
+## Durées de calcul à attendre
+
+Pièce de test, 2 cas de charge, 50 étapes, avec le prototype non optimisé :
+
+| Qualité | Voxels | Taille de voxel | Durée | Origine du chiffre |
+|---|---|---|---|---|
+| Aperçu | 25 000 | 2,6 mm | environ 30 s | extrapolée |
+| | 49 000 | 2,0 mm | environ 1 min | 30 étapes mesurées en 43 s |
+| Standard | 100 000 | 1,6 mm | environ 2 min | extrapolée |
+| Fin | 250 000 | 1,25 mm | 4 à 6 min | 8 étapes mesurées en 67 s |
+| Très fin | 1 000 000 | 0,8 mm | 15 à 25 min | extrapolée |
+
+La durée augmente en proportion du nombre de voxels et de cas de charge.
+Une piste d'accélération est prévue dans la feature 006 : commencer sur une grille grossière, puis affiner.
+
+## Architecture
+
+```text
+Navigateur (React, three.js)
+      │  REST + SSE (progression), uniquement sur 127.0.0.1
+API FastAPI  ──────────  Projets sur disque (Documents\GenerativeFlow)
+      │  processus séparé : l'API reste fluide, le calcul s'annule
+Moteur Python pur (engine/)
+      géométrie → voxels → calcul → optimisation → surface → export
+```
+
+- **Processus de calcul séparé** : un plantage du noyau CAO ou un calcul de 20 minutes ne bloque pas l'interface.
+- **Pas de base de données** : un projet est un dossier, qu'on peut copier ou sauvegarder.
+- **Pas de Docker** : tout s'installe nativement, et le calcul utilise directement le processeur.
+
+## Risques et parades
+
+| Risque | Gravité | Parade |
+|---|---|---|
+| La pièce imprimée est moins solide que calculé (couches, remplissage) | Forte | Feature 008 : résistance entre couches, coefficient toujours « indicatif » |
+| Formes difficiles à imprimer, bras trop fins | Moyenne | Feature 009 ; en attendant, supports dans le slicer |
+| Reconstruction exacte de zones conservées complexes | Moyenne | Prototype limité aux cylindres dans l'axe ; à généraliser dans la feature 007 |
+| STEP allégé peu pratique dans Fusion | Moyenne | **À essayer tôt** : non testé dans Fusion à ce jour |
+| Résistances de matières approximatives | Moyenne | Valeurs modifiables, à recaler sur la fiche du filament ou un essai |
+| Outils frontend très récents | Faible | TypeScript figé en 5.9, versions verrouillées |
+
+## Limites assumées
+
+- Calcul linéaire statique : pas de choc, de fatigue, de flambage, ni de tenue à la chaleur (le PLA se ramollit vers 60 °C).
+- La grille arrondit les surfaces en escalier pendant le calcul. La forme finale est lissée, mais les contraintes locales restent approchées.
+- Le calcul suppose de la matière pleine. Un remplissage de 15 % ne donnera pas la résistance affichée.
