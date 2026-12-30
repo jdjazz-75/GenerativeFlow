@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 import { api, ApiError, type Job } from "@/lib/api/client";
-import { useEngine } from "@/lib/engine/engineStore";
+import { isActive, useEngine } from "@/lib/engine/engineStore";
 
 import { extensionOf, fileNameProblem } from "./files";
 
@@ -18,7 +18,11 @@ interface ImportState {
   close: () => void;
 }
 
-const currentJobId = () => useEngine.getState().job?.id ?? null;
+/** The last job, once it has ended. A running one may still fail: nobody knows why yet. */
+function endedJobId() {
+  const { job } = useEngine.getState();
+  return job && !isActive(job) ? job.id : null;
+}
 
 export const useImports = create<ImportState>()((set, get) => ({
   sending: false,
@@ -33,7 +37,7 @@ export const useImports = create<ImportState>()((set, get) => ({
       return api.importFile(file);
     }),
   run: async (request) => {
-    set({ sending: true, refusal: null, closedJobId: currentJobId() });
+    set({ sending: true, refusal: null, closedJobId: endedJobId() });
     try {
       await request();
     } catch (error) {
@@ -42,5 +46,5 @@ export const useImports = create<ImportState>()((set, get) => ({
       set({ sending: false });
     }
   },
-  close: () => set({ refusal: null, closedJobId: currentJobId() }),
+  close: () => set({ refusal: null, closedJobId: endedJobId() }),
 }));

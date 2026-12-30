@@ -63,7 +63,15 @@ test("the display modes change the picture only", async ({ home, parts }) => {
 test("a refused file says what to do and keeps the part", async ({ home, parts }) => {
   await importPart(home, parts("bracket.step"));
   const shown = await viewer(home).getAttribute("data-part");
-  const problems = { "mesh.stl": "triangles", "text.step": "illisible", "truncated.step": "illisible", "open_shell.step": "aucun solide fermé" };
+  const problems = {
+    "mesh.stl": "triangles",
+    "text.step": "illisible",
+    "truncated.step": "illisible",
+    // The kernel finds no solid in these three: the message helps with each of them.
+    "open_shell.step": "cousez",
+    "sketch.step": "esquisse",
+    "damaged.step": "exportez-le de nouveau",
+  };
   for (const [name, text] of Object.entries(problems)) {
     await chooseFile(home, parts(name));
     await expect(message(home), name).toContainText(text);
@@ -110,6 +118,12 @@ test("the choice of a solid answers to the keyboard, and can be given up", async
   await importPart(home, parts("bracket.step"));
   await importPart(home, parts("two_solids.step"));
   const panel = home.getByRole("region", { name: "Choisir un solide" });
+  // One step at a time: the navigation mode first.
+  await home.getByRole("button", { name: "Tourner" }).click();
+  await home.keyboard.press("Escape");
+  await expect(viewer(home)).toHaveAttribute("data-mode", "select");
+  await home.waitForTimeout(300);
+  await expect(panel).toBeVisible();
   await home.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
   await expect(properties(home)).toContainText("bracket.step");
@@ -137,7 +151,8 @@ test("a doubtful size is kept, or corrected with the unit of the drawing", async
 });
 
 for (const [name, holes] of [["plate_200", 196], ["plate_500", 484]] as const) {
-  test(`${name} is shown in less than 5 s, even by an engine that has just started`, async ({ app, home, parts }) => {
+  const title = `${name} is shown in less than 5 s, even by an engine that has just started`;
+  test(title, { tag: "@alone" }, async ({ app, home, parts }) => {
     await importPart(home, parts("bracket.step"));
     app.killWorker();
     await expect(home.getByRole("region", { name: "État", exact: true })).toContainText("Moteur prêt");

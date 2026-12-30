@@ -168,3 +168,10 @@
 2. US2, puis **arrêt pour essai**.
 3. US3, puis US4, avec un arrêt après chacune.
 4. Phase 7, puis `/speckit-converge`.
+
+## Phase 8: Convergence
+
+- [X] T049 Faire dire au message `no_closed_solid` de `frontend/src/i18n/fr.json` et `en.json` les causes possibles et leur remède : pièce ouverte à coudre ou à épaissir, fichier abîmé ou incomplet à exporter de nouveau, esquisse seule à transformer en corps ; ajouter un fichier abîmé mais encore lisible et un fichier d'esquisse à `backend/tests/fixtures/make_parts.py`, avec leur contrôle dans `backend/tests/unit/test_step_reader.py` et `frontend/e2e/model.spec.ts` per FR-011, FR-006, plan: R1 (partial)
+- [X] T050 Dans `frontend/src/lib/model/importStore.ts`, ne plus tenir pour lu l'échec d'un import encore en cours quand un autre fichier est refusé ou que ce refus est fermé : la raison de l'échec doit s'afficher à la fin de l'import ; test dans `importStore.test.ts` per FR-011 (partial)
+- [X] T051 Pendant le choix d'un solide, faire quitter d'abord le mode de navigation par Échap, puis seulement renoncer au choix, dans `frontend/src/viewer/NavigationBar.tsx` et `frontend/src/features/model/SolidChoicePanel.tsx` ; test dans `frontend/e2e/model.spec.ts` per plan: R13 (partial)
+- [X] T052 Écrire selon la langue les nombres de la grille (`frontend/src/viewer/GroundGrid.tsx`) et son pas dans la barre d'état (`frontend/src/app/StatusBar.tsx`), avec `formatNumber` ; test Vitest du texte d'une graduation de 5 000 mm en français et en anglais per FR-031 (partial)

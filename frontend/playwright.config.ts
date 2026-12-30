@@ -7,6 +7,11 @@ export default defineConfig({
   workers: 3,
   fullyParallel: false,
   reporter: "list",
+  projects: [
+    { name: "journeys", grepInvert: /@alone/ },
+    // Durations are measured last, one by one: the other journeys would take the processor.
+    { name: "durations", grep: /@alone/, dependencies: ["journeys"], workers: 1 },
+  ],
   use: {
     // Edge comes with Windows: no browser to download.
     channel: "msedge",

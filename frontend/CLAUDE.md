@@ -39,5 +39,6 @@
 - Vitest pour la logique : formats, stores, règles d'affichage, égalité des clés `fr` et `en`.
 - Playwright pour les parcours principaux, dans Edge et sur la version construite : lancer `npm run build` avant. Pas de test au pixel près sur la vue 3D.
 - Pièces dans un parcours : `importPart`, `onScreen` (point de la pièce vers pixels) et `settled` de `e2e/parts.ts`. L'application est partagée : la pièce du test précédent peut être encore là.
+- Parcours qui mesure une durée : mettre `{ tag: "@alone" }`, il passera seul, après tous les autres. Pour lancer seulement ceux-là : `npx playwright test --project=durations --no-deps`.
 - Clic sur un bouton grisé : `click({ force: true })`, sinon Playwright attend qu'il devienne actif.
 - Arrêter ou relancer l'application dans un parcours : `app.stop()`, `app.restart()`, `app.restartElsewhere()` de `e2e/fixtures.ts`. Ils empêchent les autres parcours de prendre l'adresse libérée.

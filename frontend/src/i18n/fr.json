@@ -127,7 +127,7 @@
     "mesh_format": "Un fichier {{extension}} ne contient que des triangles : les faces et les perçages y sont perdus. Exportez la pièce depuis Fusion en STEP.",
     "file_too_large": "Ce fichier dépasse {{limit_mb}} Mo. Exportez seulement le corps à optimiser, puis recommencez.",
     "step_unreadable": "Ce fichier STEP est illisible : il est vide, abîmé ou incomplet. Exportez-le de nouveau depuis Fusion.",
-    "no_closed_solid": "Ce fichier ne contient aucun solide fermé, seulement des surfaces. Dans Fusion, cousez-les ou épaississez-les pour obtenir un corps solide, puis exportez de nouveau.",
+    "no_closed_solid": "Ce fichier ne contient aucun solide fermé. Si la pièce est faite de surfaces, cousez-les ou épaississez-les dans Fusion ; si c'est une esquisse, extrudez-la. Sinon, le fichier est sans doute abîmé : exportez-le de nouveau.",
     "model_changed": "La pièce affichée a changé entre-temps, peut-être dans un autre onglet. Recommencez avec celle-ci.",
     "file_unreadable": "Windows ne permet pas de lire ce fichier. Vérifiez qu'il existe toujours et qu'aucun autre logiciel ne l'utilise, puis recommencez.",
     "several_files": "Importez un seul fichier à la fois."

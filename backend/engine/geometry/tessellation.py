@@ -23,6 +23,7 @@ from nanocct.TopLoc import TopLoc_Location
 from nanocct.TopoDS import TopoDS_Shape
 
 from engine.geometry.faces import faces_around_edges, is_same_surface, revolution_surface
+from engine.geometry.kernel import limit_kernel_threads
 
 logger = logging.getLogger(__name__)
 
@@ -95,9 +96,10 @@ def tessellate_solids(
 
 def _mesh(solid: bd.Solid) -> None:
     """Mesh the whole solid at once: neighbouring faces share the same points along their edges."""
-    for face in solid.faces():
-        if face.geom_type == bd.GeomType.PLANE and len(face.edges()) > MANY_EDGES:
-            _mesh_pierced_plane(face)
+    limit_kernel_threads()
+    planes = [face for face in solid.faces() if face.geom_type == bd.GeomType.PLANE]
+    if pierced := [plane for plane in planes if len(plane.edges()) > MANY_EDGES]:
+        _mesh_pierced_planes(pierced)
     BRepMesh_IncrementalMesh(solid.wrapped, _mesh_parameters())
     for face in solid.faces():
         if BRep_Tool.Triangulation_s(face.wrapped, TopLoc_Location()) is None:
@@ -145,19 +147,20 @@ def _rounded_line(curve: Geom2d_Curve) -> Geom2d_Line | None:
     )
 
 
-def _mesh_pierced_plane(face: bd.Face) -> None:
-    """The default algorithm takes a quadratic time on such a face: 7 s for a plate with 500 holes.
+def _mesh_pierced_planes(planes: Sequence[bd.Face]) -> None:
+    """The default algorithm takes a quadratic time on such faces: 7 s for a plate with 500 holes.
 
     The other one is ten times faster, but it sometimes gives nothing, without saying so. A wrong
     result is dropped: the default algorithm then does the work with the rest of the solid.
     """
     algorithm = IMeshTools_MeshAlgoType.IMeshTools_MeshAlgoType_Delabella
-    BRepMesh_IncrementalMesh(face.wrapped, _mesh_parameters(algorithm))
-    points, _, corners = _face_mesh(face)
-    a, b, c = (points[corners[:, i]] for i in range(3))
-    area = np.linalg.norm(np.cross(b - a, c - a), axis=1).sum() / 2
-    if abs(area - face.area) > PLANE_AREA_TOLERANCE * face.area:
-        BRepTools.Clean_s(face.wrapped)
+    BRepMesh_IncrementalMesh(bd.Compound(planes).wrapped, _mesh_parameters(algorithm))
+    for plane in planes:
+        points, _, corners = _face_mesh(plane)
+        a, b, c = (points[corners[:, i]] for i in range(3))
+        area = np.linalg.norm(np.cross(b - a, c - a), axis=1).sum() / 2
+        if abs(area - plane.area) > PLANE_AREA_TOLERANCE * plane.area:
+            BRepTools.Clean_s(plane.wrapped)
 
 
 def _mesh_parameters(
@@ -167,6 +170,7 @@ def _mesh_parameters(
     parameters.Deflection = TOLERANCE_MM
     parameters.Angle = ANGLE_TOLERANCE
     parameters.MeshAlgo = algorithm
+    parameters.InParallel = True  # one face per thread, for the same result
     return parameters
 
 

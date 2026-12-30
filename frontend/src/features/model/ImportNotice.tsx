@@ -11,7 +11,8 @@ export function ImportNotice() {
   const job = useEngine((state) => state.job);
   const { refusal, closedJobId, close } = useImports();
   const failure = job?.kind === "import_step" && job.id !== closedJobId ? job.error : null;
-  const problem = refusal ?? failure;
+  // An earlier failure was closed when the request left: this one came after its refusal.
+  const problem = failure ?? refusal;
   if (!problem) return null;
   return (
     <Notice kind="error" title={t("model.import_failed")} onClose={close}>

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from nanocct.OSD import OSD_ThreadPool
 
 from engine.geometry import tessellation
 from engine.geometry.faces import cylinder_patches
@@ -105,6 +106,19 @@ def test_a_plate_with_many_holes_is_meshed_fast_enough(parts):
     assert time.process_time() - start < 3.5
     assert len(mesh.ranges) == 490
     assert mesh_volume(mesh) == pytest.approx(solid.volume, rel=2e-3)
+
+
+@pytest.mark.parametrize("name", ["plate_200", "fillets", "split_holes"])
+def test_the_mesh_does_not_depend_on_the_number_of_threads(parts, monkeypatch, name):
+    meshes = []
+    for threads in (1, 4):
+        monkeypatch.setenv("OMP_NUM_THREADS", str(threads))
+        meshes.append(mesh_of(parts, name)[0])
+        assert OSD_ThreadPool.DefaultPool_s().NbThreads() == threads
+    alone, together = meshes
+    assert alone.ranges == together.ranges
+    for part in ("positions", "normals", "triangles", "edges"):
+        assert np.array_equal(getattr(alone, part), getattr(together, part))
 
 
 def test_a_wrong_result_of_the_fast_algorithm_is_replaced(parts, monkeypatch):

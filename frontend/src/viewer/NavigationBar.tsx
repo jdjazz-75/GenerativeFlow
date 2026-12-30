@@ -27,7 +27,10 @@ export function NavigationBar() {
         // One step at a time: leave the navigation mode, then the selection.
         const { mode: current, setMode: change } = useViewer.getState();
         if (current === "select") usePick.getState().clear();
-        else change("select");
+        else {
+          change("select");
+          event.preventDefault(); // for whoever else listens, such as the choice of a solid
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);

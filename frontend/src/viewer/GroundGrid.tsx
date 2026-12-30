@@ -1,6 +1,9 @@
 import { Grid, Line } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
+import { useTranslation } from "react-i18next";
 import type { Material, Mesh, PerspectiveCamera } from "three";
+
+import type { Language } from "@/i18n";
 
 import { Label } from "./Label";
 import { graduations, type GridPlacement } from "./navigation";
@@ -16,12 +19,13 @@ function letThrough(grid: Mesh | null) {
 /** Ground grid in the XY plane, graduated in mm. Its spacing follows the zoom. */
 export function GroundGrid({ placement, colors }: { placement: GridPlacement; colors: ThemeColors }) {
   const { minor, major, x, y } = placement;
+  const language = useTranslation().i18n.language as Language;
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   const viewHeight = useThree((state) => state.size.height);
   const height = (LABEL_HEIGHT_PX / viewHeight) * 2 * Math.tan((camera.fov * Math.PI) / 360);
   const label = { color: colors.muted, height, fixedSize: true, solid: true };
-  const xs = graduations(x, major);
-  const ys = graduations(y, major);
+  const xs = graduations(x, major, language);
+  const ys = graduations(y, major, language);
   const lift = minor * 0.02; // just above the grid, or both would flicker
   return (
     <group>
@@ -41,11 +45,11 @@ export function GroundGrid({ placement, colors }: { placement: GridPlacement; co
       />
       <Line points={[[0, 0, lift], [major * 8, 0, lift]]} color={colors["axis-x"]} lineWidth={1.8} />
       <Line points={[[0, 0, lift], [0, major * 8, lift]]} color={colors["axis-y"]} lineWidth={1.8} />
-      {xs.map((value) => (
-        <Label key={`x${value}`} text={String(value)} position={[value, -minor * 0.8, 0]} {...label} />
+      {xs.map(({ value, text }) => (
+        <Label key={`x${value}`} text={text} position={[value, -minor * 0.8, 0]} {...label} />
       ))}
-      {ys.map((value) => (
-        <Label key={`y${value}`} text={String(value)} position={[-minor * 0.8, value, 0]} {...label} />
+      {ys.map(({ value, text }) => (
+        <Label key={`y${value}`} text={text} position={[-minor * 0.8, value, 0]} {...label} />
       ))}
       <Label text="0" position={[-minor * 0.7, -minor * 0.7, 0]} {...label} />
     </group>

@@ -34,6 +34,7 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 - **Décision** : `BRepMesh_IncrementalMesh`, 0,05 mm et 0,2 rad, algorithme par défaut. **Delabella** sert seulement aux faces planes de plus de 50 arêtes, et son résultat est contrôlé : si l'aire des triangles n'est pas celle de la face, l'algorithme par défaut la refait. Normales calculées sur la surface exacte.
 - **Pourquoi** : une plaque de 484 perçages contient deux faces planes à 484 contours. L'algorithme par défaut y passe un temps quadratique.
 - **Face oubliée** : une face laissée sans triangle est refaite après avoir arrondi à 1e-10 les courbes de ses arêtes, vues sur la surface dépliée. Fusion n'écrit pas ces courbes ; le noyau les recalcule à la lecture, avec du bruit. Sur une vraie pièce, une couture inclinée de 5e-16 suffisait pour que le mailleur abandonne le cône d'un chanfrein, sans erreur, avec tous ses algorithmes. Les autres faces ne bougent pas, et le maillage reste fermé. Coût du contrôle : 2 ms pour 490 faces.
+- **Plusieurs cœurs** : le noyau maille une face par fil, et les faces planes très percées ensemble. 490 faces : 0,45 s au lieu de 1,2 s. Le maillage est identique au bit près, comparé sur 11 solides, puis sur 119 répétitions. Deux fils restent libres pour le reste du PC : sans limite, le noyau les prend tous.
 - **Écarté** : Delabella pour toute la pièce. Sur la chape de test, il laisse deux faces planes sans aucun triangle, et n'annonce aucune erreur.
 
 | Pièce | Algorithme | Durée | Triangles | Écart de volume | Arêtes ouvertes |
@@ -46,9 +47,9 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 - **Normales** : une moyenne des triangles voisins ferait apparaître une ligne entre deux demi-cylindres. Le noyau les calcule sur la surface.
 - **Volume affiché** : intégrale exacte du solide, jamais celle du maillage.
 - **Positions** : simple précision, relatives au centre de la pièce, lui-même transmis en double précision. Une pièce loin de l'origine reste nette.
-- **Durée totale**, de l'envoi du fichier à l'affichage : 2,4 s pour 490 faces et 0,9 s pour 200 faces, première pièce comprise.
-- **Chargement du noyau CAO** : 1,6 s, autrefois payées par la première pièce importée. 490 faces demandaient alors de 3,9 à 5,4 s selon la vitesse du PC ce jour-là, pour une limite de 5 s (SC-002). Le processus de calcul charge maintenant le moteur dès son lancement, avant de se déclarer prêt. Un import demandé pendant ce temps attend en file, et s'annule aussitôt. Dans ce pire cas, juste après un lancement ou un arrêt forcé du processus : 3,9 à 4,9 s selon les essais. La limite est tenue, mais avec peu de marge.
-- **Au-delà du besoin** : 2 031 faces demandent 21 s, avec progression et annulation.
+- **Durée totale**, de l'envoi du fichier à l'affichage : 1,8 s pour 490 faces et 0,6 s pour 200 faces.
+- **Chargement du noyau CAO** : 1,6 s, autrefois payées par la première pièce importée. 490 faces demandaient alors de 3,9 à 5,4 s selon la vitesse du PC ce jour-là, pour une limite de 5 s (SC-002). Le processus de calcul charge maintenant le moteur dès son lancement, avant de se déclarer prêt. Un import demandé pendant ce temps attend en file, et s'annule aussitôt. Dans ce pire cas, juste après un lancement ou un arrêt forcé du processus : 3,6 à 3,9 s, et 4,6 s quand le PC tourne au ralenti. Avant le maillage sur plusieurs cœurs, ce ralenti menait à 5,4 s.
+- **Au-delà du besoin** : 2 031 faces demandent 16 s, avec progression et annulation.
 
 ## R6. Numéro et signature des faces
 
@@ -106,7 +107,7 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 - **Décision** : une géométrie fusionnée, une couleur par sommet. Survoler ou sélectionner réécrit les couleurs de la plage concernée, et seule cette partie est renvoyée à la carte graphique.
 - **Pourquoi** : les sommets ne sont jamais partagés entre deux faces, donc une plage de sommets suffit. Aucun programme graphique à écrire, et le changement de thème suit le même chemin.
 - **Désignation** : le perçage entier, ou la face seule. Les numéros choisis portent l'identifiant de la pièce : une nouvelle pièce repart sans sélection, sans rien avoir à vider.
-- **Échap** : une étape à la fois. Quitte d'abord le mode de navigation, puis vide la sélection.
+- **Échap** : une étape à la fois. Quitte d'abord le mode de navigation, puis vide la sélection. Pendant le choix d'un solide : quitte d'abord le mode de navigation, puis renonce au choix.
 - **Mesuré** avec 500 000 triangles en 500 faces : 60 images/s en tournant la vue, surbrillance affichée en 33 ms, 34 ms au pire.
 - **Face sous le curseur** : three-mesh-bvh en mode `indirect`. Par défaut, il réordonne les triangles, ce qui casserait la table des plages. La face est trouvée par recherche dichotomique.
 - **Transparent** : matériau translucide, arêtes visibles. Le clic prend toujours la face la plus proche.
@@ -134,3 +135,4 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 - **Pièces** : `tests/fixtures/make_parts.py` écrit les fichiers STEP dans un dossier temporaire, une fois par session de tests. Demi-cylindres obtenus par `ShapeUpgrade_ShapeDivideAngle`, comme dans les fichiers de Fusion.
 - **Rapidité** : le moteur se teste par appel direct. Un petit nombre de tests passe par le vrai processus de calcul.
 - **e2e** : les mêmes pièces sont générées avant les parcours. Un point de la pièce est converti en pixels à partir de la caméra, déjà exposée par la vue.
+- **Durées** : les parcours qui mesurent une durée portent `@alone` et passent en dernier, un par un. Mesurés pendant que deux autres parcours occupaient le processeur, ils dépassaient la limite sans que l'application soit en cause.

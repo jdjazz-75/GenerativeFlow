@@ -127,7 +127,7 @@
     "mesh_format": "A {{extension}} file only holds triangles: faces and holes are lost in it. Export the part from Fusion as STEP.",
     "file_too_large": "This file is larger than {{limit_mb}} MB. Export only the body to optimise, then try again.",
     "step_unreadable": "This STEP file cannot be read: it is empty, damaged or incomplete. Export it again from Fusion.",
-    "no_closed_solid": "This file holds no closed solid, only surfaces. In Fusion, stitch or thicken them into a solid body, then export again.",
+    "no_closed_solid": "This file holds no closed solid. If the part is made of surfaces, stitch or thicken them in Fusion; if it is a sketch, extrude it. Otherwise, the file is probably damaged: export it again.",
     "model_changed": "The part on display has changed in the meantime, maybe in another tab. Try again with this one.",
     "file_unreadable": "Windows does not allow this file to be read. Check that it still exists and that no other program is using it, then try again.",
     "several_files": "Import one file at a time."

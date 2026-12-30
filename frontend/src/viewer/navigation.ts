@@ -1,6 +1,9 @@
 /** Rules of 3D navigation, without any rendering. Z is up, lengths are in mm, angles in radians. */
 import { MOUSE } from "three";
 
+import type { Language } from "@/i18n";
+import { formatNumber } from "@/lib/format";
+
 /** What the left button does. The middle button always follows Fusion. */
 export type NavigationMode = "select" | "orbit" | "pan" | "zoom";
 
@@ -64,8 +67,10 @@ export const isSamePlacement = (a: GridPlacement, b: GridPlacement) =>
   a.major === b.major && a.x === b.x && a.y === b.y;
 
 /** Numbers written along an axis, around a position. Zero is written once, at the origin. */
-export const graduations = (center: number, major: number) =>
-  Array.from({ length: 15 }, (_, index) => center + (index - 7) * major).filter((value) => value !== 0);
+export const graduations = (center: number, major: number, language: Language) =>
+  Array.from({ length: 15 }, (_, index) => center + (index - 7) * major)
+    .filter((value) => value !== 0)
+    .map((value) => ({ value, text: formatNumber(value, language) }));
 
 const FRONT = -Math.PI / 2;
 

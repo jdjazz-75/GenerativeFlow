@@ -93,6 +93,7 @@ Noyau CAO (build123d, OpenCASCADE), constatés dans la feature 002 :
 - **Dimensions** : les mesurer avant le maillage. Après, le noyau mesure les triangles.
 - **Validité** : son contrôle refuse des pièces parfaitement utilisables. Regarder plutôt si les coques sont fermées.
 - **Durée** : créer une surface (`BRepGProp_Face`) parcourt toutes les arêtes de la face. Une fois par face, jamais une fois par arête : 20 ms au lieu de 1 s pour 490 faces.
+- **Plusieurs cœurs** : le noyau prend tous les fils du PC. Appeler `limit_kernel_threads` avant un traitement parallèle.
 - **Agrandir** : agrandir le solide, pas son maillage, sinon l'écart de 0,05 mm grandit aussi.
 
 Calcul, constatés dans les prototypes :

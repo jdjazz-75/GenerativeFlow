@@ -102,6 +102,10 @@ def open_shell() -> bd.Shape:
     return bd.Shell(bd.Box(20, 20, 20).faces()[1:])
 
 
+def sketch() -> bd.Shape:
+    return bd.Wire.make_circle(10)
+
+
 def solid_and_surface() -> bd.Shape:
     surface = bd.Pos(0, 0, 40) * bd.Face.make_rect(10, 10)
     return bd.Compound(children=[_named(bd.Box(10, 10, 10), "Bloc"), surface], label="Ensemble")
@@ -128,6 +132,7 @@ SHAPES: dict[str, Callable[[], bd.Shape]] = {
     "two_solids": two_solids,
     "nested_assembly": nested_assembly,
     "open_shell": open_shell,
+    "sketch": sketch,
     "solid_and_surface": solid_and_surface,
     "far_away": far_away,
     "huge": lambda: bd.Box(2000, 1000, 500),
@@ -158,6 +163,10 @@ def make_parts(folder: Path) -> Path:
 
     whole = (folder / "drilled_block.step").read_text(encoding="utf-8")
     (folder / "truncated.step").write_text(whole[: len(whole) // 2], encoding="utf-8")
+    # Damaged too, but the kernel can read what is left: it finds pieces of the part, and no solid.
+    first_lines = whole[: len(whole) // 2].rpartition("\n")[0]
+    end = "\nENDSEC;\nEND-ISO-10303-21;\n"
+    (folder / "damaged.step").write_text(first_lines + end, encoding="utf-8")
     (folder / "text.step").write_text("Ceci n'est pas une pièce.\n", encoding="utf-8")
     (folder / "empty.step").write_bytes(b"")
     (folder / "mesh.stl").write_text("solid empty\nendsolid empty\n", encoding="ascii")

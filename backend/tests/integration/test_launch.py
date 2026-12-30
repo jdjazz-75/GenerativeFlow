@@ -6,6 +6,7 @@ import socket
 import subprocess
 import sys
 import time
+from contextlib import suppress
 from pathlib import Path
 
 import httpx
@@ -65,8 +66,12 @@ def launcher(tmp_path):
     launcher = Launcher(tmp_path / "données de test")
     yield launcher
     for process in launcher.processes:
+        members = []
         if process.poll() is None:
-            for member in launcher.tree(process):
+            with suppress(psutil.NoSuchProcess):  # a second launch may be ending by itself right now
+                members = launcher.tree(process)
+        for member in members:
+            with suppress(psutil.NoSuchProcess):  # the worker stops as soon as its parent does
                 member.kill()
         process.wait(10)
         process.stdout.close()

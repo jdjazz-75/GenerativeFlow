@@ -71,9 +71,15 @@ describe("ground grid", () => {
 
   it("numbers the lines around what the user looks at, without repeating zero", () => {
     expect(gridPlacement(100, 97, -3)).toEqual({ minor: 2, major: 10, x: 100, y: 0 });
-    const numbers = graduations(100, 10);
-    expect([numbers.at(0), numbers.at(-1)]).toEqual([30, 170]);
-    expect(graduations(0, 10)).not.toContain(0);
+    const values = (center: number) => graduations(center, 10, "fr").map(({ value }) => value);
+    expect([values(100).at(0), values(100).at(-1)]).toEqual([30, 170]);
+    expect(values(0)).not.toContain(0);
+  });
+
+  it("writes large numbers as the language does", () => {
+    const texts = (language: "fr" | "en") => graduations(0, 5000, language).map(({ text }) => text.replace(/\s/g, " "));
+    expect(texts("fr")).toContain("5 000");
+    expect(texts("en")).toContain("-10,000");
   });
 });
 

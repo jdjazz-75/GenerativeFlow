@@ -67,9 +67,9 @@ Mesuré le 30 décembre 2026 dans l'application, avec la feature 002.
 
 | Mesure | Résultat |
 |---|---|
-| Import d'une pièce de 200 faces, jusqu'à l'affichage | 0,9 s |
-| Import d'une pièce de 490 faces | 2,4 s |
-| Import d'une pièce de 2 031 faces | 21 s |
+| Import d'une pièce de 200 faces, jusqu'à l'affichage | 0,6 s |
+| Import d'une pièce de 490 faces | 1,8 s |
+| Import d'une pièce de 2 031 faces | 16 s |
 | Écart entre l'affichage et la géométrie exacte | moins de 0,05 mm |
 | Vue 3D avec 500 000 triangles, plan de coupe compris | 60 images/s |
 | Surbrillance sous le curseur | 34 ms au pire |

@@ -20,7 +20,7 @@ const imports = () => useImports.getState();
 beforeEach(() => {
   vi.restoreAllMocks();
   useImports.setState(useImports.getInitialState());
-  useEngine.setState({ ...useEngine.getInitialState(), job: { ...job, id: "previous" } });
+  useEngine.setState({ ...useEngine.getInitialState(), job: { ...job, id: "previous", status: "failed" } });
 });
 
 describe("imports", () => {
@@ -52,5 +52,14 @@ describe("imports", () => {
     vi.spyOn(api, "importFile").mockRejectedValue(new ApiError("job_busy"));
     await imports().importFiles([file("part.step")]);
     expect(imports()).toMatchObject({ sending: false, refusal: { code: "job_busy" } });
+  });
+
+  it("does not take the failure of a running import for a known one", async () => {
+    useEngine.setState({ job: { ...job, id: "current", status: "running" } });
+    vi.spyOn(api, "importFile").mockRejectedValue(new ApiError("job_busy"));
+    await imports().importFiles([file("part.step")]);
+    expect(imports().closedJobId).toBeNull();
+    imports().close();
+    expect(imports()).toMatchObject({ refusal: null, closedJobId: null });
   });
 });

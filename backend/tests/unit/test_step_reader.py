@@ -54,6 +54,8 @@ def test_solids_of_a_nested_assembly_are_placed_and_named(parts):
         ("empty", "step_unreadable"),
         ("truncated", "step_unreadable"),
         ("open_shell", "no_closed_solid"),
+        ("sketch", "no_closed_solid"),
+        ("damaged", "no_closed_solid"),
     ],
 )
 def test_an_unusable_file_is_refused_with_its_reason(parts, name, code):
@@ -86,7 +88,7 @@ def test_the_kernel_never_writes_on_the_console(parts):
         "    try: read_step(Path(sys.argv[1]) / name)\n"
         "    except Exception: pass\n"
     )
-    names = ("text.step", "truncated.step", "open_shell.step", "drilled_block.step")
+    names = ("text.step", "truncated.step", "damaged.step", "open_shell.step", "drilled_block.step")
     result = subprocess.run(
         [sys.executable, "-c", code, str(parts), *names], cwd=BACKEND_DIR, capture_output=True, check=True
     )
