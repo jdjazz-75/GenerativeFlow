@@ -2,9 +2,11 @@ import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync } from "node:fs";
 import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
-import { type Page, test as base } from "@playwright/test";
+import { expect, type Page, test as base } from "@playwright/test";
+
+import type { Job, ModelState, OpenProject } from "../src/lib/api/client";
 
 export const BACKEND = join(import.meta.dirname, "..", "..", "backend");
 export const PYTHON = join(BACKEND, ".venv", "Scripts", "python.exe");
@@ -20,10 +22,14 @@ for process in psutil.Process(int(sys.argv[1])).children(recursive=True):
 /** The real application, built interface included, with its own data folder. */
 export class RunningApp {
   readonly dataDir = mkdtempSync(join(tmpdir(), "generativeflow-e2e-"));
+  readonly projectsDir = join(this.dataDir, "projects");
   private readonly outputFile = join(this.dataDir, "output.txt");
   url = "";
   private process: ChildProcess | null = null;
   private turn: Server | null = null;
+
+  /** The part is the one of the project opened for the journeys that need any. */
+  constructor(private readonly part: string) {}
 
   async start() {
     this.turn ??= await waitForTurn();
@@ -119,6 +125,36 @@ export class RunningApp {
     rmSync(join(this.dataDir, "preferences.json"), { force: true });
   }
 
+  async call<T>(method: string, path: string, body?: BodyInit): Promise<T> {
+    const answer = await fetch(`${this.url}/api/${path}`, { method, body });
+    if (!answer.ok) throw new Error(`${method} ${path}: ${answer.status} ${await answer.text()}`);
+    return (answer.status === 204 ? undefined : await answer.json()) as T;
+  }
+
+  /** Import a file without the interface, and wait for its project. */
+  async createProject(path: string, name = basename(path)) {
+    let job = await this.call<Job>("POST", `model/import?file_name=${encodeURIComponent(name)}`, readFileSync(path));
+    while (isActive(job)) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      job = await this.call<Job>("GET", `jobs/${job.id}`);
+    }
+    if (job.status !== "succeeded") throw new Error(`${name}: ${job.status}`);
+  }
+
+  async ensureProject() {
+    if ((await this.call<OpenProject | null>("GET", "project")) === null) await this.createProject(this.part);
+  }
+
+  /** As before the first import: no project at all, open or not. */
+  async forgetProjects() {
+    const { choice } = await this.call<ModelState>("GET", "model");
+    if (choice) await this.call("DELETE", "model/choice");
+    await this.call("DELETE", "project");
+    const usual = new Blob(['{"folder": null}'], { type: "application/json" });
+    await this.call("PUT", "projects/location", usual);
+    rmSync(this.projectsDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  }
+
   /** Stop the worker process alone, as a crash of the computation would. */
   killWorker() {
     const killed = execFileSync(PYTHON, ["-c", KILL_WORKER, String(this.process?.pid)], { encoding: "utf-8" });
@@ -152,6 +188,8 @@ function occupy(port: number): Promise<Server | null> {
     server.listen(port, "127.0.0.1", () => resolve(server));
   });
 }
+
+const isActive = (job: Job) => ["queued", "running", "cancelling"].includes(job.status);
 
 export interface Camera {
   azimuth: number;
@@ -197,23 +235,56 @@ export async function turnAndCountImages(page: Page): Promise<number> {
   return count / seconds;
 }
 
-export async function open(app: RunningApp, page: Page) {
-  await page.goto(app.url);
-  await page.locator("[data-testid=viewer][data-camera]").waitFor();
+/** Wait until the camera stops moving. */
+export async function settled(page: Page) {
+  let last = "";
+  await expect
+    .poll(
+      async () => {
+        const [before, now] = [last, JSON.stringify(await readCamera(page))];
+        last = now;
+        return before === now;
+      },
+      { intervals: [150] },
+    )
+    .toBe(true);
 }
 
-export const test = base.extend<{ home: Page }, { app: RunningApp }>({
-  app: [
+/** Show the workspace and its part. A project is opened first, if there is none. */
+export async function open(app: RunningApp, page: Page) {
+  await app.ensureProject();
+  await page.goto(app.url);
+  await page.locator("[data-testid=viewer][data-part][data-camera]").waitFor();
+  await settled(page);
+}
+
+interface Shared {
+  app: RunningApp;
+  /** Path of a STEP file of the engine tests, written once per worker. */
+  parts: (name: string) => string;
+}
+
+export const test = base.extend<{ home: Page }, Shared>({
+  parts: [
     // eslint-disable-next-line no-empty-pattern
     async ({}, use) => {
-      const app = new RunningApp();
+      const folder = mkdtempSync(join(tmpdir(), "generativeflow-parts-"));
+      execFileSync(PYTHON, [join(BACKEND, "tests", "fixtures", "make_parts.py"), folder], { stdio: "ignore" });
+      await use((name) => join(folder, name));
+      rmSync(folder, { recursive: true, force: true });
+    },
+    { scope: "worker", timeout: 60_000 },
+  ],
+  app: [
+    async ({ parts }, use) => {
+      const app = new RunningApp(parts("bracket.step"));
       await app.start();
       await use(app);
       await app.dispose();
     },
     { scope: "worker" },
   ],
-  /** The interface, opened and ready, with the usual preferences. */
+  /** The interface, opened on a project, with the usual preferences. */
   home: async ({ app, page }, use) => {
     app.forgetPreferences();
     await open(app, page);
@@ -221,4 +292,4 @@ export const test = base.extend<{ home: Page }, { app: RunningApp }>({
   },
 });
 
-export { expect } from "@playwright/test";
+export { expect };

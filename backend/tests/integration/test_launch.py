@@ -5,6 +5,7 @@ import os
 import socket
 import subprocess
 import sys
+import threading
 import time
 from contextlib import suppress
 from pathlib import Path
@@ -71,8 +72,7 @@ def launcher(tmp_path):
             with suppress(psutil.NoSuchProcess):  # a second launch may be ending by itself right now
                 members = launcher.tree(process)
         for member in members:
-            with suppress(psutil.NoSuchProcess):  # the worker stops as soon as its parent does
-                member.kill()
+            _kill(member)
         process.wait(10)
         process.stdout.close()
 
@@ -80,6 +80,22 @@ def launcher(tmp_path):
 def _wait_gone(processes, timeout=5.0):
     _, alive = psutil.wait_procs(processes, timeout=timeout)
     return alive
+
+
+def _kill(process):
+    with suppress(psutil.NoSuchProcess):  # the worker stops as soon as its parent does
+        process.kill()
+
+
+def _wait_success(api, response, timeout=30.0):
+    assert response.status_code == 202, response.text
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        job = httpx.get(f"{api}/jobs/{response.json()['id']}").json()
+        if job["status"] in ("succeeded", "failed", "cancelled"):
+            break
+        time.sleep(0.05)
+    assert job["status"] == "succeeded", job
 
 
 def test_starts_fast_and_listens_only_on_this_pc(launcher):
@@ -174,6 +190,40 @@ def test_killed_server_leaves_nothing_and_restarts(launcher):
 
     launcher.start()
     assert httpx.get(f"{launcher.wait_ready()}/api/health").status_code == 200
+
+
+def test_a_project_survives_an_application_killed_while_it_saves(launcher, parts):
+    """SC-002, on the real application: whatever the moment, the last acknowledged save is there."""
+    process = launcher.start()
+    api = f"{launcher.wait_ready()}/api"
+    content = (parts / "bracket.step").read_bytes()
+    _wait_success(api, httpx.post(f"{api}/model/import", params={"file_name": "part.step"}, content=content))
+    for delay in (0.05, 0.13, 0.21, 0.34, 0.47):
+        project = httpx.get(f"{api}/project").json()
+        members = launcher.tree(process)
+        killer = threading.Timer(delay, lambda members=members: [_kill(member) for member in members])
+        killer.start()
+        acknowledged = int(project["content"]["note"] or 0)
+        with suppress(httpx.HTTPError):
+            for number in range(acknowledged + 1, acknowledged + 10_000):
+                change = {
+                    "project_id": project["id"],
+                    "revision": project["revision"],
+                    "content": project["content"] | {"note": str(number)},
+                }
+                project = httpx.put(f"{api}/project/content", json=change).json()
+                acknowledged = int(project["content"]["note"])
+        killer.join()
+        assert _wait_gone(members) == []
+        assert acknowledged > 0
+
+        process = launcher.start()
+        api = f"{launcher.wait_ready()}/api"
+        assert [listed["state"] for listed in httpx.get(f"{api}/projects").json()["projects"]] == ["ready"]
+        _wait_success(api, httpx.post(f"{api}/projects/open", json={"name": "part"}))
+        # The save that was not acknowledged may have ended all the same.
+        found = int(httpx.get(f"{api}/project").json()["content"]["note"])
+        assert found in (acknowledged, acknowledged + 1)
 
 
 @pytest.mark.parametrize("obstacle", [".", "logs"])

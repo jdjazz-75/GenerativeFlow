@@ -286,6 +286,251 @@
         }
       }
     },
+    "/api/projects": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Read Projects",
+        "operationId": "read_projects_api_projects_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/open": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Open Project",
+        "operationId": "open_project_api_projects_open_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectName"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/location": {
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Change Location",
+        "description": "The projects themselves do not move.",
+        "operationId": "change_location_api_projects_location_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectsLocation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/show": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Show Folder",
+        "description": "Open the Windows explorer on a project, or on the folder that holds them all.",
+        "operationId": "show_folder_api_projects_show_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectFolderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/project": {
+      "get": {
+        "tags": [
+          "project"
+        ],
+        "summary": "Read Project",
+        "operationId": "read_project_api_project_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/OpenProject"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Read Project Api Project Get"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "project"
+        ],
+        "summary": "Close Project",
+        "description": "Nothing is deleted from the disk.",
+        "operationId": "close_project_api_project_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/project/content": {
+      "put": {
+        "tags": [
+          "project"
+        ],
+        "summary": "Save Content",
+        "operationId": "save_content_api_project_content_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectContentChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenProject"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/model": {
       "get": {
         "tags": [
@@ -598,13 +843,18 @@
           "model_revision": {
             "type": "integer",
             "title": "Model Revision"
+          },
+          "project_revision": {
+            "type": "integer",
+            "title": "Project Revision"
           }
         },
         "type": "object",
         "required": [
           "instance_id",
           "job",
-          "model_revision"
+          "model_revision",
+          "project_revision"
         ],
         "title": "EngineEvent",
         "description": "Full state, sent on every change and at least once per second."
@@ -625,7 +875,28 @@
           "file_too_large",
           "step_unreadable",
           "no_closed_solid",
-          "model_changed"
+          "model_changed",
+          "project_not_found",
+          "project_changed",
+          "project_damaged",
+          "project_too_recent",
+          "project_in_use",
+          "project_folder_missing",
+          "project_not_saved",
+          "disk_full",
+          "name_empty",
+          "name_character",
+          "name_reserved",
+          "name_ending",
+          "name_too_long",
+          "name_taken",
+          "projects_folder_unavailable",
+          "projects_folder_protected",
+          "projects_folder_relative",
+          "recycle_bin_unavailable",
+          "material_not_found",
+          "material_name_taken",
+          "material_builtin"
         ],
         "title": "ErrorCode",
         "description": "Closed list: the frontend must translate every value, or it does not compile."
@@ -854,7 +1125,8 @@
         "type": "string",
         "enum": [
           "demo",
-          "import_step"
+          "import_step",
+          "open_project"
         ],
         "title": "JobKind"
       },
@@ -914,6 +1186,54 @@
           "micrometre"
         ],
         "title": "LengthUnit"
+      },
+      "Material": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "young_modulus_mpa": {
+            "$ref": "#/components/schemas/PositiveNumber"
+          },
+          "poisson_ratio": {
+            "type": "number",
+            "exclusiveMaximum": 0.5,
+            "minimum": 0.0,
+            "title": "Poisson Ratio"
+          },
+          "tensile_strength_mpa": {
+            "$ref": "#/components/schemas/PositiveNumber"
+          },
+          "layer_strength_percent": {
+            "type": "number",
+            "maximum": 100.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Layer Strength Percent"
+          },
+          "density_g_cm3": {
+            "$ref": "#/components/schemas/PositiveNumber"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "young_modulus_mpa",
+          "poisson_ratio",
+          "tensile_strength_mpa",
+          "layer_strength_percent",
+          "density_g_cm3"
+        ],
+        "title": "Material",
+        "description": "Impossible values are refused here. Unlikely ones only deserve a warning, given by the interface."
       },
       "MeshRange": {
         "properties": {
@@ -977,6 +1297,39 @@
           "choice"
         ],
         "title": "ModelState"
+      },
+      "OpenProject": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision"
+          },
+          "content": {
+            "$ref": "#/components/schemas/ProjectContent"
+          },
+          "needs_thumbnail": {
+            "type": "boolean",
+            "title": "Needs Thumbnail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "revision",
+          "content",
+          "needs_thumbnail"
+        ],
+        "title": "OpenProject"
       },
       "PanelLayout": {
         "properties": {
@@ -1067,6 +1420,10 @@
         ],
         "title": "Part"
       },
+      "PositiveNumber": {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+      },
       "Preferences": {
         "properties": {
           "language": {
@@ -1090,6 +1447,191 @@
           "right_panel"
         ],
         "title": "Preferences"
+      },
+      "ProjectContent": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Note",
+            "default": ""
+          },
+          "study": {
+            "$ref": "#/components/schemas/Study"
+          }
+        },
+        "type": "object",
+        "required": [
+          "study"
+        ],
+        "title": "ProjectContent",
+        "description": "What the user edits, and the interface sends."
+      },
+      "ProjectContentChange": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision"
+          },
+          "content": {
+            "$ref": "#/components/schemas/ProjectContent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id",
+          "revision",
+          "content"
+        ],
+        "title": "ProjectContentChange"
+      },
+      "ProjectFolderRequest": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ProjectFolderRequest"
+      },
+      "ProjectList": {
+        "properties": {
+          "folder": {
+            "type": "string",
+            "title": "Folder"
+          },
+          "is_default_folder": {
+            "type": "boolean",
+            "title": "Is Default Folder"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectSummary"
+            },
+            "type": "array",
+            "title": "Projects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folder",
+          "is_default_folder",
+          "problem",
+          "projects"
+        ],
+        "title": "ProjectList"
+      },
+      "ProjectName": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ProjectName"
+      },
+      "ProjectState": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "unreadable",
+          "part_missing",
+          "too_recent"
+        ],
+        "title": "ProjectState"
+      },
+      "ProjectSummary": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ProjectState"
+          },
+          "has_previous": {
+            "type": "boolean",
+            "title": "Has Previous"
+          },
+          "modified_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Modified At"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "thumbnail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "state",
+          "has_previous",
+          "modified_at",
+          "note",
+          "thumbnail"
+        ],
+        "title": "ProjectSummary"
+      },
+      "ProjectsLocation": {
+        "properties": {
+          "folder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folder"
+          }
+        },
+        "type": "object",
+        "title": "ProjectsLocation",
+        "description": "`projects.json`, and the request that changes it."
       },
       "SolidCandidate": {
         "properties": {
@@ -1180,6 +1722,18 @@
           "index"
         ],
         "title": "SolidSelection"
+      },
+      "Study": {
+        "properties": {
+          "material": {
+            "$ref": "#/components/schemas/Material"
+          }
+        },
+        "type": "object",
+        "required": [
+          "material"
+        ],
+        "title": "Study"
       },
       "SystemInfo": {
         "properties": {

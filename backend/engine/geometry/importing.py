@@ -35,6 +35,9 @@ def import_step(
     ctx.checkpoint(0.5, "analysing")
     if solid_index is None and len(content.solids) > 1:
         return _describe_choice(ctx, place, content.solids)
+    if solid_index is not None and solid_index >= len(content.solids):
+        logger.warning("Solid %d was chosen, but the file has %d", solid_index, len(content.solids))
+        raise EngineError("step_unreadable")  # the file of a saved project, changed since
     return _describe_part(ctx, place, content, solid_index or 0)
 
 

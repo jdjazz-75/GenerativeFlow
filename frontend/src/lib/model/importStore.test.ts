@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, ApiError, type Job } from "@/lib/api/client";
 import { useEngine } from "@/lib/engine/engineStore";
+import { useProject } from "@/lib/project/projectStore";
+import { openedProject } from "@/test/projects";
 
 import { useImports } from "./importStore";
 
@@ -46,6 +48,17 @@ describe("imports", () => {
     expect(imports().refusal?.code).toBe(code);
     imports().close();
     expect(imports().refusal).toBeNull();
+  });
+
+  it("saves the open project first, and sends nothing when it cannot be saved", async () => {
+    const send = vi.spyOn(api, "importFile").mockResolvedValue(job);
+    const save = vi.spyOn(api, "saveContent").mockRejectedValue(new ApiError("disk_full"));
+    useProject.setState({ opened: openedProject, unsaved: true });
+    await imports().importFiles([file("part.step")]);
+    expect(save).toHaveBeenCalledOnce();
+    expect(send).not.toHaveBeenCalled();
+    expect(imports()).toMatchObject({ sending: false, refusal: { code: "disk_full" } });
+    useProject.setState(useProject.getInitialState(), true);
   });
 
   it("keeps the refusal of the engine", async () => {

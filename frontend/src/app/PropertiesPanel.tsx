@@ -5,6 +5,7 @@ import { SidePanel } from "@/components/SidePanel";
 import { PartInfo } from "@/features/model/PartInfo";
 import { SectionPanel } from "@/features/model/SectionPanel";
 import { SelectionInfo } from "@/features/model/SelectionInfo";
+import { NoteField } from "@/features/projects/NoteField";
 import { useModel } from "@/lib/model/useModel";
 
 export function PropertiesPanel() {
@@ -19,6 +20,7 @@ export function PropertiesPanel() {
           <Section title={t("model.selection.title")}>
             <SelectionInfo part={part} />
           </Section>
+          <NoteField />
         </>
       ) : (
         <p className="text-muted">{t("properties.empty_text")}</p>

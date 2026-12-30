@@ -107,7 +107,7 @@ class JobManager:
     ) -> Job:
         """Start a job. `on_finish` receives it once, whatever its end, just before anyone else sees it.
 
-        It runs under the lock of the manager: it must be short, and never call the manager.
+        It runs under the lock of the manager: it must be short, and call nothing of the manager but `notify`.
         """
         with self._lock:
             if self._job is not None and not self._job.is_final:
@@ -125,7 +125,7 @@ class JobManager:
             self._on_finish = on_finish
             self._job = job
         self._wake()
-        self._notify()
+        self.notify()
         return job
 
     def get(self, job_id: str) -> Job:
@@ -147,7 +147,7 @@ class JobManager:
                 self._cancel_deadline = time.monotonic() + CANCEL_GRACE_S
                 self._job = job = job.model_copy(update={"status": JobStatus.CANCELLING})
         self._wake()
-        self._notify()
+        self.notify()
         return job
 
     @contextmanager
@@ -159,6 +159,11 @@ class JobManager:
         finally:
             self._listeners.discard(callback)
 
+    def notify(self) -> None:
+        """Wake whoever is listening: something that follows the jobs has changed."""
+        for listener in tuple(self._listeners):
+            listener()
+
     # Shared helpers
 
     def _update(self, job_id: str, **changes: Any) -> None:  # noqa: ANN401
@@ -166,7 +171,7 @@ class JobManager:
             if self._job is None or self._job.id != job_id or self._job.is_final:
                 return
             self._job = self._job.model_copy(update=changes)
-        self._notify()
+        self.notify()
 
     def _finish(self, job_id: str, status: JobStatus, **changes: Any) -> None:  # noqa: ANN401
         """Close the job. Whatever its end, a job the user cancelled is cancelled."""
@@ -177,7 +182,7 @@ class JobManager:
             if job.status is JobStatus.CANCELLING:
                 status, changes = JobStatus.CANCELLED, {}
             self._end(job.model_copy(update={"status": status, "stage": None, **changes}))
-        self._notify()
+        self.notify()
 
     def _end(self, job: Job) -> Job:
         """Make a final state visible, once its owner has dealt with it. Called under the lock."""
@@ -185,19 +190,16 @@ class JobManager:
         if on_finish is not None:
             try:
                 on_finish(job)
-            except Exception:
+            except Exception as reason:
                 logger.exception("The end of job %s could not be handled", job.id)
                 if job.status is JobStatus.SUCCEEDED:
-                    error = ErrorInfo(code=ErrorCode.JOB_FAILED)
+                    unknown = ErrorInfo(code=ErrorCode.JOB_FAILED)
+                    error = reason.info if isinstance(reason, AppError) else unknown
                     job = job.model_copy(
                         update={"status": JobStatus.FAILED, "progress": 0, "result": None, "error": error}
                     )
         self._job = job
         return job
-
-    def _notify(self) -> None:
-        for listener in tuple(self._listeners):
-            listener()
 
     def _wake(self) -> None:
         self._wake_sender.send_bytes(b"!")
@@ -245,7 +247,7 @@ class JobManager:
                 return True
             worker.cancel.clear()
             self._job = self._job.model_copy(update={"status": JobStatus.RUNNING})
-        self._notify()
+        self.notify()
         try:
             worker.connection.send(request)
         except OSError:

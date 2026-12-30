@@ -1,0 +1,311 @@
+import { cpSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import type { Page } from "@playwright/test";
+
+import { expect, type RunningApp, test as base } from "./fixtures";
+import { chooseFile, dropFile, properties, settled, viewer } from "./parts";
+
+/** The home screen of an application that has no project. */
+const test = base.extend<{ start: Page }>({
+  start: async ({ app, page }, use) => {
+    app.forgetPreferences();
+    await app.forgetProjects();
+    await page.goto(app.url);
+    await expect(homeScreen(page)).toBeVisible();
+    await use(page);
+  },
+});
+
+const homeScreen = (page: Page) => page.getByRole("region", { name: "Accueil" });
+const bar = (page: Page) => page.getByRole("region", { name: "Application", exact: true });
+const status = (page: Page) => page.getByRole("region", { name: "État", exact: true });
+const cards = (page: Page) => homeScreen(page).getByRole("listitem");
+const card = (page: Page, name: string) => homeScreen(page).getByRole("button", { name: `Ouvrir ${name}`, exact: true });
+const note = (page: Page) => page.getByRole("textbox", { name: "Note du projet" });
+const saved = (page: Page) => expect(status(page)).toContainText("Enregistré");
+const opened = async (page: Page, name: string) => {
+  await expect(bar(page)).toContainText(name, { timeout: 15_000 });
+  await expect(viewer(page)).toHaveAttribute("data-part", /./);
+};
+const goHome = async (page: Page) => {
+  await bar(page).getByRole("button", { name: "Projet" }).click();
+  await page.getByRole("menuitem", { name: "Revenir à l'accueil" }).click();
+  await expect(homeScreen(page)).toBeVisible();
+};
+const projectFile = (app: RunningApp, name: string) => join(app.projectsDir, name, "project.json");
+/** The user comes back to the browser from another window. */
+const comeBack = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event("focus")));
+
+test("the first import creates a project, found again after the application was killed", async ({ app, start, parts }) => {
+  test.setTimeout(40_000);
+  await expect(homeScreen(start)).toContainText("Aucun projet pour l'instant");
+  await expect(start.getByRole("region", { name: "Étapes" })).toHaveCount(0);
+  const [chooser] = await Promise.all([
+    start.waitForEvent("filechooser"),
+    start.getByRole("button", { name: "Importer un STEP" }).click(),
+  ]);
+  await chooser.setFiles(parts("drilled_block.step"));
+  await opened(start, "drilled_block");
+  await saved(start);
+  await expect(properties(start)).toContainText("Perçages6");
+
+  await note(start).fill("Support du garage");
+  await expect(status(start)).toContainText("Enregistrement…");
+  await saved(start);
+  await app.restart(); // killed, as from the task manager
+
+  await expect(homeScreen(start)).toBeVisible({ timeout: 10_000 });
+  await expect(cards(start).first()).toContainText("drilled_block");
+  await expect(cards(start).first()).toContainText("Support du garage");
+  await card(start, "drilled_block").click();
+  await opened(start, "drilled_block");
+  await expect(note(start)).toHaveValue("Support du garage");
+  await expect(properties(start)).toContainText("80 × 40 × 20 mm");
+  await expect(properties(start)).toContainText("Perçages6");
+  await saved(start);
+});
+
+test("a dropped file creates a project, and a refused one creates nothing", async ({ app, start, parts }) => {
+  await dropFile(homeScreen(start).getByText("Aucun projet"), parts("mesh.stl"));
+  await expect(start.getByRole("alert")).toContainText("triangles");
+  await start.getByRole("button", { name: "Fermer" }).click();
+  await chooseFile(start, parts("truncated.step"));
+  await expect(start.getByRole("alert").first()).toContainText("illisible");
+  await expect(homeScreen(start)).toContainText("Aucun projet pour l'instant");
+  expect(existsSync(app.projectsDir)).toBe(false);
+  await dropFile(homeScreen(start).getByText("Aucun projet"), parts("bracket.step"));
+  await opened(start, "bracket");
+  await expect(start.getByRole("alert")).toHaveCount(0);
+});
+
+test("a solid is chosen before there is a project, then found again with its unit", async ({ app, start, parts }) => {
+  await chooseFile(start, parts("two_solids.step"));
+  const panel = start.getByRole("region", { name: "Choisir un solide" });
+  await panel.getByRole("button", { name: "Annuler" }).click();
+  await expect(homeScreen(start)).toContainText("Aucun projet pour l'instant");
+  expect(existsSync(app.projectsDir)).toBe(false);
+
+  await chooseFile(start, parts("two_solids.step"));
+  await panel.getByRole("radio", { name: "Bloc" }).check();
+  await panel.getByRole("button", { name: "OK" }).click();
+  await opened(start, "two_solids");
+  await goHome(start);
+  await card(start, "two_solids").click();
+  await expect(properties(start)).toContainText("20 × 12 × 10 mm");
+  await expect(panel).toHaveCount(0);
+
+  await chooseFile(start, parts("tiny.step"));
+  await start.getByRole("alert").getByRole("button", { name: "pouces" }).click();
+  await expect(properties(start)).toContainText("12,7 × 7,62 × 5,08 mm");
+  await goHome(start);
+  await card(start, "tiny").click();
+  await expect(properties(start)).toContainText("12,7 × 7,62 × 5,08 mm");
+  await expect(start.getByRole("alert")).toHaveCount(0);
+});
+
+test("going home saves the last words, and another import leaves the project alone", async ({ start, parts }) => {
+  await chooseFile(start, parts("bracket.step"));
+  await opened(start, "bracket");
+  await note(start).fill("dernier mot");
+  await goHome(start); // at once
+  await expect(cards(start).first()).toContainText("dernier mot");
+
+  await card(start, "bracket").click();
+  await opened(start, "bracket");
+  await note(start).fill("encore un");
+  await chooseFile(start, parts("bracket.step"));
+  await opened(start, "bracket (2)");
+  await expect(note(start)).toHaveValue("");
+  await goHome(start);
+  await expect(cards(start)).toHaveCount(2);
+  await expect(cards(start).first()).toContainText("bracket (2)");
+  await expect(cards(start).last()).toContainText("encore un");
+  // The whole card opens the project, whatever the length of its texts.
+  const [whole, button] = [await cards(start).last().boundingBox(), await card(start, "bracket").boundingBox()];
+  expect(button?.width).toBeGreaterThan((whole?.width ?? 0) - 4);
+  expect(button?.height).toBeGreaterThan((whole?.height ?? 0) - 4);
+});
+
+test("damaged projects are explained, and do not disturb the others", async ({ app, start, parts }) => {
+  for (const name of ["vide", "coupé", "sans pièce", "futur", "remplacé", "sain"]) {
+    await app.createProject(parts("bracket.step"), `${name}.step`);
+  }
+  await app.call("DELETE", "project");
+  const content = readFileSync(projectFile(app, "coupé"), "utf-8");
+  writeFileSync(projectFile(app, "vide"), "");
+  writeFileSync(projectFile(app, "coupé"), content.slice(0, 200));
+  rmSync(join(app.projectsDir, "sans pièce", "model.step"));
+  writeFileSync(projectFile(app, "futur"), content.replace('"schema_version": 1', '"schema_version": 99'));
+  writeFileSync(join(app.projectsDir, "remplacé", "model.step"), "ISO-10303-21;");
+  await comeBack(start);
+
+  const reason = (name: string) => cards(start).filter({ has: start.getByText(name, { exact: true }) });
+  await expect(reason("vide")).toContainText("project.json");
+  await expect(reason("coupé")).toContainText("project.json");
+  await expect(reason("sans pièce")).toContainText("model.step");
+  await expect(reason("futur")).toContainText("Mettez l'application à jour");
+  await expect(homeScreen(start).getByRole("button", { name: /^Ouvrir (?!le dossier)/ })).toHaveCount(2);
+
+  let shown: unknown;
+  await start.route("**/api/projects/show", async (route) => {
+    shown = route.request().postDataJSON(); // the real call would open a window on this PC
+    await route.fulfill({ status: 204 });
+  });
+  await reason("vide").getByRole("button", { name: "Ouvrir le dossier du projet" }).click();
+  await expect.poll(() => shown).toEqual({ name: "vide" });
+
+  // Only its opening can tell that this one has another part.
+  await card(start, "remplacé").click();
+  await expect(start.getByRole("alert").first()).toContainText("Le projet n'a pas été ouvert");
+  await expect(start.getByRole("alert").first()).toContainText("model.step");
+  await card(start, "sain").click();
+  await opened(start, "sain");
+  await expect(start.getByRole("alert")).toHaveCount(0);
+});
+
+test("a folder copied by hand is there when the user comes back", async ({ app, start, parts }) => {
+  await chooseFile(start, parts("bracket.step"));
+  await opened(start, "bracket");
+  await note(start).fill("copiée");
+  await goHome(start);
+  cpSync(join(app.projectsDir, "bracket"), join(app.projectsDir, "bracket - Copie"), { recursive: true });
+  await comeBack(start);
+  await card(start, "bracket - Copie").click();
+  await opened(start, "bracket - Copie");
+  await expect(note(start)).toHaveValue("copiée");
+  await expect(properties(start)).toContainText("60 × 40 × 50 mm");
+});
+
+test("every tab shows the same project, even after a reload", async ({ app, start, parts }) => {
+  await chooseFile(start, parts("bracket.step"));
+  await opened(start, "bracket");
+  const other = await start.context().newPage();
+  await other.goto(app.url);
+  await opened(other, "bracket");
+  await note(other).fill("écrit à côté");
+  await expect(note(start)).toHaveValue("écrit à côté");
+  await start.reload();
+  await opened(start, "bracket");
+  await expect(note(start)).toHaveValue("écrit à côté");
+  await goHome(other);
+  await expect(homeScreen(start)).toBeVisible();
+  await card(start, "bracket").click();
+  await opened(other, "bracket");
+  await other.close();
+});
+
+test("the projects are kept in the folder chosen in the settings", async ({ app, start, parts }) => {
+  test.setTimeout(40_000);
+  const chosen = join(app.dataDir, "Mes projets 3D");
+  rmSync(chosen, { recursive: true, force: true });
+  await chooseFile(start, parts("bracket.step"));
+  await opened(start, "bracket");
+  await note(start).fill("reste ici"); // not saved yet
+  await start.getByRole("button", { name: "Réglages" }).click();
+  await start.getByRole("menuitem", { name: "Emplacement des projets…" }).click();
+  const panel = start.getByRole("region", { name: "Emplacement des projets" });
+  await expect(panel).toContainText(app.projectsDir);
+  await expect(panel).toContainText("Le projet ouvert sera enregistré puis fermé.");
+  const field = panel.getByRole("textbox", { name: "Autre dossier" });
+  await field.fill("Projets");
+  await field.press("Enter");
+  await expect(panel.getByRole("alert")).toContainText("« Projets » n'est pas un chemin complet");
+  await expect(bar(start)).toContainText("bracket");
+
+  await field.fill(`"${chosen}"`); // as the explorer copies it
+  await panel.getByRole("button", { name: "Utiliser ce dossier" }).click();
+  await expect(homeScreen(start)).toContainText("Aucun projet pour l'instant");
+  await expect(panel).toContainText(chosen);
+  await expect(panel.getByRole("status")).toContainText("Emplacement changé");
+  expect(JSON.parse(readFileSync(projectFile(app, "bracket"), "utf-8"))).toMatchObject({ note: "reste ici" });
+
+  await chooseFile(start, parts("fillets.step"));
+  await opened(start, "fillets");
+  await saved(start);
+  expect(existsSync(join(chosen, "fillets", "model.step"))).toBe(true);
+  await app.restart();
+  await expect(homeScreen(start)).toBeVisible({ timeout: 10_000 });
+  await expect(cards(start)).toHaveCount(1);
+  await expect(card(start, "fillets")).toBeVisible();
+
+  // An unplugged disk, or a folder renamed by hand.
+  renameSync(chosen, `${chosen} - absent`);
+  await comeBack(start);
+  await expect(homeScreen(start).getByRole("alert")).toContainText("est inaccessible");
+  await panel.getByRole("button", { name: "Fermer" }).click();
+  await homeScreen(start).getByRole("button", { name: "Emplacement des projets…" }).click();
+  await panel.getByRole("button", { name: "Revenir à l'emplacement par défaut" }).click();
+  await expect(card(start, "bracket")).toBeVisible();
+  await expect(homeScreen(start).getByRole("alert")).toHaveCount(0);
+  await expect(panel).toContainText("C'est l'emplacement par défaut.");
+  expect(existsSync(join(`${chosen} - absent`, "fillets", "model.step"))).toBe(true);
+});
+
+test("an opening is followed and cancelled in the status bar", async ({ app, start, parts }) => {
+  await app.createProject(parts("plate_500.step"));
+  await app.call("DELETE", "project");
+  app.killWorker(); // the next one loads the CAD kernel again: time to press the button
+  await expect(status(start)).toContainText("Moteur prêt");
+  await card(start, "plate_500").click();
+  await expect(start.getByRole("progressbar", { name: "Ouverture" })).toBeVisible();
+  await expect(card(start, "plate_500")).toHaveAttribute("aria-disabled", "true");
+  await status(start).getByRole("button", { name: "Annuler" }).click();
+  await expect(status(start)).toContainText("Annulé");
+  await expect(homeScreen(start)).toBeVisible();
+  await expect(card(start, "plate_500")).toHaveAttribute("aria-disabled", "false");
+});
+
+test("a project whose folder has disappeared is explained, and can be left", async ({ app, start, parts }) => {
+  await chooseFile(start, parts("bracket.step"));
+  await opened(start, "bracket");
+  await saved(start);
+  rmSync(join(app.projectsDir, "bracket"), { recursive: true });
+  await note(start).fill("nulle part");
+  await expect(status(start).getByRole("alert")).toContainText("Non enregistré : Le dossier du projet « bracket » a disparu");
+  await bar(start).getByRole("button", { name: "Projet" }).click();
+  await start.getByRole("menuitem", { name: "Revenir à l'accueil" }).click();
+  const notice = start.getByRole("region", { name: "Vue 3D" }).getByRole("alert");
+  await expect(notice).toContainText("Le projet est resté ouvert");
+  await notice.getByRole("button", { name: "Fermer sans enregistrer" }).click();
+  await expect(homeScreen(start)).toContainText("Aucun projet pour l'instant");
+  expect(existsSync(join(app.projectsDir, "bracket"))).toBe(false);
+});
+
+test("nothing stays in French on the home screen in English", async ({ app, start, parts }) => {
+  const french = /[éèêàçù]|\b(projet|dossier|ouvrir|enregistr|fichier|pièce)\b/i;
+  await start.getByRole("button", { name: "Passer en anglais" }).click();
+  await expect(start.locator("body")).toContainText("No project yet");
+  await start.getByRole("button", { name: "Settings" }).click();
+  expect(await start.locator("body").innerText()).not.toMatch(french);
+  await start.getByRole("menuitem", { name: "Projects location…" }).click();
+  await expect(start.getByRole("region", { name: "Projects location" })).toContainText("default location");
+  expect(await start.locator("body").innerText()).not.toMatch(french);
+  await start.getByRole("region", { name: "Projects location" }).getByRole("button", { name: "Close" }).click();
+  for (const name of ["one", "two", "three", "four"]) await app.createProject(parts("bracket.step"), `${name}.step`);
+  await expect(start.getByRole("textbox", { name: "Project note" })).toBeVisible();
+  await expect(start.getByRole("region", { name: "Status" })).toContainText("Saved");
+  await app.call("DELETE", "project");
+  writeFileSync(projectFile(app, "one"), "");
+  rmSync(join(app.projectsDir, "two", "model.step"));
+  writeFileSync(projectFile(app, "three"), '{"schema_version": 99}');
+  await comeBack(start);
+  await expect(start.getByRole("region", { name: "Home" })).toContainText("comes from a later version");
+  expect(await start.locator("body").innerText()).not.toMatch(french);
+});
+
+test("a project of 500 faces opens in less than 5 s, even right after the start", { tag: "@alone" }, async ({ app, start, parts }) => {
+  await app.createProject(parts("plate_500.step"));
+  await app.call("DELETE", "project");
+  app.killWorker();
+  await expect(status(start)).toContainText("Moteur prêt");
+  await expect(card(start, "plate_500")).toBeVisible();
+  const begin = Date.now();
+  await card(start, "plate_500").click();
+  await expect(viewer(start)).toHaveAttribute("data-part", /./, { timeout: 15_000 });
+  const duration = Date.now() - begin;
+  console.log(`plate_500 opened: ${duration} ms`);
+  expect(duration).toBeLessThan(5000);
+  await settled(start);
+  await expect(properties(start)).toContainText("Perçages484");
+});

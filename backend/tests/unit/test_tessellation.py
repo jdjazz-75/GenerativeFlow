@@ -11,7 +11,7 @@ from engine.geometry.faces import cylinder_patches
 from engine.geometry.holes import find_holes
 from engine.geometry.step_reader import read_step
 from engine.geometry.tessellation import DisplayMesh, tessellate_part, tessellate_solids
-from tests.fixtures.make_parts import NOT_SOLID, SHAPES
+from tests.support.samples import SOUND_PARTS
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 
@@ -37,12 +37,16 @@ def assert_closed(mesh: DisplayMesh) -> None:
     assert {tuple(edge) for edge in edges} == {(b, a) for a, b in edges}
 
 
-CASES = ["drilled_block", "split_holes", "fillets", "clevis", "far_away", "plate_200"]
+@pytest.fixture(
+    scope="module", params=["drilled_block", "split_holes", "fillets", "clevis", "far_away", "plate_200"]
+)
+def shown(parts, request) -> tuple[DisplayMesh, object]:
+    """Meshed once for the tests that only look at it."""
+    return mesh_of(parts, request.param)
 
 
-@pytest.mark.parametrize("name", CASES)
-def test_the_ranges_of_the_faces_follow_each_other(parts, name):
-    mesh, solid = mesh_of(parts, name)
+def test_the_ranges_of_the_faces_follow_each_other(shown):
+    mesh, solid = shown
     assert len(mesh.ranges) == len(solid.faces())
     triangle = vertex = 0
     for part in mesh.ranges:
@@ -56,16 +60,14 @@ def test_the_ranges_of_the_faces_follow_each_other(parts, name):
     assert (triangle, vertex) == (len(mesh.triangles), len(mesh.positions))
 
 
-@pytest.mark.parametrize("name", CASES)
-def test_the_mesh_is_closed_oriented_outwards_and_close_to_the_part(parts, name):
-    mesh, solid = mesh_of(parts, name)
+def test_the_mesh_is_closed_oriented_outwards_and_close_to_the_part(shown):
+    mesh, solid = shown
     assert mesh_volume(mesh) == pytest.approx(solid.volume, rel=2e-3)
     assert_closed(mesh)
 
 
-@pytest.mark.parametrize("name", CASES)
-def test_normals_are_unitary_and_point_outwards(parts, name):
-    mesh, _ = mesh_of(parts, name)
+def test_normals_are_unitary_and_point_outwards(shown):
+    mesh, _ = shown
     assert np.linalg.norm(mesh.normals, axis=1) == pytest.approx(1, abs=1e-5)
     corners = mesh.positions[mesh.triangles]
     flat = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
@@ -74,7 +76,7 @@ def test_normals_are_unitary_and_point_outwards(parts, name):
     assert np.einsum("ij,ij->i", flat, smooth).min() > 0.9
 
 
-@pytest.mark.parametrize("name", [*sorted(SHAPES.keys() - NOT_SOLID), "inches", "noisy_countersink"])
+@pytest.mark.parametrize("name", [*SOUND_PARTS, "inches", "noisy_countersink"])
 def test_each_sound_face_is_shown_with_its_own_area_and_no_hole_between_them(parts, name):
     """Far from what gives a damaged file away."""
     path = FIXTURES / f"{name}.step" if name == "noisy_countersink" else parts / f"{name}.step"
@@ -115,6 +117,7 @@ def test_seams_are_not_drawn(parts):
     assert vertical.sum() == 4  # only the corners of the block
 
 
+@pytest.mark.slow
 def test_a_plate_with_many_holes_is_meshed_fast_enough(parts):
     """The default algorithm of the kernel takes 7 s on this part (constitution: 5 s for a whole import)."""
     solid = read_step(parts / "plate_500.step").solids[0].shape

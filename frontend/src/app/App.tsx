@@ -1,59 +1,64 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 
 import { TestEngineButton } from "@/features/jobs/TestEngineButton";
-import { DropZone } from "@/features/model/DropZone";
-import { ImportNotice } from "@/features/model/ImportNotice";
-import { SelectionMenu } from "@/features/model/SelectionMenu";
 import { SolidChoicePanel } from "@/features/model/SolidChoicePanel";
-import { UnitNotice } from "@/features/model/UnitNotice";
+import { LocationPanel } from "@/features/projects/LocationPanel";
 import { AboutPanel } from "@/features/system/AboutPanel";
+import { useEngine } from "@/lib/engine/engineStore";
 import { useModel } from "@/lib/model/useModel";
-import { Viewer } from "@/viewer/Viewer";
+import { useProject } from "@/lib/project/projectStore";
 
 import { AppBar } from "./AppBar";
-import { BrowserPanel } from "./BrowserPanel";
 import { EngineBanner } from "./EngineBanner";
+import { HomeScreen } from "./HomeScreen";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { Ribbon } from "./Ribbon";
 import { StatusBar } from "./StatusBar";
 import { StepTabs } from "./StepTabs";
+import { Workspace } from "./Workspace";
 
 export function App() {
-  const { t } = useTranslation();
-  const [aboutOpen, setAboutOpen] = useState(false);
-  const { part, choice } = useModel();
+  /** Shown in place of the properties, until it is closed. */
+  const [panel, setPanel] = useState<"about" | "location" | null>(null);
+  const close = () => setPanel(null);
+  const showLocation = () => setPanel("location");
+  const { choice } = useModel();
+  const opened = useProject((state) => state.opened);
+  const engineLost = useEngine((state) => state.status === "lost");
+  // A solid may have to be chosen before there is any project.
+  const working = Boolean(opened) || choice !== null;
+  // Until the engine has said what is open, the wrong screen would only flash.
+  const isKnown = opened !== undefined || engineLost;
   return (
     // Below 1280 px, the page scrolls sideways instead of squeezing its zones.
     <div className="flex h-full min-w-[1280px] flex-col">
-      <AppBar aboutOpen={aboutOpen} onToggleAbout={() => setAboutOpen(!aboutOpen)} />
+      <AppBar
+        aboutOpen={panel === "about"}
+        onToggleAbout={() => setPanel(panel === "about" ? null : "about")}
+        onLocation={showLocation}
+      />
       <EngineBanner />
-      <StepTabs active="model" />
-      <Ribbon onToolOpened={() => setAboutOpen(false)} />
+      {working && (
+        <>
+          <StepTabs active="model" />
+          <Ribbon onToolOpened={close} />
+        </>
+      )}
       <div className="flex min-h-0 flex-1">
-        <BrowserPanel />
-        <section aria-label={t("layout.viewer")} className="relative min-w-0 flex-1">
-          <DropZone>
-            <Viewer />
-          </DropZone>
-          {/* Leaves the view cube visible, and the mouse free between the messages. */}
-          <div className="pointer-events-none absolute top-3 right-40 left-3 flex flex-col items-center gap-2">
-            <ImportNotice />
-            <UnitNotice />
-          </div>
-          {part && <SelectionMenu part={part} />}
-        </section>
+        {working ? <Workspace onLocation={showLocation} /> : isKnown && <HomeScreen onLocation={showLocation} />}
         {choice ? (
           <SolidChoicePanel key={choice.id} choice={choice} />
-        ) : aboutOpen ? (
-          <AboutPanel onClose={() => setAboutOpen(false)}>
+        ) : panel === "about" ? (
+          <AboutPanel onClose={close}>
             <TestEngineButton />
           </AboutPanel>
+        ) : panel === "location" ? (
+          <LocationPanel onClose={close} />
         ) : (
-          <PropertiesPanel />
+          working && <PropertiesPanel />
         )}
       </div>
-      <StatusBar />
+      <StatusBar working={working} />
     </div>
   );
 }

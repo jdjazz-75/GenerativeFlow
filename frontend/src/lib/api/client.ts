@@ -15,6 +15,10 @@ export type SolidCandidate = components["schemas"]["SolidCandidate"];
 export type Face = components["schemas"]["Face"];
 export type Hole = components["schemas"]["Hole"];
 export type MeshRange = components["schemas"]["MeshRange"];
+export type OpenProject = components["schemas"]["OpenProject"];
+export type ProjectContent = components["schemas"]["ProjectContent"];
+export type ProjectList = components["schemas"]["ProjectList"];
+export type ProjectSummary = components["schemas"]["ProjectSummary"];
 type UnitCorrection = components["schemas"]["UnitCorrection"];
 
 /** Codes sent by the engine, plus those the browser finds out by itself. */
@@ -77,6 +81,16 @@ export const api = {
   dropChoice: () => call(http.DELETE("/api/model/choice")),
   correctUnit: (partId: string, unit: UnitCorrection["unit"]) =>
     call(http.POST("/api/model/unit", { body: { part_id: partId, unit } })),
+  listProjects: () => call(http.GET("/api/projects")),
+  openProject: (name: string) => call(http.POST("/api/projects/open", { body: { name } })),
+  /** Without a name, the folder that holds all the projects. */
+  showProjectFolder: (name: string | null) => call(http.POST("/api/projects/show", { body: { name } })),
+  /** Null for the default folder. */
+  moveProjects: (folder: string | null) => call(http.PUT("/api/projects/location", { body: { folder } })),
+  readProject: () => call(http.GET("/api/project")),
+  saveContent: (change: components["schemas"]["ProjectContentChange"]) =>
+    call(http.PUT("/api/project/content", { body: change, keepalive: true })),
+  closeProject: () => call(http.DELETE("/api/project")),
   loadMesh: (id: string) =>
     call(
       http.GET("/api/model/meshes/{mesh_id}", { params: { path: { mesh_id: id } }, parseAs: "arrayBuffer" }),

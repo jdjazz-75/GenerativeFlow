@@ -2,24 +2,35 @@ import { FileUp } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ToolButton } from "@/components/Button";
+import { Button, ToolButton } from "@/components/Button";
 import { STEP_EXTENSIONS } from "@/lib/model/files";
 import { useImports } from "@/lib/model/importStore";
 import { useImportBlock } from "@/lib/model/useImportBlock";
 
-export function ImportButton() {
+/** In the ribbon, or as the main action of the home screen. */
+export function ImportButton({ look = "tool" }: { look?: "tool" | "button" }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const blocked = useImportBlock();
+  const choose = () => input.current?.click();
   return (
     <>
-      <ToolButton
-        icon={FileUp}
-        label={t("model.import")}
-        hint={blocked ?? t("model.import_hint")}
-        blocked={blocked !== undefined}
-        onClick={() => input.current?.click()}
-      />
+      {look === "tool" ? (
+        <ToolButton
+          icon={FileUp}
+          label={t("model.import")}
+          hint={blocked ?? t("model.import_hint")}
+          blocked={blocked !== undefined}
+          onClick={choose}
+        />
+      ) : (
+        <Button primary blocked={blocked} onClick={choose}>
+          <span className="flex items-center gap-1.5">
+            <FileUp size={16} aria-hidden />
+            {t("model.import")}
+          </span>
+        </Button>
+      )}
       <input
         ref={input}
         type="file"

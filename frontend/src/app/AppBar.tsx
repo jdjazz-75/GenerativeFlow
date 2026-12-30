@@ -3,13 +3,15 @@ import { useTranslation } from "react-i18next";
 
 import { IconButton } from "@/components/Button";
 import { PreferenceButtons } from "@/features/preferences/PreferenceButtons";
+import { ProjectMenu } from "@/features/projects/ProjectMenu";
 
 interface AppBarProps {
   aboutOpen: boolean;
   onToggleAbout: () => void;
+  onLocation: () => void;
 }
 
-export function AppBar({ aboutOpen, onToggleAbout }: AppBarProps) {
+export function AppBar({ aboutOpen, onToggleAbout, onLocation }: AppBarProps) {
   const { t } = useTranslation();
   return (
     <section
@@ -18,8 +20,9 @@ export function AppBar({ aboutOpen, onToggleAbout }: AppBarProps) {
     >
       <img src="/icon.png" alt="" className="size-6" />
       <h1 className="text-sm font-semibold">GenerativeFlow</h1>
+      <ProjectMenu />
       <div className="ml-auto flex items-center">
-        <PreferenceButtons />
+        <PreferenceButtons onLocation={onLocation} />
         <IconButton icon={Info} label={t("about.title")} pressed={aboutOpen} onClick={onToggleAbout} />
       </div>
     </section>

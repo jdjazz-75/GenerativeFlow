@@ -9,6 +9,8 @@ import psutil
 import pytest
 
 from app.core.config import default_compute_threads
+from app.core.errors import AppError
+from app.schemas.common import ErrorCode
 from app.schemas.jobs import JobKind
 from tests.conftest import run_server
 
@@ -213,6 +215,17 @@ def test_an_error_at_the_end_of_a_job_makes_it_fail(scenarios):
     job = server.wait_job(server.jobs.submit(JobKind.DEMO, {"name": "quick"}, broken).id)
     assert (job["status"], job["error"]["code"], job["result"]) == ("failed", "job_failed", None)
     _worker_pid(server, run)
+
+
+def test_a_known_error_at_the_end_of_a_job_keeps_its_reason(scenarios):
+    server, _ = scenarios
+
+    def full(job):
+        raise AppError(ErrorCode.PROJECTS_FOLDER_UNAVAILABLE, {"folder": "E:\\"})
+
+    job = server.wait_job(server.jobs.submit(JobKind.DEMO, {"name": "quick"}, full).id)
+    assert (job["status"], job["result"]) == ("failed", None)
+    assert job["error"] == {"code": "projects_folder_unavailable", "params": {"folder": "E:\\"}}
 
 
 @pytest.mark.slow

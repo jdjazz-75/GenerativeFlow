@@ -1,4 +1,4 @@
-import { expect, readCamera, test } from "./fixtures";
+import { expect, readCamera, settled, test } from "./fixtures";
 
 test("shows every zone of the common layout", async ({ home }) => {
   for (const zone of ["Application", "Étapes", "Outils", "Navigateur", "Vue 3D", "Propriétés", "État"]) {
@@ -9,7 +9,7 @@ test("shows every zone of the common layout", async ({ home }) => {
 
 test("only the model step is open, and the others say what is missing", async ({ home }) => {
   await expect(home.getByRole("button", { name: "Modèle", exact: true })).toHaveAttribute("aria-current", "step");
-  const missing = { Étude: "modèle", Calcul: "étude", Résultat: "calcul", Export: "résultat" };
+  const missing = { Étude: "prochaine version", Calcul: "étude", Résultat: "calcul", Export: "résultat" };
   for (const [step, reason] of Object.entries(missing)) {
     const button = home.getByRole("button", { name: step, exact: true });
     await expect(button).toHaveAttribute("aria-disabled", "true");
@@ -48,16 +48,16 @@ test("scrolls instead of overlapping below 1280 px", async ({ home }) => {
   await expect.poll(() => home.evaluate(() => window.scrollX)).toBeGreaterThan(300);
 });
 
-test("explains the problem when 3D is not available", async ({ app, page }) => {
-  await page.addInitScript(`
+test("explains the problem when 3D is not available", async ({ app, home }) => {
+  await home.addInitScript(`
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
       return type.startsWith("webgl") ? null : original.call(this, type, ...rest);
     };
   `);
-  await page.goto(app.url);
-  await expect(page.getByRole("region", { name: "Vue 3D" })).toContainText("accélération matérielle");
-  await expect(page.getByRole("region", { name: "État", exact: true })).toContainText("Moteur prêt");
+  await home.goto(app.url);
+  await expect(home.getByRole("region", { name: "Vue 3D" })).toContainText("accélération matérielle");
+  await expect(home.getByRole("region", { name: "État", exact: true })).toContainText("Moteur prêt");
 });
 
 test("shows its splash screen for five seconds, only when the application starts", async ({ app, home }) => {
@@ -76,17 +76,19 @@ test("shows its splash screen for five seconds, only when the application starts
   await expect(splash).toHaveCount(0);
 });
 
-test("a click closes the splash screen without touching what is behind", async ({ app, page }) => {
-  await page.goto(`${app.url}/#start`);
-  const splash = page.getByRole("img", { name: "GenerativeFlow" });
+test("a click closes the splash screen without touching what is behind", async ({ app, home }) => {
+  await home.goto("about:blank");
+  await home.goto(`${app.url}/#start`);
+  const splash = home.getByRole("img", { name: "GenerativeFlow" });
   await expect(splash).toBeVisible();
-  await page.locator("[data-testid=viewer][data-camera]").waitFor();
-  const before = await readCamera(page);
+  await home.locator("[data-testid=viewer][data-part]").waitFor();
+  await settled(home);
+  const before = await readCamera(home);
   await splash.click();
   await expect(splash).toHaveCount(0, { timeout: 1000 });
-  expect(await readCamera(page)).toEqual(before);
-  await page.getByRole("button", { name: "À propos" }).click();
-  await expect(page.getByRole("region", { name: "À propos" }).getByRole("img", { name: "GenerativeFlow" })).toBeVisible();
+  expect(await readCamera(home)).toEqual(before);
+  await home.getByRole("button", { name: "À propos" }).click();
+  await expect(home.getByRole("region", { name: "À propos" }).getByRole("img", { name: "GenerativeFlow" })).toBeVisible();
 });
 
 test("a lost 3D view is explained, then drawn again by itself", async ({ home }) => {
@@ -106,13 +108,13 @@ test("a lost 3D view is explained, then drawn again by itself", async ({ home })
   await expect.poll(async () => (await view.screenshot()).length).toBeGreaterThan(empty * 4);
 });
 
-test("never contacts another address", async ({ app, page }) => {
+test("never contacts another address", async ({ app, home }) => {
   const foreign: string[] = [];
-  page.on("request", (request) => {
+  home.on("request", (request) => {
     if (!request.url().startsWith(app.url) && !/^(data|blob):/.test(request.url())) foreign.push(request.url());
   });
-  await page.goto(app.url);
-  await page.locator("[data-testid=viewer][data-camera]").waitFor();
-  await page.waitForTimeout(1000);
+  await home.goto(app.url);
+  await home.locator("[data-testid=viewer][data-camera]").waitFor();
+  await home.waitForTimeout(1000);
   expect(foreign).toEqual([]);
 });

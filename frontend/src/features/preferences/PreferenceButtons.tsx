@@ -12,12 +12,12 @@ const LANGUAGES = ["fr", "en"] as const;
 const THEMES = ["light", "dark", "system"] as const;
 
 /** Language, theme and settings, at the right end of the application bar. */
-export function PreferenceButtons() {
+export function PreferenceButtons({ onLocation }: { onLocation: () => void }) {
   return (
     <>
       <LanguageButton />
       <ThemeButton />
-      <SettingsMenu />
+      <SettingsMenu onLocation={onLocation} />
     </>
   );
 }
@@ -62,7 +62,7 @@ function ThemeButton() {
   );
 }
 
-function SettingsMenu() {
+function SettingsMenu({ onLocation }: { onLocation: () => void }) {
   const { t } = useTranslation();
   const theme = usePreferences((state) => state.preferences.theme);
   const change = usePreferences((state) => state.change);
@@ -71,5 +71,13 @@ function SettingsMenu() {
     checked: value === theme,
     onSelect: () => change({ theme: value }),
   }));
-  return <Menu icon={Settings} label={t("preferences.settings")} title={t("preferences.theme")} options={options} />;
+  return (
+    <Menu
+      icon={Settings}
+      label={t("preferences.settings")}
+      title={t("preferences.theme")}
+      options={options}
+      actions={[{ label: t("projects.location.open"), onSelect: onLocation }]}
+    />
+  );
 }

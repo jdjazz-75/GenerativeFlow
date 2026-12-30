@@ -1,6 +1,7 @@
 {
   "layout": {
     "app_bar": "Application",
+    "home": "Accueil",
     "steps": "Étapes",
     "ribbon": "Outils",
     "browser": "Navigateur",
@@ -87,7 +88,8 @@
   "jobs": {
     "kinds": {
       "demo": "Test du moteur",
-      "import_step": "Import"
+      "import_step": "Import",
+      "open_project": "Ouverture"
     },
     "stages": {
       "counting": "Compte à rebours",
@@ -129,6 +131,27 @@
     "step_unreadable": "Ce fichier STEP est illisible : il est vide, abîmé ou incomplet. Exportez-le de nouveau depuis Fusion.",
     "no_closed_solid": "Ce fichier ne contient aucun solide fermé. Si la pièce est faite de surfaces, cousez-les ou épaississez-les dans Fusion ; si c'est une esquisse, extrudez-la. Sinon, le fichier est sans doute abîmé : exportez-le de nouveau.",
     "model_changed": "La pièce affichée a changé entre-temps, peut-être dans un autre onglet. Recommencez avec celle-ci.",
+    "project_not_found": "Le projet « {{name}} » n'est plus dans le dossier des projets. Il a peut-être été renommé, déplacé ou supprimé dans l'explorateur.",
+    "project_changed": "Ce projet a été fermé ou modifié entre-temps, peut-être dans un autre onglet. Vérifiez ce qui est affiché, puis recommencez.",
+    "project_damaged": "Le projet « {{name}} » est endommagé : son fichier project.json est illisible, ou sa pièce (model.step) manque ou n'est plus la même. Remettez ces fichiers en place dans son dossier, puis recommencez.",
+    "project_too_recent": "Le projet « {{name}} » vient d'une version plus récente de GenerativeFlow. Mettez l'application à jour pour l'ouvrir.",
+    "project_in_use": "Un autre programme utilise le dossier du projet « {{name}} ». Fermez les fichiers et les fenêtres ouverts dans ce dossier, puis recommencez.",
+    "project_folder_missing": "Le dossier du projet « {{name}} » a disparu : il a été renommé, déplacé ou supprimé dans l'explorateur. Remettez-le en place pour que vos changements soient enregistrés.",
+    "project_not_saved": "Windows refuse d'écrire dans le dossier du projet. Vérifiez qu'il n'est pas protégé et qu'aucun autre programme n'utilise ses fichiers.",
+    "disk_full": "Le disque est plein. Libérez de la place, puis recommencez.",
+    "name_empty": "Donnez un nom au projet.",
+    "name_character": "Le caractère {{character}} est interdit dans un nom de dossier. Retirez-le.",
+    "name_reserved": "Windows réserve le nom « {{name}} ». Choisissez-en un autre.",
+    "name_ending": "Un nom de dossier ne peut pas finir par un point ni par un espace. Retirez-le.",
+    "name_too_long": "Ce nom est trop long : {{limit}} caractères au plus.",
+    "name_taken": "Le nom « {{name}} » est déjà pris dans le dossier des projets. Choisissez-en un autre.",
+    "projects_folder_unavailable": "Le dossier des projets, {{folder}}, est inaccessible. Vérifiez que son disque est branché et que vous avez le droit d'y écrire.",
+    "projects_folder_protected": "Windows empêche d'enregistrer un projet dans {{folder}}. C'est l'accès contrôlé aux dossiers, sa protection contre les rançongiciels. Choisissez un autre emplacement dans les réglages, ou autorisez python.exe dans Sécurité Windows, parmi les applications récemment bloquées.",
+    "projects_folder_relative": "« {{folder}} » n'est pas un chemin complet, comme D:\\Projets 3D. Dans l'explorateur, faites un clic droit sur le dossier, puis « Copier en tant que chemin d'accès ».",
+    "recycle_bin_unavailable": "Il n'y a pas de corbeille sur ce disque : le projet « {{name}} » serait perdu pour de bon. Supprimez son dossier vous-même dans l'explorateur.",
+    "material_not_found": "La matière « {{name}} » n'est plus dans la bibliothèque. Elle a peut-être été renommée ou supprimée dans un autre onglet.",
+    "material_name_taken": "Une matière s'appelle déjà « {{name}} ». Choisissez un autre nom.",
+    "material_builtin": "La matière « {{name}} » est fournie avec l'application : elle ne peut être ni renommée ni supprimée. Dupliquez-la pour en faire une autre.",
     "file_unreadable": "Windows ne permet pas de lire ce fichier. Vérifiez qu'il existe toujours et qu'aucun autre logiciel ne l'utilise, puis recommencez.",
     "several_files": "Importez un seul fichier à la fois."
   },
@@ -248,5 +271,50 @@
       "position": "Position",
       "flip": "Inverser le côté"
     }
+  },
+  "projects": {
+    "title": "Projets",
+    "menu": "Projet",
+    "home": "Revenir à l'accueil",
+    "open": "Ouvrir {{name}}",
+    "show_folder": "Ouvrir le dossier du projet",
+    "show_all": "Ouvrir le dossier des projets",
+    "none": "Aucun projet pour l'instant",
+    "none_text": "Exportez une pièce de Fusion en STEP, puis importez-la avec ce bouton, ou déposez le fichier dans cette page. Un projet du même nom est créé, et tout y est enregistré au fur et à mesure.",
+    "states": {
+      "unreadable": "Ce projet est endommagé : son fichier project.json est vide, coupé ou modifié.",
+      "part_missing": "Ce projet est endommagé : sa pièce, le fichier model.step, a disparu. Remettez-la dans le dossier du projet.",
+      "too_recent": "Ce projet vient d'une version plus récente de GenerativeFlow. Mettez l'application à jour pour l'ouvrir."
+    },
+    "previous": "Pour revenir à l'enregistrement précédent, remplacez-le par project.previous.json, dans le même dossier.",
+    "note": "Note du projet",
+    "note_hint": "Facultative. Elle s'affiche aussi dans l'accueil.",
+    "saved": "Enregistré",
+    "saving": "Enregistrement…",
+    "not_saved": "Non enregistré : {{reason}}",
+    "failed": {
+      "close": "Le projet est resté ouvert",
+      "show_folder": "Le dossier n'a pas été ouvert"
+    },
+    "location": {
+      "open": "Emplacement des projets…",
+      "title": "Emplacement des projets",
+      "is_default": "C'est l'emplacement par défaut.",
+      "default": "Revenir à l'emplacement par défaut",
+      "change": "Changer d'emplacement",
+      "stay": "Vos projets actuels ne sont ni déplacés ni modifiés : ils restent dans leur dossier. Pour les retrouver dans l'accueil, copiez-les dans le nouvel emplacement, ou revenez à l'ancien.",
+      "closes": "Le projet ouvert sera enregistré puis fermé.",
+      "field": "Autre dossier",
+      "example": "D:\\Projets 3D",
+      "help": "Dans l'explorateur, faites un clic droit sur un dossier, puis « Copier en tant que chemin d'accès », et collez-le ici. S'il n'existe pas, il est créé.",
+      "use": "Utiliser ce dossier",
+      "empty": "Collez d'abord le chemin d'un dossier.",
+      "changed": "Emplacement changé."
+    },
+    "stay": "Rester dans le projet",
+    "close_unsaved": "Fermer sans enregistrer",
+    "open_failed": "Le projet n'a pas été ouvert",
+    "part_damaged": "La pièce gardée dans ce projet (model.step) est illisible ou n'est plus la même. Remettez le fichier STEP d'origine à sa place, dans le dossier du projet, puis recommencez.",
+    "open_crashed": "La lecture de la pièce de ce projet a arrêté le moteur de calcul, qui a été relancé. Son fichier model.step est sans doute abîmé : remettez le fichier STEP d'origine à sa place, dans le dossier du projet."
   }
 }

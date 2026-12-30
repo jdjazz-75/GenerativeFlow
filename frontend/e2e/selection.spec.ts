@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 
 import { serveBigPart } from "./bigPart";
-import { expect, open, readCamera, turnAndCountImages } from "./fixtures";
-import { importPart, onScreen, properties, settled, test, viewer } from "./parts";
+import { expect, open, readCamera, test, turnAndCountImages } from "./fixtures";
+import { importPart, onScreen, properties, settled, viewer } from "./parts";
 
 type Point = readonly [number, number, number];
 

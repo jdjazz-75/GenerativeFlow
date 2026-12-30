@@ -10,11 +10,13 @@ import { Splash } from "./app/Splash";
 import { followEngine } from "./lib/engine/connection";
 import { applyPreferences } from "./lib/preferences/apply";
 import { keepPreferencesSaved, loadPreferences } from "./lib/preferences/sync";
+import { keepProjectSaved } from "./lib/project/sync";
 
 // Set by the launcher. Forgotten at once: reloading the page is not a start.
 const justStarted = window.location.hash === "#start";
 if (justStarted) history.replaceState(null, "", window.location.pathname);
 
+keepProjectSaved(); // first: it follows the engine
 followEngine();
 await loadPreferences(); // before the first display, so that no text or colour changes under the eyes
 applyPreferences();

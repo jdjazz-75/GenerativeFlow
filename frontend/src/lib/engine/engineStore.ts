@@ -9,6 +9,8 @@ interface EngineState {
   instanceId: string | null;
   /** Changes with the imported part. */
   modelRevision: number | null;
+  /** Changes with the open project, and with the list of projects. */
+  projectRevision: number | null;
   job: Job | null;
   /** The engine restarted while a job was active: that job will never finish. */
   jobWasLost: boolean;
@@ -16,6 +18,9 @@ interface EngineState {
   lose: () => void;
   forgetLostJob: () => void;
 }
+
+/** Jobs that read a STEP file. Their failure is explained where there is room to say what to do. */
+export const isReading = (job: Job): boolean => job.kind === "import_step" || job.kind === "open_project";
 
 export const isActive = (job: Job | null): boolean =>
   job !== null && ["queued", "running", "cancelling"].includes(job.status);
@@ -25,6 +30,7 @@ export const useEngine = create<EngineState>()((set) => ({
   status: "connecting",
   instanceId: null,
   modelRevision: null,
+  projectRevision: null,
   job: null,
   jobWasLost: false,
   receive: (event) =>
@@ -35,6 +41,7 @@ export const useEngine = create<EngineState>()((set) => ({
         status: "ready",
         instanceId: event.instance_id,
         modelRevision: event.model_revision,
+        projectRevision: event.project_revision,
         job: event.job,
         jobWasLost,
       };

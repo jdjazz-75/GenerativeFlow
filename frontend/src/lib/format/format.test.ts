@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { formatSize, formatVolume } from ".";
+import { formatDateTime, formatSize, formatVolume } from ".";
 
 /** Narrow spaces depend on the version of the browser. */
 const plain = (text: string) => text.replace(/\s/g, " ");
+
+describe("dates", () => {
+  it("are written as the language does, at the time of this PC", () => {
+    const noon = new Date(2026, 11, 30, 17, 5).toISOString();
+    expect(plain(formatDateTime(noon, "fr"))).toBe("30 déc. 2026, 17:05");
+    expect(plain(formatDateTime(noon, "en"))).toBe("Dec 30, 2026, 5:05 PM");
+  });
+});
 
 describe("measures", () => {
   it("writes a size to the micrometre, without useless zeros", () => {

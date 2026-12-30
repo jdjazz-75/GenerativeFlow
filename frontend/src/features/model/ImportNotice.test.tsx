@@ -20,6 +20,7 @@ const running: Job = {
 };
 const failed: Job = { ...running, status: "failed", error: { code: "step_unreadable", params: {} } };
 
+const onLocation = vi.fn();
 const receive = (job: Job) => act(() => useEngine.setState({ job }));
 const sendAnother = () => act(() => useImports.getState().importFiles([new File(["content"], "other.step")]));
 const close = () => userEvent.click(screen.getByRole("button", { name: "Fermer" }));
@@ -29,7 +30,7 @@ beforeEach(() => {
   vi.spyOn(api, "importFile").mockRejectedValue(new ApiError("job_busy"));
   useImports.setState(useImports.getInitialState());
   useEngine.setState({ ...useEngine.getInitialState(), job: running });
-  render(<ImportNotice />);
+  render(<ImportNotice onLocation={onLocation} />);
 });
 
 describe("the message about an import", () => {
@@ -62,5 +63,31 @@ describe("the message about an import", () => {
     receive(failed);
     await sendAnother();
     expect(screen.getByRole("alert")).toHaveTextContent("déjà en cours");
+  });
+
+  it("offers another place when the project cannot be kept in this one", async () => {
+    receive(failed);
+    expect(screen.queryByRole("button", { name: "Emplacement des projets…" })).toBeNull();
+    const error = { code: "projects_folder_protected", params: { folder: "D:\\Documents" } } as const;
+    receive({ ...failed, id: "2", error });
+    expect(screen.getByRole("alert")).toHaveTextContent(/Windows empêche.*D:\\Documents/);
+    await userEvent.click(screen.getByRole("button", { name: "Emplacement des projets…" }));
+    expect(onLocation).toHaveBeenCalledOnce();
+  });
+
+  it("explains a project whose part cannot be read any more", () => {
+    receive({ ...failed, id: "2", kind: "open_project" });
+    expect(screen.getByRole("alert")).toHaveTextContent("Le projet n'a pas été ouvert");
+    expect(screen.getByRole("alert")).toHaveTextContent("model.step");
+    expect(screen.getByRole("alert")).not.toHaveTextContent("Exportez");
+  });
+
+  it("does not mistake the refusal of an opening for the one of an import", async () => {
+    vi.spyOn(api, "openProject").mockRejectedValue(new ApiError("project_not_found", { name: "Équerre" }));
+    await act(() => useImports.getState().openProject("Équerre"));
+    expect(screen.getByRole("alert")).toHaveTextContent("Le projet n'a pas été ouvert");
+    expect(screen.getByRole("alert")).toHaveTextContent("« Équerre » n'est plus dans le dossier");
+    await sendAnother();
+    expect(screen.getByRole("alert")).toHaveTextContent("Le fichier n'a pas été importé");
   });
 });

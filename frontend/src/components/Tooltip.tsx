@@ -6,13 +6,15 @@ interface TooltipProps {
   text: string | undefined;
   /** Second line, for a shortcut or a reason. */
   hint?: string | undefined;
+  /** For an element that takes all the width it is given. */
+  wide?: boolean;
   children: (props: { "aria-describedby": string | undefined }) => ReactNode;
 }
 
 const GAP = 6;
 
 /** Short help shown on hover and on keyboard focus. */
-export function Tooltip({ text, hint, children }: TooltipProps) {
+export function Tooltip({ text, hint, wide = false, children }: TooltipProps) {
   const id = useId();
   const anchor = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
@@ -20,7 +22,7 @@ export function Tooltip({ text, hint, children }: TooltipProps) {
   return (
     <span
       ref={anchor}
-      className="inline-flex"
+      className={wide ? "flex w-full" : "inline-flex"}
       onPointerEnter={() => setOpen(true)}
       onPointerLeave={() => setOpen(false)}
       onPointerDown={() => setOpen(false)}
@@ -33,7 +35,7 @@ export function Tooltip({ text, hint, children }: TooltipProps) {
   );
 }
 
-interface BubbleProps extends Omit<TooltipProps, "children"> {
+interface BubbleProps extends Omit<TooltipProps, "children" | "wide"> {
   id: string;
   anchor: React.RefObject<HTMLSpanElement | null>;
 }

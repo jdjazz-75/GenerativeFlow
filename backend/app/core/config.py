@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
 
+from app.core.windows import documents_dir
+
 BACKEND_DIR = Path(__file__).parents[2]
 PROJECT_DIR = BACKEND_DIR.parent
 
@@ -27,6 +29,12 @@ class Settings:
     frontend_dir: Path = PROJECT_DIR / "frontend" / "dist"
     compute_threads: int = field(default_factory=default_compute_threads)
     open_browser: bool = True
+    projects_dir: Path | None = None
+
+    @property
+    def default_projects_dir(self) -> Path:
+        """Never the documents of the user unless asked: a test only gives the data folder."""
+        return self.projects_dir or self.data_dir / "projects"
 
     @property
     def log_dir(self) -> Path:
@@ -44,4 +52,5 @@ class Settings:
         return cls(
             data_dir=Path(custom_dir) if custom_dir else Path(local_app_data) / "GenerativeFlow",
             open_browser=os.environ.get("GENERATIVEFLOW_NO_BROWSER") != "1",
+            projects_dir=None if custom_dir else documents_dir() / "GenerativeFlow",
         )

@@ -7,6 +7,10 @@ export const formatPercent = (ratio: number, language: Language) =>
 export const formatNumber = (value: number, language: Language, maximumFractionDigits = 1) =>
   new Intl.NumberFormat(language, { maximumFractionDigits }).format(value);
 
+/** `2026-12-30T16:05:00Z` gives `30 déc. 2026, 17:05` in French, in the time zone of the PC. */
+export const formatDateTime = (date: string, language: Language) =>
+  new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(date));
+
 /** A length in mm, to the micrometre as in Fusion. */
 export const formatLength = (mm: number, language: Language) => formatNumber(mm, language, 3);
 

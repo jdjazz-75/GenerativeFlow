@@ -15,7 +15,7 @@ describe("the status bar", () => {
     act(() => useViewer.getState().setGridSpacing(1000));
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <StatusBar />
+        <StatusBar working />
       </QueryClientProvider>,
     );
     expect(screen.getByText(/^Grille : 1\s000 mm$/)).toBeVisible();
