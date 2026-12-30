@@ -89,6 +89,7 @@ Développement :
 Noyau CAO (build123d, OpenCASCADE), constatés dans la feature 002 :
 
 - **Fichier abîmé** : `import_step` ne lève aucune erreur, il rend une pièce vide. Passer par `read_step`, qui contrôle le fichier avant. Interroger un fichier mal lu fait planter le processus.
+- **Lecture sans fin** : le noyau peut boucler sur un fichier qui définit deux fois le même numéro. `read_step` le refuse avant.
 - **Mesures fausses** : un fichier un peu abîmé peut donner un solide fermé au volume faux, sans erreur. `importing.py` compare l'aire exacte de chaque face à celle de ses triangles.
 - **Console** : le noyau y écrit ses erreurs, et un clic dans la fenêtre le bloquerait. Appeler `silence_kernel` avant tout usage.
 - **Face sans triangle** : le mailleur abandonne parfois une face sans le dire. L'algorithme Delabella le fait sur des plans, celui par défaut sur des cônes de Fusion. Passer par `tessellation.py`, qui contrôle et refait.

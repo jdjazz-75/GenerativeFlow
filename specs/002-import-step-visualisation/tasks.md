@@ -180,3 +180,7 @@
 
 - [X] T053 Refuser avec `step_unreadable`, au lieu de l'erreur inattendue `job_failed`, un fichier abîmé dont une face a une aire nulle ou négative : contrôle dans `backend/engine/geometry/importing.py`, avant d'écrire la description ; fichier abîmé de ce type dans `backend/tests/fixtures/make_parts.py`, avec son test dans `backend/tests/integration/test_model_import.py` per FR-011, SC-004 (partial)
 - [X] T054 Refuser de la même façon une pièce dont une face a une aire exacte très différente de celle de ses triangles : son volume et ses aires sont faux, et rien ne le dit aujourd'hui. Seuil à placer entre 3 % (pire écart mesuré sur des pièces saines) et 27 % (plus petit écart qui trahit un fichier abîmé), sans refuser une pièce saine pour une face minuscule ; tests sur un fichier abîmé et sur toutes les pièces saines dans `backend/tests/unit/test_tessellation.py` per SC-004, SC-001, Constitution II (partial)
+
+## Phase 10: Convergence
+
+- [X] T055 Refuser avec `step_unreadable`, avant de le confier au noyau, un fichier abîmé où un même numéro d'entité (`#123=`) est défini deux fois : le noyau entre parfois dans une lecture sans fin, et aucun message ne s'affiche. Contrôle dans `backend/engine/geometry/step_reader.py`, sans compter ce qui est écrit dans les textes et les commentaires du fichier, en moins de 0,5 s pour 10 Mo ; fichier de ce type dans `backend/tests/fixtures/make_parts.py`, avec son test dans `backend/tests/unit/test_step_reader.py` per SC-004, FR-011 (partial)

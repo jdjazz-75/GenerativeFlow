@@ -56,12 +56,24 @@ def test_solids_of_a_nested_assembly_are_placed_and_named(parts):
         ("open_shell", "no_closed_solid"),
         ("sketch", "no_closed_solid"),
         ("damaged", "no_closed_solid"),
+        ("same_number", "step_unreadable"),
     ],
 )
 def test_an_unusable_file_is_refused_with_its_reason(parts, name, code):
     with pytest.raises(EngineError) as error:
         read_step(parts / f"{name}.step")
     assert error.value.code == code
+
+
+def test_numbers_in_texts_and_comments_are_not_those_of_the_file(parts, tmp_path):
+    whole = (parts / "two_solids.step").read_text(encoding="utf-8")
+    comment = "/* l'axe ;\n#12 = */"
+    path = tmp_path / "part.step"
+    path.write_text(
+        whole.replace("'Bloc'", "'l''axe ; #12 = Bloc'").replace("DATA;", f"DATA;\n{comment}\n{comment}"),
+        encoding="utf-8",
+    )
+    assert [solid.name for solid in read_step(path).solids] == ["Équerre", "l'axe ; #12 = Bloc"]
 
 
 def test_loose_surfaces_are_ignored_and_reported(parts):

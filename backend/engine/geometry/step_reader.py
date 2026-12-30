@@ -1,5 +1,7 @@
 """Reads the closed solids of a STEP file, in millimetres."""
 
+import logging
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,6 +15,8 @@ from nanocct.TCollection import TCollection_AsciiString
 from engine.geometry.kernel import silence_kernel
 from engine.progress import EngineError
 
+logger = logging.getLogger(__name__)
+
 UNIT_MM = {"mm": 1.0, "cm": 10.0, "m": 1000.0, "inch": 25.4, "foot": 304.8, "micrometre": 0.001}
 _KERNEL_NAMES = {
     "millimetre": "mm",
@@ -22,6 +26,8 @@ _KERNEL_NAMES = {
     "foot": "foot",
     "micrometre": "micrometre",
 }
+_NUMBERED = re.compile(rb"'[^']*(?:'|\Z)|/\*.*?(?:\*/|\Z)|(#\d+)\s*=", re.DOTALL)
+"""A text, a comment, or the number of a line. The first two may hold what looks like a number."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,6 +48,7 @@ class StepContent:
 def read_step(path: Path, unit: str | None = None) -> StepContent:
     """Read a file. `unit` replaces the unit it declares, when that one is wrong."""
     silence_kernel()
+    _check_numbers(path)
     declared = _declared_unit(path)
     root = bd.import_step(str(path))
     named = _named_solids(root)
@@ -56,6 +63,15 @@ def read_step(path: Path, unit: str | None = None) -> StepContent:
         solids = [NamedSolid(solid.name, solid.shape.scale(factor, about=(0, 0, 0))) for solid in solids]
         declared = unit
     return StepContent(declared, solids, has_ignored_shapes)
+
+
+def _check_numbers(path: Path) -> None:
+    """Refuse a damaged file that uses a number twice: the kernel sometimes reads it for ever."""
+    numbers = [number for number in _NUMBERED.findall(path.read_bytes()) if number]
+    repeated = len(numbers) - len(set(numbers))
+    if repeated:
+        logger.warning("%d numbers are used twice in the file", repeated)
+        raise EngineError("step_unreadable")
 
 
 def _declared_unit(path: Path) -> str | None:

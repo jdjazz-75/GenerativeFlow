@@ -169,10 +169,12 @@ def make_parts(folder: Path) -> Path:
     end = "\nENDSEC;\nEND-ISO-10303-21;\n"
     (folder / "damaged.step").write_text(first_lines + end, encoding="utf-8")
     # A single line is wrong: the solid is still closed, but some of its measures are not true any more.
+    # When two lines have the same number, the kernel sometimes reads for ever.
     whole = (folder / "clevis.step").read_text(encoding="utf-8")
     for name, line, replacement in (
         ("lost_circle", r"\n#\d+ = CIRCLE\(.*;", ""),
         ("reversed_circle", r"(EDGE_CURVE\('',(#\d+),\2,#\d+,)\.T\.", r"\1.F."),
+        ("same_number", r"(\n#\d+)( = CIRCLE\([\s\S]*?)\n#\d+( = CIRCLE\()", r"\1\2\1\3"),
     ):
         altered, count = re.subn(line, replacement, whole, count=1)
         assert count == 1
