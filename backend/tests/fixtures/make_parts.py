@@ -13,10 +13,12 @@ from collections.abc import Callable
 from pathlib import Path
 
 import build123d as bd
+from nanocct.BRep import BRep_Builder
 from nanocct.Interface import Interface_Static
 from nanocct.Message import Message, Message_PrinterOStream
 from nanocct.ShapeUpgrade import ShapeUpgrade_ShapeDivideAngle
 from nanocct.STEPControl import STEPControl_Controller, STEPControl_StepModelType, STEPControl_Writer
+from nanocct.TopoDS import TopoDS_Solid
 
 BOTTOM = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
@@ -107,6 +109,16 @@ def sketch() -> bd.Shape:
     return bd.Wire.make_circle(10)
 
 
+def two_skins() -> bd.Shape:
+    """Two closed surfaces laid on each other: a solid for the kernel, with nothing inside."""
+    solid, builder = TopoDS_Solid(), BRep_Builder()
+    builder.MakeSolid(solid)
+    outside, inside = (bd.Box(size, size, size).shells()[0] for size in (10, 10 - 1e-6))
+    builder.Add(solid, outside.wrapped)
+    builder.Add(solid, inside.wrapped.Reversed())
+    return bd.Solid(solid)
+
+
 def solid_and_surface() -> bd.Shape:
     surface = bd.Pos(0, 0, 40) * bd.Face.make_rect(10, 10)
     return bd.Compound(children=[_named(bd.Box(10, 10, 10), "Bloc"), surface], label="Ensemble")
@@ -134,13 +146,16 @@ SHAPES: dict[str, Callable[[], bd.Shape]] = {
     "nested_assembly": nested_assembly,
     "open_shell": open_shell,
     "sketch": sketch,
+    "two_skins": two_skins,
     "solid_and_surface": solid_and_surface,
     "far_away": far_away,
     "huge": lambda: bd.Box(2000, 1000, 500),
     "tiny": lambda: bd.Box(0.5, 0.3, 0.2),
+    "thin_sheet": lambda: bd.Box(100, 60, 0.01),
     "plate_200": lambda: _plate(14, 14),
     "plate_500": lambda: _plate(22, 22),
 }
+NOT_SOLID = {"open_shell", "sketch", "two_skins"}
 
 
 def _write_in_inches(shape: bd.Shape, path: Path) -> None:
@@ -169,13 +184,15 @@ def make_parts(folder: Path) -> Path:
     end = "\nENDSEC;\nEND-ISO-10303-21;\n"
     (folder / "damaged.step").write_text(first_lines + end, encoding="utf-8")
     # A single line is wrong: the solid is still closed, but some of its measures are not true any more.
+    # Without one of its edges, the measures stay right, but a face is shown without one of its corners.
     # When two lines have the same number, the kernel sometimes reads for ever.
-    whole = (folder / "clevis.step").read_text(encoding="utf-8")
-    for name, line, replacement in (
-        ("lost_circle", r"\n#\d+ = CIRCLE\(.*;", ""),
-        ("reversed_circle", r"(EDGE_CURVE\('',(#\d+),\2,#\d+,)\.T\.", r"\1.F."),
-        ("same_number", r"(\n#\d+)( = CIRCLE\([\s\S]*?)\n#\d+( = CIRCLE\()", r"\1\2\1\3"),
+    for name, part, line, replacement in (
+        ("lost_circle", "clevis", r"\n#\d+ = CIRCLE\(.*;", ""),
+        ("reversed_circle", "clevis", r"(EDGE_CURVE\('',(#\d+),\2,#\d+,)\.T\.", r"\1.F."),
+        ("lost_edge", "bracket", r"\n#\d+ = EDGE_CURVE\(.*;", ""),
+        ("same_number", "clevis", r"(\n#\d+)( = CIRCLE\([\s\S]*?)\n#\d+( = CIRCLE\()", r"\1\2\1\3"),
     ):
+        whole = (folder / f"{part}.step").read_text(encoding="utf-8")
         altered, count = re.subn(line, replacement, whole, count=1)
         assert count == 1
         (folder / f"{name}.step").write_text(altered, encoding="utf-8")

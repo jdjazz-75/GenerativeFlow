@@ -10,7 +10,9 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 - **Attention** : interroger l'unité d'un fichier dont la lecture a échoué fait planter le noyau. L'état est testé avant tout autre appel.
 - **Lecture sans fin** : quand un fichier abîmé définit deux fois le même numéro (`#123=`), ce que la norme interdit, le noyau boucle parfois sans fin. Mesuré : 3 lectures sur 1 179 pour ces fichiers, aucune sur 2 191 pour les autres. Les numéros sont donc contrôlés avant de confier le fichier au noyau, sans compter les textes ni les commentaires. Coût : 0,16 s pour 10 Mo.
 - **Fichier en partie abîmé** : le noyau lit ce qu'il peut. S'il ne reste aucun solide fermé, le message évoque les trois causes possibles : surfaces, esquisse, fichier abîmé.
-- **Fichier abîmé qui donne quand même un solide fermé** : une seule ligne perdue ou altérée suffit à fausser l'aire d'une face, donc le volume, sans aucune erreur du noyau. Chaque face est mesurée deux fois, par le calcul exact et par ses triangles. Si les deux diffèrent de plus de 10 %, ou si l'aire est nulle ou négative, le fichier est refusé comme illisible. Pièces saines : 2,7 % d'écart au plus sur 52 essais, congés de 0,02 mm et vraies pièces de Fusion compris. Fichiers abîmés : 15 % au moins. Coût : 14 ms pour 490 faces.
+- **Fichier abîmé qui donne quand même un solide fermé** : une seule ligne perdue ou altérée suffit à fausser l'aire d'une face, donc le volume, sans aucune erreur du noyau. Chaque face est mesurée deux fois, par le calcul exact et par ses triangles. Si les deux diffèrent de plus de 10 %, ou si l'aire est nulle ou négative, le fichier est refusé comme illisible. Pièces saines : 2,7 % d'écart au plus sur 52 essais, congés de 0,02 mm et vraies pièces de Fusion compris. Fichiers abîmés aux mesures fausses : 15 % au moins. Coût : 14 ms pour 490 faces.
+- **Fichier abîmé affiché avec un trou** : une arête perdue peut laisser toutes les mesures justes, mais ôter un coin à une face affichée. Constaté sur l'équerre : 7,4 % de l'aire, sous le seuil de 10 %. Une pièce dont le maillage n'est pas fermé est donc refusée comme illisible. Deux faces voisines partagent exactement les mêmes points, vérifié au bit près sur 52 pièces saines : il n'y a rien à arrondir. Coût : 30 ms pour 490 faces.
+- **Résultat** : sur 1 311 fichiers abîmés, aucune pièce acceptée n'a de trou, ni un maillage dont le volume s'écarte de plus de 1 % de la mesure exacte.
 - **Ce qui n'est pas refusé** : une face laissée sans triangle, car c'est l'affichage qui échoue et non le fichier ; un écart que la tolérance de 0,05 mm explique, sur une bande très étroite ; un fichier abîmé qui décrit une autre pièce valable, impossible à reconnaître.
 
 ## R2. Aucun texte du noyau dans la console
@@ -20,8 +22,9 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 
 ## R3. Solide fermé
 
-- **Décision** : un solide est retenu si toutes ses coques sont fermées et son volume positif. Le contrôle de validité du noyau ne sert pas à refuser.
+- **Décision** : un solide est retenu si toutes ses coques sont fermées et si son volume dépasse 1e-6 mm × son aire. Le contrôle de validité du noyau ne sert pas à refuser.
 - **Pourquoi** : ce contrôle déclare invalides des pièces utilisables. Constaté sur une pièce aux cylindres découpés, au volume pourtant exact.
+- **Pourquoi ce seuil** : deux surfaces fermées posées l'une sur l'autre passent pour un solide, avec un volume de 4e-12 mm³ dû au seul bruit d'arrondi. Volume ÷ aire donne la moitié de l'épaisseur d'une tôle : 0,005 mm pour une tôle de 0,01 mm, qui reste acceptée.
 - **Reste du fichier** : surfaces et courbes isolées sont ignorées, et la pièce porte l'indication `has_ignored_shapes`.
 - **Noms** : celui du composant qui contient le solide. L'interface numérote les solides sans nom.
 

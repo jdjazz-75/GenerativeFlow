@@ -90,11 +90,11 @@ Noyau CAO (build123d, OpenCASCADE), constatés dans la feature 002 :
 
 - **Fichier abîmé** : `import_step` ne lève aucune erreur, il rend une pièce vide. Passer par `read_step`, qui contrôle le fichier avant. Interroger un fichier mal lu fait planter le processus.
 - **Lecture sans fin** : le noyau peut boucler sur un fichier qui définit deux fois le même numéro. `read_step` le refuse avant.
-- **Mesures fausses** : un fichier un peu abîmé peut donner un solide fermé au volume faux, sans erreur. `importing.py` compare l'aire exacte de chaque face à celle de ses triangles.
+- **Mesures fausses** : un fichier un peu abîmé peut donner un solide fermé au volume faux, sans erreur. `importing.py` compare l'aire exacte de chaque face à celle de ses triangles, et refuse un maillage ouvert.
 - **Console** : le noyau y écrit ses erreurs, et un clic dans la fenêtre le bloquerait. Appeler `silence_kernel` avant tout usage.
 - **Face sans triangle** : le mailleur abandonne parfois une face sans le dire. L'algorithme Delabella le fait sur des plans, celui par défaut sur des cônes de Fusion. Passer par `tessellation.py`, qui contrôle et refait.
 - **Dimensions** : les mesurer avant le maillage. Après, le noyau mesure les triangles.
-- **Validité** : son contrôle refuse des pièces parfaitement utilisables. Regarder plutôt si les coques sont fermées.
+- **Validité** : son contrôle refuse des pièces parfaitement utilisables. Regarder plutôt si les coques sont fermées, et si le volume n'est pas négligeable devant l'aire.
 - **Durée** : créer une surface (`BRepGProp_Face`) parcourt toutes les arêtes de la face. Une fois par face, jamais une fois par arête : 20 ms au lieu de 1 s pour 490 faces.
 - **Plusieurs cœurs** : le noyau prend tous les fils du PC. Appeler `limit_kernel_threads` avant un traitement parallèle.
 - **Agrandir** : agrandir le solide, pas son maillage, sinon l'écart de 0,05 mm grandit aussi.

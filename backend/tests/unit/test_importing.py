@@ -9,7 +9,9 @@ import pytest
 
 from engine.geometry import tessellation
 from engine.geometry.importing import DESCRIPTION_FILE, MESH_FILE, SOURCE_FILE, import_step
+from engine.geometry.step_reader import read_step
 from engine.progress import Cancelled, EngineError, RunContext
+from tests.fixtures.make_parts import NOT_SOLID, SHAPES
 
 
 @pytest.fixture
@@ -71,6 +73,26 @@ def test_a_solid_with_a_wrong_measure_is_refused(imported, tmp_path, name):
     with pytest.raises(EngineError, match="step_unreadable"):
         imported(name)
     assert not (tmp_path / DESCRIPTION_FILE).exists()
+
+
+def test_a_part_shown_with_a_hole_in_it_is_refused(imported, parts, tmp_path):
+    """All its measures are right, and the face that loses a corner keeps more than 90 % of its area."""
+    solid = read_step(parts / "lost_edge.step").solids[0].shape
+    mesh = tessellation.tessellate_part(solid, solid.bounding_box().center())
+    shown = [area / face.area for area, face in zip(mesh.areas(), solid.faces(), strict=True)]
+    assert 0.9 < min(shown) < 0.95
+    assert mesh.open_edges() > 0
+    with pytest.raises(EngineError, match="step_unreadable"):
+        imported("lost_edge")
+    assert not (tmp_path / DESCRIPTION_FILE).exists()
+
+
+@pytest.mark.parametrize("name", sorted(SHAPES.keys() - NOT_SOLID))
+def test_no_sound_part_is_refused(imported, name):
+    outcome, description = imported(name)
+    if outcome == "choice":
+        for solid in description["solids"]:
+            assert imported(name, solid_index=solid["index"])[0] == "part"
 
 
 def test_a_face_that_the_mesher_leaves_empty_is_not_a_damaged_file(imported, monkeypatch):

@@ -22,7 +22,7 @@ MESH_FILE = "mesh.bin"
 DESCRIPTION_FILE = "description.json"
 USUAL_SIZE_MM = (1.0, 1000.0)
 WRONG_AREA = 0.1
-"""Sound faces are within 3 % of what their triangles cover, damaged ones at least 15 % away."""
+"""Sound faces are within 3 % of what their triangles cover. `_check_closed` finds what this misses."""
 
 
 def import_step(
@@ -48,6 +48,7 @@ def _describe_part(ctx: RunContext, place: Path, content: StepContent, index: in
     ctx.checkpoint(0.6, "meshing")
     mesh = tessellate_part(solid, origin, _meshing_progress(ctx))
     _check_areas(faces, described, mesh)
+    _check_closed(mesh)
     mesh.write(place / MESH_FILE)
     smallest, largest = USUAL_SIZE_MM
     return _write_description(
@@ -56,7 +57,7 @@ def _describe_part(ctx: RunContext, place: Path, content: StepContent, index: in
         {
             "size_mm": size,
             "origin_mm": tuple(origin),
-            "volume_mm3": solid.volume,
+            "volume_mm3": content.solids[index].volume_mm3,
             "unit": content.unit,
             "is_size_doubtful": not smallest <= max(size) <= largest,
             "has_ignored_shapes": content.has_ignored_shapes,
@@ -86,8 +87,17 @@ def _check_areas(faces: Sequence[bd.Face], described: Sequence[Face], mesh: Disp
         raise EngineError("step_unreadable")
 
 
+def _check_closed(mesh: DisplayMesh) -> None:
+    """Refuse a damaged file whose part would be shown with a hole, even if all its measures are right."""
+    if any(face.triangle_count == 0 for face in mesh.ranges):
+        return  # The hole comes from the mesher, not from the file.
+    if opened := mesh.open_edges():
+        logger.warning("The mesh of the part is open along %d edges", opened)
+        raise EngineError("step_unreadable")
+
+
 def _describe_choice(ctx: RunContext, place: Path, solids: Sequence[NamedSolid]) -> dict[str, Any]:
-    ordered = sorted(enumerate(solids), key=lambda item: -item[1].shape.volume)
+    ordered = sorted(enumerate(solids), key=lambda item: -item[1].volume_mm3)
     shapes = [solid.shape for _, solid in ordered]
     boxes = [shape.bounding_box() for shape in shapes]
     origin = bd.Compound(shapes).bounding_box().center()
@@ -104,7 +114,7 @@ def _describe_choice(ctx: RunContext, place: Path, solids: Sequence[NamedSolid])
                     "index": index,
                     "name": solid.name or None,
                     "size_mm": tuple(box.size),
-                    "volume_mm3": solid.shape.volume,
+                    "volume_mm3": solid.volume_mm3,
                     "mesh": asdict(area),
                 }
                 for (index, solid), box, area in zip(ordered, boxes, mesh.ranges, strict=True)

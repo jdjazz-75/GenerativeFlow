@@ -65,6 +65,22 @@ class DisplayMesh:
             for part in self.ranges
         ]
 
+    def open_edges(self) -> int:
+        """Number of triangle sides without another triangle against them: they surround a hole.
+
+        Neighbouring faces share the exact same points along their edges: nothing has to be rounded.
+        """
+        order = np.lexsort(self.positions.T)
+        ordered = self.positions[order]
+        places = np.empty(len(order), dtype=np.int64)
+        places[order] = np.append(0, np.cumsum((ordered[1:] != ordered[:-1]).any(axis=1)))
+        corners = places[self.triangles]
+        starts, ends = corners.ravel(), corners[:, [1, 2, 0]].ravel()
+        sides = np.minimum(starts, ends) * len(order) + np.maximum(starts, ends)
+        # A triangle can be flat, at the pole of a sphere: it has a side without any length.
+        _, uses = np.unique(sides[starts != ends], return_counts=True)
+        return int(np.count_nonzero(uses % 2))
+
     def write(self, path: Path) -> None:
         with path.open("wb") as file:
             sizes = (len(self.positions), len(self.triangles), len(self.edges))

@@ -22,6 +22,7 @@ def size_of(solid) -> tuple[float, ...]:
         ("huge", "mm", (2000, 1000, 500)),
         ("tiny", "mm", (0.5, 0.3, 0.2)),
         ("far_away", "mm", (10, 20, 30)),
+        ("thin_sheet", "mm", (100, 60, 0.01)),
     ],
 )
 def test_a_part_is_read_in_millimetres_with_its_original_unit(parts, name, unit, size):
@@ -56,6 +57,7 @@ def test_solids_of_a_nested_assembly_are_placed_and_named(parts):
         ("open_shell", "no_closed_solid"),
         ("sketch", "no_closed_solid"),
         ("damaged", "no_closed_solid"),
+        ("two_skins", "no_closed_solid"),
         ("same_number", "step_unreadable"),
     ],
 )
@@ -88,6 +90,7 @@ def test_another_unit_changes_the_size_and_nothing_else(parts):
     assert resized.unit == "inch"
     before, after = original.solids[0].shape, resized.solids[0].shape
     assert after.volume == pytest.approx(before.volume * 25.4**3)
+    assert resized.solids[0].volume_mm3 == pytest.approx(after.volume)
     for face, larger in zip(before.faces(), after.faces(), strict=True):
         assert larger.geom_type == face.geom_type
         assert larger.area == pytest.approx(face.area * 25.4**2)
