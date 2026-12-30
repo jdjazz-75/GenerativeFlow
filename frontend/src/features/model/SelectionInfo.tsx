@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/Button";
 import { Facts } from "@/components/Facts";
 import type { Language } from "@/i18n";
 import type { Part } from "@/lib/api/client";
@@ -8,12 +9,29 @@ import { formatLength, formatNumber } from "@/lib/format";
 import { type Faces, itemsOf, totalArea } from "@/lib/model/selection";
 import { useSelected } from "@/viewer/pickStore";
 
-/** What is selected in the part: the measures of one item, or the total of several. */
+import { useSelectionActions } from "./useSelectionActions";
+
+/** What is selected in the part: the measures of one item or the total of several, and how to add more. */
 export function SelectionInfo({ part }: { part: Part }) {
   const { t, i18n } = useTranslation();
   const selected = useSelected(part.id);
-  if (selected.length === 0) return <p className="text-muted">{t("model.selection.empty")}</p>;
-  return <Facts facts={describe(part, selected, t, i18n.language as Language)} />;
+  const actions = useSelectionActions(part);
+  return (
+    <>
+      {selected.length === 0 ? (
+        <p className="text-muted">{t("model.selection.empty")}</p>
+      ) : (
+        <Facts facts={describe(part, selected, t, i18n.language as Language)} />
+      )}
+      <div className="mt-3 flex flex-col items-start gap-1.5">
+        {actions.map(({ label, blocked, onSelect }) => (
+          <Button key={label} blocked={blocked} onClick={onSelect}>
+            {label}
+          </Button>
+        ))}
+      </div>
+    </>
+  );
 }
 
 function describe(part: Part, selected: Faces, t: TFunction, language: Language): Record<string, string> {

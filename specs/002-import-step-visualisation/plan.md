@@ -119,7 +119,8 @@ backend/
 frontend/src/
 ├── lib/model/               useModel (lecture de /model), importStore (envoi, refus), useImportBlock, files (formats acceptés)
 ├── features/model/          ImportButton, DropZone, ImportNotice, UnitNotice, SolidChoicePanel, PartInfo,
-│                            HoleList et SelectionInfo (US2), SectionPanel (US3)
+│                            HoleList et SelectionInfo (US2), SectionPanel (US3),
+│                            SelectionMenu et useSelectionActions (US4)
 ├── viewer/                  PartView, useShownPart, partGeometry, ranges, pickStore, section et SectionPlane (US3)
 └── components/              Notice, Facts, Section, ContextMenu (US4)
 frontend/e2e/                model.spec.ts, selection.spec.ts, section.spec.ts, parts.ts (pièces générées), bigPart.ts (500 000 triangles)

@@ -1,5 +1,6 @@
 """What each face is. Its number is its rank in the solid, the same every time a file is read."""
 
+import itertools
 import math
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -7,16 +8,22 @@ from typing import Literal
 
 import build123d as bd
 import numpy as np
+from nanocct.BRep import BRep_Tool
 from nanocct.BRepAdaptor import BRepAdaptor_Surface
-from nanocct.BRepGProp import BRepGProp
+from nanocct.BRepGProp import BRepGProp, BRepGProp_Face
 from nanocct.GeomAbs import GeomAbs_SurfaceType
-from nanocct.gp import gp_Dir, gp_Pnt
+from nanocct.gp import gp_Dir, gp_Pnt, gp_Vec
 from nanocct.GProp import GProp_GProps
 from nanocct.TopAbs import TopAbs_Orientation
 
 from engine.geometry.holes import SAME_LINE_MM, CylinderPatch, Vector3
 
 type FaceKind = Literal["plane", "cylinder", "other"]
+
+SMOOTH_COSINE = math.cos(math.radians(1))
+"""Fusion approximates some fillets: they are up to 0.4 degree away from the faces they join."""
+PLACES_ALONG_EDGE = (0.05, 0.5, 0.95)
+"""An edge can be smooth at one end and sharp at the other. A surface may have no normal at the very end."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,10 +35,24 @@ class Face:
     direction: Vector3 | None
     """Outward normal of a plane, axis of a cylinder."""
     radius_mm: float | None
+    smooth_neighbours: list[int]
+    """Faces on the other side of an edge that is not sharp."""
 
 
 def describe_faces(faces: Sequence[bd.Face]) -> list[Face]:
-    return [_describe(face) for face in faces]
+    neighbours = _smooth_neighbours(faces)
+    return [_describe(face, sorted(joined)) for face, joined in zip(faces, neighbours, strict=True)]
+
+
+def faces_around_edges(faces: Sequence[bd.Face]) -> dict[bd.Edge, list[int]]:
+    """Numbers of the faces that share each edge. A seam closes a face on itself: it has only one."""
+    around: dict[bd.Edge, list[int]] = {}
+    for number, face in enumerate(faces):
+        for edge in face.edges():
+            numbers = around.setdefault(edge, [])
+            if number not in numbers:
+                numbers.append(number)
+    return around
 
 
 def cylinder_patches(faces: Sequence[bd.Face]) -> list[CylinderPatch]:
@@ -83,7 +104,36 @@ def is_same_surface(a: RevolutionSurface | None, b: RevolutionSurface | None) ->
     )
 
 
-def _describe(face: bd.Face) -> Face:
+def _smooth_neighbours(faces: Sequence[bd.Face]) -> list[set[int]]:
+    neighbours: list[set[int]] = [set() for _ in faces]
+    # Created once: the kernel goes through every edge of the face each time.
+    surfaces = [BRepGProp_Face(face.wrapped) for face in faces]
+    for edge, around in faces_around_edges(faces).items():
+        for a, b in itertools.combinations(around, 2):
+            sides = [_normals_along(edge, faces[side], surfaces[side]) for side in (a, b)]
+            if all(_is_smooth(first, second) for first, second in zip(*sides, strict=True)):
+                neighbours[a].add(b)
+                neighbours[b].add(a)
+    return neighbours
+
+
+def _normals_along(edge: bd.Edge, face: bd.Face, surface: BRepGProp_Face) -> list[gp_Vec]:
+    """Outward normals of the exact surface. A null vector where there is none."""
+    normals = [gp_Vec() for _ in PLACES_ALONG_EDGE]
+    curve, start, end = BRep_Tool.CurveOnSurface_s(edge.wrapped, face.wrapped)
+    if curve is not None:
+        for place, normal in zip(PLACES_ALONG_EDGE, normals, strict=True):
+            point = curve.Value(start + place * (end - start))
+            surface.Normal(point.X(), point.Y(), gp_Pnt(), normal)
+    return normals
+
+
+def _is_smooth(first: gp_Vec, second: gp_Vec) -> bool:
+    """False without a normal: it is better to miss a face than to add a wrong one."""
+    return bool(first.Dot(second) > SMOOTH_COSINE * first.Magnitude() * second.Magnitude())
+
+
+def _describe(face: bd.Face, smooth_neighbours: list[int]) -> Face:
     measure = GProp_GProps()
     BRepGProp.SurfaceProperties_s(face.wrapped, measure)
     area, center = measure.Mass(), _components(measure.CentreOfMass())
@@ -94,13 +144,15 @@ def _describe(face: bd.Face) -> Face:
             # The normal of the surface itself is X x Y: opposite to the axis of a left-handed plane.
             outwards = 1 if _is_reversed(face) != plane.Position().Direct() else -1
             x, y, z = _components(plane.Axis().Direction())
-            return Face("plane", area, center, (outwards * x, outwards * y, outwards * z), None)
+            return Face(
+                "plane", area, center, (outwards * x, outwards * y, outwards * z), None, smooth_neighbours
+            )
         case GeomAbs_SurfaceType.GeomAbs_Cylinder:
             cylinder = surface.Cylinder()
             axis = _canonical(np.array(_components(cylinder.Axis().Direction())))
-            return Face("cylinder", area, center, _tuple(axis), cylinder.Radius())
+            return Face("cylinder", area, center, _tuple(axis), cylinder.Radius(), smooth_neighbours)
         case _:
-            return Face("other", area, center, None, None)
+            return Face("other", area, center, None, None, smooth_neighbours)
 
 
 def _cylinder_patches(faces: Sequence[bd.Face]) -> Iterator[CylinderPatch]:

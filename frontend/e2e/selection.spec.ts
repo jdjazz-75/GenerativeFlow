@@ -12,11 +12,23 @@ const LEFT_HOLE = inHole(-25, 0, 2.5);
 const RIGHT_HOLE = inHole(25, 0, 2.5);
 const TOP: Point = [-10, -15, 10];
 const FRONT: Point = [10, -20, 0];
+/** In fillets, between the boss and the rounded edge. */
+const ROUNDED_TOP: Point = [20, 5, 10];
 
 const browser = (page: Page) => page.getByRole("region", { name: "Navigateur" });
 const holeRow = (page: Page, number: number) => browser(page).getByRole("button", { name: new RegExp(`^Perçage ${number}\\b`) });
 const groupRow = (page: Page, diameter: string) => browser(page).getByRole("button", { name: `Ø ${diameter} mm` });
 const nothingSelected = (page: Page) => expect(properties(page)).toContainText("Cliquez sur une face ou un perçage");
+
+const similar = (page: Page) => properties(page).getByRole("button", { name: "Sélectionner les semblables" });
+const tangent = (page: Page) => properties(page).getByRole("button", { name: "Étendre aux faces tangentes" });
+const menu = (page: Page) => page.getByRole("menu", { name: "Étendre la sélection" });
+const menuItem = (page: Page, name: RegExp) => menu(page).getByRole("menuitem", { name });
+
+async function rightClickAt(page: Page, point: Point) {
+  const { x, y } = await onScreen(page, point);
+  await page.mouse.click(x, y, { button: "right" });
+}
 
 async function clickAt(page: Page, point: Point, ...modifiers: "Control"[]) {
   const { x, y } = await onScreen(page, point);
@@ -26,10 +38,10 @@ async function clickAt(page: Page, point: Point, ...modifiers: "Control"[]) {
 }
 
 /** A corner of the view with neither the part nor the cube. */
-async function clickInTheVoid(page: Page) {
+async function clickInTheVoid(page: Page, button: "left" | "right" = "left") {
   const box = await viewer(page).boundingBox();
   if (!box) throw new Error("no viewer");
-  await page.mouse.click(box.x + 200, box.y + 30);
+  await page.mouse.click(box.x + 200, box.y + 30, { button });
 }
 
 test("faces and holes are selected, added, removed and cleared", async ({ home, parts }) => {
@@ -96,6 +108,75 @@ test("the list of holes and the view show the same selection", async ({ home, pa
   await importPart(home, parts("fillets.step"));
   await nothingSelected(home);
   await expect(browser(home)).toContainText("Aucun perçage reconnu");
+});
+
+test("the selection extends to similar holes and tangent faces", async ({ home, parts }) => {
+  await importPart(home, parts("drilled_block.step"));
+  await expect(similar(home)).toHaveAttribute("aria-disabled", "true");
+  await similar(home).hover();
+  await expect(home.getByRole("tooltip")).toHaveText("Sélectionnez d'abord un perçage.");
+
+  await clickAt(home, LEFT_HOLE);
+  await similar(home).click();
+  await expect(properties(home)).toContainText("Éléments3"); // one of them is countersunk
+  await expect(groupRow(home, "5")).toHaveAttribute("aria-pressed", "true");
+  await expect(groupRow(home, "3")).toHaveAttribute("aria-pressed", "false");
+  await expect(similar(home)).toHaveAttribute("aria-disabled", "true");
+
+  // Only sharp edges around this face.
+  await clickAt(home, TOP);
+  await tangent(home).hover();
+  await expect(home.getByRole("tooltip")).toHaveText("Aucune autre face ne prolonge la sélection sans arête vive.");
+  await tangent(home).click({ force: true }); // greyed
+  await expect(properties(home)).toContainText("TypePlan");
+
+  await importPart(home, parts("fillets.step"));
+  await clickAt(home, ROUNDED_TOP);
+  await expect(properties(home)).toContainText("TypePlan");
+  await tangent(home).click();
+  await expect(properties(home)).toContainText("Éléments17"); // the top, the sides and their fillets
+});
+
+test("the right button offers to extend the selection", async ({ home, parts }) => {
+  await importPart(home, parts("drilled_block.step"));
+  await home.evaluate(() => {
+    window.addEventListener("contextmenu", (event) => (document.body.dataset.browserMenu = String(!event.defaultPrevented)));
+  });
+  await clickAt(home, TOP);
+  await rightClickAt(home, LEFT_HOLE); // takes the hole instead of the top
+  await expect(menuItem(home, /tangentes/)).toHaveAttribute("aria-disabled", "true");
+  await menuItem(home, /semblables/).click();
+  await expect(menu(home)).toBeHidden();
+  await expect(properties(home)).toContainText("Éléments3");
+  await expect(home.locator("body")).toHaveAttribute("data-browser-menu", "false");
+
+  // On the selection, it keeps everything. Escape only closes the menu.
+  await rightClickAt(home, RIGHT_HOLE);
+  await expect(menuItem(home, /semblables/)).toContainText("Aucun autre perçage n'a ce diamètre.");
+  await home.keyboard.press("Escape");
+  await expect(menu(home)).toBeHidden();
+  await expect(properties(home)).toContainText("Éléments3");
+
+  // It closes when the view moves, and a drag or the void do not open it.
+  await rightClickAt(home, RIGHT_HOLE);
+  await expect(menu(home)).toBeVisible();
+  const { x, y } = await onScreen(home, TOP);
+  await home.mouse.move(x, y);
+  await home.mouse.wheel(0, -120);
+  await expect(menu(home)).toBeHidden();
+  await home.mouse.down({ button: "right" });
+  await home.mouse.move(x + 40, y, { steps: 3 });
+  await home.mouse.up({ button: "right" });
+  await clickInTheVoid(home, "right");
+  await home.waitForTimeout(100);
+  await expect(menu(home)).toBeHidden();
+  await expect(properties(home)).toContainText("Éléments3");
+
+  await importPart(home, parts("fillets.step"));
+  await rightClickAt(home, ROUNDED_TOP);
+  await home.keyboard.press("End");
+  await home.keyboard.press("Enter");
+  await expect(properties(home)).toContainText("Éléments17");
 });
 
 test("moving the view never changes the selection", async ({ home, parts }) => {

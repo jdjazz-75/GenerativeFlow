@@ -220,7 +220,16 @@
       "length": "Length",
       "area": "Area",
       "count": "Items",
-      "total_area": "Total area"
+      "total_area": "Total area",
+      "actions": "Extend the selection",
+      "similar": "Select similar holes",
+      "tangent": "Extend to tangent faces",
+      "blocked": {
+        "no_hole": "Select a hole first.",
+        "no_other_hole": "No other hole has this diameter.",
+        "no_selection": "Select a face or a hole first.",
+        "no_tangent_face": "No other face continues the selection without a sharp edge."
+      }
     },
     "holes": {
       "title": "Holes ({{total}})",

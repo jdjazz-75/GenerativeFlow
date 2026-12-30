@@ -41,6 +41,8 @@ class Face(BaseModel, frozen=True):
     direction: Vector3 | None
     """Outward normal of a plane, axis of a cylinder."""
     radius_mm: PositiveFloat | None
+    smooth_neighbours: list[NonNegativeInt]
+    """Faces on the other side of an edge that is not sharp."""
     mesh: MeshRange
 
 

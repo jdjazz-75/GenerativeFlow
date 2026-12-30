@@ -290,6 +290,8 @@ export interface components {
             direction: components["schemas"]["Vector3"] | null;
             /** Radius Mm */
             radius_mm: number | null;
+            /** Smooth Neighbours */
+            smooth_neighbours: number[];
             mesh: components["schemas"]["MeshRange"];
         };
         /**

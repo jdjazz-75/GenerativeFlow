@@ -125,15 +125,15 @@
 
 ### Tests
 
-- [ ] T040 [P] [US4] Tests dans `backend/tests/unit/test_faces.py` : voisines tangentes de `fillets` et de `split_holes`, aucune sur un bloc simple, relation symétrique
-- [ ] T041 [P] [US4] Tests Vitest dans `frontend/src/lib/model/selection.test.ts` : semblables, tangentes de proche en proche, sélection inchangée, actions indisponibles avec leur raison
-- [ ] T042 [P] [US4] Parcours Playwright dans `frontend/e2e/selection.spec.ts` : les deux actions depuis les propriétés et au clic droit
+- [X] T040 [P] [US4] Tests dans `backend/tests/unit/test_faces.py` : voisines tangentes de `fillets` et de `split_holes`, aucune sur un bloc simple, relation symétrique
+- [X] T041 [P] [US4] Tests Vitest dans `frontend/src/lib/model/selection.test.ts` : semblables, tangentes de proche en proche, sélection inchangée, actions indisponibles avec leur raison
+- [X] T042 [P] [US4] Parcours Playwright dans `frontend/e2e/selection.spec.ts` : les deux actions depuis les propriétés et au clic droit
 
 ### Implémentation
 
-- [ ] T043 [US4] Calculer `Face.smooth_neighbours` selon `data-model.md` dans `backend/engine/geometry/faces.py` (R8 de `research.md`), l'ajouter à `backend/app/schemas/model.py` et régénérer les types
-- [ ] T044 [US4] Ajouter les deux extensions à `frontend/src/lib/model/selection.ts`
-- [ ] T045 [US4] Créer `frontend/src/components/ContextMenu.tsx`, puis proposer les deux actions dans `SelectionInfo.tsx` et au clic droit dans la vue
+- [X] T043 [US4] Calculer `Face.smooth_neighbours` selon `data-model.md` dans `backend/engine/geometry/faces.py` (R8 de `research.md`), l'ajouter à `backend/app/schemas/model.py` et régénérer les types
+- [X] T044 [US4] Ajouter les deux extensions à `frontend/src/lib/model/selection.ts`
+- [X] T045 [US4] Créer `frontend/src/components/ContextMenu.tsx`, puis proposer les deux actions dans `SelectionInfo.tsx` et au clic droit dans la vue
 
 **Checkpoint**: toutes les stories fonctionnent.
 

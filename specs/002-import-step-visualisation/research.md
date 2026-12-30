@@ -47,7 +47,7 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 - **Volume affiché** : intégrale exacte du solide, jamais celle du maillage.
 - **Positions** : simple précision, relatives au centre de la pièce, lui-même transmis en double précision. Une pièce loin de l'origine reste nette.
 - **Durée totale** pour 490 faces, de l'envoi du fichier à l'affichage, moteur tout juste relancé : 3,9 s. Pour 200 faces : 2,9 s, puis 1,6 s pour les imports suivants.
-- **Marge faible** : plus tard le même jour, avec le même moteur, 5,4 s et 3,4 s. Tout le PC était environ 40 % plus lent, sans cause trouvée. La limite de 5 s (SC-002) est alors dépassée pour 490 faces ; à revoir en T046.
+- **Marge faible** : plus tard le même jour, avec le même moteur, 5,4 s et 3,4 s. Tout le PC était environ 40 % plus lent, sans cause trouvée. La limite de 5 s (SC-002) est alors dépassée pour 490 faces. Le lendemain, faces tangentes comprises : 4,4 s et 3,4 s. À revoir en T046.
 
 ## R6. Numéro et signature des faces
 
@@ -69,6 +69,12 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 
 - **Décision** : pour chaque arête commune à deux faces, comparer les deux normales sorties de la surface exacte en trois points. Tangence si l'écart reste sous 1°. La liste des voisines tangentes est calculée à l'import ; l'extension de proche en proche se fait dans l'interface.
 - **Pourquoi** : trois points, parce qu'une arête peut être vive à une seule extrémité. L'interface répond aussitôt, même si le moteur est arrêté.
+- **Points choisis** : à 5, 50 et 95 % de l'arête. Pas aux extrémités, où une surface peut ne pas avoir de normale. Sans normale, l'arête est dite vive : mieux vaut oublier une face que d'en ajouter une fausse.
+- **Seuil vérifié sur quatre pièces de Fusion** : les congés approchés s'écartent de 0,4° au plus, et l'écart suivant dépasse 4°. Un cas réel (`ukulele.step`) est lisse à un bout et ouvert de 4,2° à l'autre.
+- **Coût** : environ 20 ms pour 490 faces.
+- **Actions** : grisées avec leur raison quand il n'y a rien à ajouter, ce qui répond à la fois à FR-028 et au cas « aucune voisine tangente ». Un perçage atteint par l'extension est pris en entier.
+- **Clic droit** : comme dans Windows, il prend l'élément sous le curseur s'il n'est pas déjà sélectionné, puis ouvre le menu. Le menu se ferme dès que la vue bouge ou que la sélection change.
+- **À savoir** : sur une pièce très arrondie, l'extension peut prendre presque tout l'extérieur (123 faces sur 127 pour `ukulele.step`). C'est le sens de « de proche en proche ».
 
 ## R9. Arêtes affichées
 

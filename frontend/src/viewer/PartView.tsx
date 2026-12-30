@@ -53,6 +53,9 @@ export function PartView({ part, colors }: { part: ShownPart; colors: ThemeColor
     return range === null ? [] : wholeItem(holes, range);
   };
   const isSelecting = () => useViewer.getState().mode === "select";
+  /** Nothing either when the mouse has moved: it was not a click. */
+  const clickedItem = (event: ThreeEvent<MouseEvent>): Faces =>
+    event.delta <= CLICK_TOLERANCE_PX && isSelecting() ? itemUnderMouse(event) : [];
   const picking = {
     onPointerMove: (event: ThreeEvent<PointerEvent>) => {
       // During a navigation gesture, the part passes under the mouse.
@@ -60,9 +63,16 @@ export function PartView({ part, colors }: { part: ShownPart; colors: ThemeColor
     },
     onPointerOut: () => usePick.getState().hover(id, []),
     onClick: (event: ThreeEvent<MouseEvent>) => {
-      const item = itemUnderMouse(event);
-      if (event.delta > CLICK_TOLERANCE_PX || !isSelecting() || item.length === 0) return;
-      usePick.getState().select(id, afterClick(selected, item, event.ctrlKey && !isChoice));
+      const item = clickedItem(event);
+      if (item.length > 0) usePick.getState().select(id, afterClick(selected, item, event.ctrlKey && !isChoice));
+    },
+    onContextMenu: (event: ThreeEvent<MouseEvent>) => {
+      const item = clickedItem(event);
+      if (isChoice || item.length === 0) return;
+      const { select, openMenu } = usePick.getState();
+      // As in Windows: the menu is about the selection, which is kept if the mouse is on it.
+      if (!item.every((face) => selected.includes(face))) select(id, afterClick(selected, item, event.ctrlKey));
+      openMenu({ x: event.clientX, y: event.clientY });
     },
   };
   const transparent = displayMode === "transparent";

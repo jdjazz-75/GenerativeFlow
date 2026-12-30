@@ -21,9 +21,9 @@ const flip = (page: Page) => page.getByRole("button", { name: "Inverser le côt�
 const toggleGrid = (page: Page) => page.getByRole("button", { name: "Grille", exact: true }).click();
 const nothingSelected = (page: Page) => expect(properties(page)).toContainText("Cliquez sur une face ou un perçage");
 
-async function clickAt(page: Page, point: Point) {
+async function clickAt(page: Page, point: Point, button: "left" | "right" = "left") {
   const { x, y } = await onScreen(page, point);
-  await page.mouse.click(x, y);
+  await page.mouse.click(x, y, { button });
 }
 
 /** Share of the pixels around a point of the part that have the colour of the cut matter. */
@@ -65,6 +65,8 @@ test("the section plane shows the inside, and only what is visible can be select
   await clickAt(home, BOTTOM_OF_BLIND_HOLE);
   await expect(properties(home)).toContainText("TypePlanAire7,07 mm²");
   await clickAt(home, INSIDE); // not a face of the part
+  await clickAt(home, INSIDE, "right");
+  await expect(home.getByRole("menu")).toHaveCount(0);
   await expect(properties(home)).toContainText("TypePlanAire7,07 mm²");
   await clickAt(home, TOP_RIGHT); // hidden
   await nothingSelected(home);

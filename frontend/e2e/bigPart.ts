@@ -39,6 +39,7 @@ function buildBall() {
         center: [0, 0, 0],
         direction: null,
         radius_mm: null,
+        smooth_neighbours: [],
         mesh: {
           first_triangle: firstTriangle,
           triangle_count: triangles.length / 3 - firstTriangle,

@@ -1,11 +1,12 @@
 import type { Face, Hole, Part } from "@/lib/api/client";
 
-const face = (kind: Face["kind"], area_mm2: number): Face => ({
+const face = (kind: Face["kind"], area_mm2: number, smooth_neighbours: number[] = []): Face => ({
   kind,
   area_mm2,
   center: [0, 0, 0],
   direction: null,
   radius_mm: null,
+  smooth_neighbours,
   mesh: { first_triangle: 0, triangle_count: 1, first_vertex: 0, vertex_count: 3 },
 });
 
@@ -17,7 +18,10 @@ const hole = (faces: number[], diameter_mm: number, length_mm = 20): Hole => ({
   center: [0, 0, 0],
 });
 
-/** Faces 0 to 2: a plane, a fillet, another surface. Then four holes, the second one in two halves. */
+/**
+ * Faces 0 to 2: a plane, a fillet, another surface, in a smooth chain that ends in the second hole.
+ * Then four holes, the second one in two halves.
+ */
 export const examplePart: Part = {
   id: "part",
   file_name: "example.step",
@@ -28,11 +32,11 @@ export const examplePart: Part = {
   is_size_doubtful: false,
   has_ignored_shapes: false,
   faces: [
-    face("plane", 1000),
-    face("cylinder", 20.5),
-    face("other", 3),
+    face("plane", 1000, [1]),
+    face("cylinder", 20.5, [0, 2]),
+    face("other", 3, [1, 4]),
     face("cylinder", 75.4),
-    face("cylinder", 157.08),
+    face("cylinder", 157.08, [2]),
     face("cylinder", 157.08),
     face("cylinder", 314.16),
     face("cylinder", 314.2),

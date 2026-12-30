@@ -20,6 +20,36 @@ export function afterClick(selected: Faces, item: Faces, withCtrl: boolean): Fac
 
 export type Item = { hole: Hole } | { face: Face };
 
+/** A larger selection, or why there is nothing to add. */
+export type Extension =
+  | { selected: Faces }
+  | { blocked: "no_hole" | "no_other_hole" | "no_selection" | "no_tangent_face" };
+
+/** Add the holes that have the diameter of a selected one. */
+export function withSimilarHoles(part: Part, selected: Faces): Extension {
+  const before = new Set(selected);
+  const groups = holeGroups(part.holes).filter((group) =>
+    group.holes.some((hole) => hole.faces.every((face) => before.has(face))),
+  );
+  if (groups.length === 0) return { blocked: "no_hole" };
+  const added = groups.flatMap((group) => group.faces).filter((face) => !before.has(face));
+  return added.length > 0 ? { selected: [...selected, ...added] } : { blocked: "no_other_hole" };
+}
+
+/** Add the faces that continue the selection without any sharp edge, from one to the next. */
+export function withTangentFaces(part: Part, selected: Faces): Extension {
+  if (selected.length === 0) return { blocked: "no_selection" };
+  const holeAround = new Map(part.holes.flatMap(({ faces }) => faces.map((face) => [face, faces])));
+  const reached = new Set(selected);
+  // The loop also goes through what it adds.
+  for (const face of reached) {
+    for (const next of part.faces[face]?.smooth_neighbours ?? []) {
+      for (const added of holeAround.get(next) ?? [next]) reached.add(added);
+    }
+  }
+  return reached.size > selected.length ? { selected: [...reached] } : { blocked: "no_tangent_face" };
+}
+
 export function itemsOf(part: Part, selected: Faces): Item[] {
   const left = new Set(selected);
   const holes = part.holes.filter((hole) => hole.faces.every((face) => left.has(face)));

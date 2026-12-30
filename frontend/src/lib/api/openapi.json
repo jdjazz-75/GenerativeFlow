@@ -691,6 +691,14 @@
             ],
             "title": "Radius Mm"
           },
+          "smooth_neighbours": {
+            "items": {
+              "type": "integer",
+              "minimum": 0.0
+            },
+            "type": "array",
+            "title": "Smooth Neighbours"
+          },
           "mesh": {
             "$ref": "#/components/schemas/MeshRange"
           }
@@ -702,6 +710,7 @@
           "center",
           "direction",
           "radius_mm",
+          "smooth_neighbours",
           "mesh"
         ],
         "title": "Face",

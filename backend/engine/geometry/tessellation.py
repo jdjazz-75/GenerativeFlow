@@ -22,7 +22,7 @@ from nanocct.TopAbs import TopAbs_Orientation
 from nanocct.TopLoc import TopLoc_Location
 from nanocct.TopoDS import TopoDS_Shape
 
-from engine.geometry.faces import is_same_surface, revolution_surface
+from engine.geometry.faces import faces_around_edges, is_same_surface, revolution_surface
 
 logger = logging.getLogger(__name__)
 
@@ -243,13 +243,8 @@ def _visible_edges(faces: Sequence[bd.Face]) -> list[tuple[bd.Edge, bd.Face]]:
     The others are seams: the STEP format needs them to close a cylinder, but nobody drew them.
     """
     surfaces = [revolution_surface(face) for face in faces]
-    around: dict[bd.Edge, set[int]] = {}
-    for index, face in enumerate(faces):
-        for edge in face.edges():
-            around.setdefault(edge, set()).add(index)
     visible = []
-    for edge, neighbours in around.items():
-        first, *others = sorted(neighbours)
+    for edge, (first, *others) in faces_around_edges(faces).items():
         if any(not is_same_surface(surfaces[first], surfaces[other]) for other in others):
             visible.append((edge, faces[first]))
     return visible

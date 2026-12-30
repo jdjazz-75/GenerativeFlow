@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { TestEngineButton } from "@/features/jobs/TestEngineButton";
 import { DropZone } from "@/features/model/DropZone";
 import { ImportNotice } from "@/features/model/ImportNotice";
+import { SelectionMenu } from "@/features/model/SelectionMenu";
 import { SolidChoicePanel } from "@/features/model/SolidChoicePanel";
 import { UnitNotice } from "@/features/model/UnitNotice";
 import { AboutPanel } from "@/features/system/AboutPanel";
@@ -21,7 +22,7 @@ import { StepTabs } from "./StepTabs";
 export function App() {
   const { t } = useTranslation();
   const [aboutOpen, setAboutOpen] = useState(false);
-  const { choice } = useModel();
+  const { part, choice } = useModel();
   return (
     // Below 1280 px, the page scrolls sideways instead of squeezing its zones.
     <div className="flex h-full min-w-[1280px] flex-col">
@@ -40,6 +41,7 @@ export function App() {
             <ImportNotice />
             <UnitNotice />
           </div>
+          {part && <SelectionMenu part={part} />}
         </section>
         {choice ? (
           <SolidChoicePanel key={choice.id} choice={choice} />

@@ -220,7 +220,16 @@
       "length": "Longueur",
       "area": "Aire",
       "count": "Éléments",
-      "total_area": "Aire totale"
+      "total_area": "Aire totale",
+      "actions": "Étendre la sélection",
+      "similar": "Sélectionner les semblables",
+      "tangent": "Étendre aux faces tangentes",
+      "blocked": {
+        "no_hole": "Sélectionnez d'abord un perçage.",
+        "no_other_hole": "Aucun autre perçage n'a ce diamètre.",
+        "no_selection": "Sélectionnez d'abord une face ou un perçage.",
+        "no_tangent_face": "Aucune autre face ne prolonge la sélection sans arête vive."
+      }
     },
     "holes": {
       "title": "Perçages ({{total}})",
