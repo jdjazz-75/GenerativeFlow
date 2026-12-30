@@ -46,8 +46,9 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 - **Normales** : une moyenne des triangles voisins ferait apparaître une ligne entre deux demi-cylindres. Le noyau les calcule sur la surface.
 - **Volume affiché** : intégrale exacte du solide, jamais celle du maillage.
 - **Positions** : simple précision, relatives au centre de la pièce, lui-même transmis en double précision. Une pièce loin de l'origine reste nette.
-- **Durée totale** pour 490 faces, de l'envoi du fichier à l'affichage, moteur tout juste relancé : 3,9 s. Pour 200 faces : 2,9 s, puis 1,6 s pour les imports suivants.
-- **Marge faible** : plus tard le même jour, avec le même moteur, 5,4 s et 3,4 s. Tout le PC était environ 40 % plus lent, sans cause trouvée. La limite de 5 s (SC-002) est alors dépassée pour 490 faces. Le lendemain, faces tangentes comprises : 4,4 s et 3,4 s. À revoir en T046.
+- **Durée totale**, de l'envoi du fichier à l'affichage : 2,4 s pour 490 faces et 0,9 s pour 200 faces, première pièce comprise.
+- **Chargement du noyau CAO** : 1,6 s, autrefois payées par la première pièce importée. 490 faces demandaient alors de 3,9 à 5,4 s selon la vitesse du PC ce jour-là, pour une limite de 5 s (SC-002). Le processus de calcul charge maintenant le moteur dès son lancement, avant de se déclarer prêt. Un import demandé pendant ce temps attend en file, et s'annule aussitôt. Dans ce pire cas, juste après un lancement ou un arrêt forcé du processus : 3,9 à 4,9 s selon les essais. La limite est tenue, mais avec peu de marge.
+- **Au-delà du besoin** : 2 031 faces demandent 21 s, avec progression et annulation.
 
 ## R6. Numéro et signature des faces
 
@@ -98,7 +99,7 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 ## R12. Annulation pendant la lecture
 
 - **Décision** : aucun ajout. La lecture est un seul appel au noyau et n'écoute pas l'annulation ; le socle arrête alors le processus de force après 1,5 s.
-- **Conséquence** : l'import suivant recharge build123d (1,3 s). Progression affichée par étapes : lecture, analyse, maillage.
+- **Conséquence** : le processus suivant recharge build123d (1,6 s), sans attendre la demande. Progression affichée par étapes : lecture, analyse, maillage.
 
 ## R13. Affichage et surbrillance
 

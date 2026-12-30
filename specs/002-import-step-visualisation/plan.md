@@ -8,7 +8,7 @@
 
 Le navigateur envoie le fichier STEP à l'API, qui le range dans un dossier de séance et lance un traitement. Le processus de calcul lit le fichier, reconnaît les faces et les perçages, tesselle la pièce et écrit deux fichiers : un maillage binaire et une description JSON. L'interface affiche une seule géométrie fusionnée, et retrouve la face sous le curseur grâce à une table « plage de triangles vers face ».
 
-Le socle de la feature 001 est réutilisé tel quel pour le processus de calcul, la progression, l'annulation, le flux d'événements, les panneaux et la caméra.
+Le socle de la feature 001 est réutilisé pour le processus de calcul, la progression, l'annulation, le flux d'événements, les panneaux et la caméra. Seul changement : le processus de calcul charge le moteur dès son lancement (R5 de `research.md`).
 
 ## Technical Context
 

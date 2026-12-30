@@ -6,6 +6,7 @@ import os
 import signal
 import threading
 import time
+from collections.abc import Sequence
 from importlib import import_module
 from multiprocessing.connection import Connection
 from multiprocessing.synchronize import Event
@@ -29,12 +30,15 @@ THREAD_LIMIT_VARIABLES = ("NUMBA_NUM_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_
 MIN_REPORT_INTERVAL_S = 0.05
 
 
-def worker_main(connection: Connection, cancel: Event, compute_threads: int, log_dir: Path) -> None:
+def worker_main(
+    connection: Connection, cancel: Event, compute_threads: int, log_dir: Path, targets: Sequence[str]
+) -> None:
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl+C reaches every process of the console
     threading.Thread(target=_exit_with_parent, daemon=True).start()
     for name in THREAD_LIMIT_VARIABLES:  # read by the numerical libraries when they are imported
         os.environ[name] = str(compute_threads)
     setup_logging(log_dir, "worker")
+    _load(targets)
     connection.send(WorkerReady())
     while True:
         try:
@@ -42,6 +46,17 @@ def worker_main(connection: Connection, cancel: Event, compute_threads: int, log
         except (EOFError, OSError):
             return
         connection.send(_run(request, connection, cancel))
+
+
+def _load(targets: Sequence[str]) -> None:
+    """The CAD kernel takes more than a second to load: do it while the user is choosing a file."""
+    start = time.monotonic()
+    for module_name in {target.partition(":")[0] for target in targets}:
+        try:
+            import_module(module_name)
+        except Exception:  # only the jobs that need it will fail
+            logger.exception("%s cannot be loaded", module_name)
+    logger.info("Engine loaded in %.1f s", time.monotonic() - start)
 
 
 def _exit_with_parent() -> None:

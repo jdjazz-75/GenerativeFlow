@@ -37,4 +37,36 @@ Les commandes sont celles de la [feature 001](../001-socle-application/quickstar
 
 ## Mesures
 
-À compléter à la fin de la feature.
+Faites le 2026-12-30 sur la machine de référence (Ryzen AI 7 350, Windows 11). Les 16 contrôles ont été rejoués par script dans Edge, sur une copie neuve du dépôt installée par `install.bat`, et leurs images regardées.
+
+| # | Attendu | Obtenu |
+|---|---|---|
+| `install.bat`, copie neuve | Installation terminée | 104 s, dans un dossier avec espace et accent |
+| 1 | Mesures de Fusion | **À comparer à la main**, voir le tableau suivant |
+| 2 | Importé dans la vue, ignoré à côté | Oui |
+| 3 | Moins de 5 s | 0,9 s pour 200 faces, 2,4 s pour 490, première pièce comprise. 3,9 s pour 490 faces si le fichier est envoyé dès l'ouverture de la page, 4,9 s au pire juste après un arrêt forcé du calcul |
+| 4 | La vue ne bouge pas | Oui |
+| 5 | Trois messages, pièce gardée | Oui, fichiers vide et tronqué compris ; l'import valable suivant prend 0,2 s |
+| 6, 7 | Solide choisi seul importé ; Annuler rend la pièce précédente | Oui |
+| 8 | 25,4 × 50,8 × 76,2 mm | Oui |
+| 9 | Dix fois plus grande, puis taille lue | 20 000 × 10 000 × 5 000 mm, toujours signalée, puis 2 000 × 1 000 × 500 mm |
+| 10 | Moins de 2 s | 1,8 s, pendant la lecture d'une pièce de 2 031 faces |
+| 11 | La pièce est toujours là | Oui, après rechargement et dans un second onglet |
+| 12 | 5 mm, puis deux éléments | Oui, 3 310,74 mm² au total |
+| 13 | Groupe sélectionné dans la vue | Oui, 3 perçages |
+| 14 | Fond du perçage borgne visible, matière pleine | Oui, sur les trois axes |
+| 15 | Même diamètre seulement ; congés et flancs reliés | 3 perçages ; 17 faces |
+| 16 | Aucun texte français, couleurs lisibles | Oui |
+
+Pièces réelles, à comparer avec Fusion (contrôle 1) :
+
+| Fichier | Dimensions (mm) | Volume (cm³) | Faces | Perçages |
+|---|---|---|---|---|
+| `LapTop-V4.step` | 74,4 × 29 × 30 | 28,5 | 59 | 1 |
+| `corner.step` | 80,729 × 89,073 × 30 | 57,16 | 76 | 4 |
+| `ukulele.step` | 56,667 × 30 × 80 | 38,916 | 127 | 2 |
+
+- **Vue 3D avec 500 000 triangles** (au moins 30 images/s) : 60 images/s, plan de coupe compris. Surbrillance et déplacement du plan en 33 ms, 34 ms au pire.
+- **Tests**, tous réussis : 189 rapides (44 s, 60 s au plus) et 13 lents pour le backend, 150 pour l'interface, 63 parcours dans Edge.
+- **Couverture par les tests rapides** : `engine/` 98 % (85 % visés), `app/` 90 % (75 % visés).
+- **Non contrôlé** : l'accord avec les mesures de Fusion (SC-001), et la prise en main par une autre personne (SC-009).

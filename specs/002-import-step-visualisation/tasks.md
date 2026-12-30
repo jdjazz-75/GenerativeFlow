@@ -141,9 +141,9 @@
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T046 Passer tous les contrôles automatiques : tests rapides (moins de 60 s) et lents, ruff, mypy, typecheck, lint, tests de l'interface, `check:api`, build, e2e ; vérifier les couvertures visées par la constitution
-- [ ] T047 Mettre à jour la documentation : `README.md`, `CLAUDE.md` (pièges : l'algorithme de maillage Delabella oublie des faces sans le dire, noyau muet, `import_step` sans erreur sur un fichier abîmé), `backend/CLAUDE.md`, `frontend/CLAUDE.md`, `docs/etude-technique.md`
-- [ ] T048 Rejouer `specs/002-import-step-visualisation/quickstart.md` en entier et y noter les mesures obtenues
+- [X] T046 Passer tous les contrôles automatiques : tests rapides (moins de 60 s) et lents, ruff, mypy, typecheck, lint, tests de l'interface, `check:api`, build, e2e ; vérifier les couvertures visées par la constitution
+- [X] T047 Mettre à jour la documentation : `README.md`, `CLAUDE.md` (pièges : l'algorithme de maillage Delabella oublie des faces sans le dire, noyau muet, `import_step` sans erreur sur un fichier abîmé), `backend/CLAUDE.md`, `frontend/CLAUDE.md`, `docs/etude-technique.md`
+- [X] T048 Rejouer `specs/002-import-step-visualisation/quickstart.md` en entier et y noter les mesures obtenues
 
 ---
 

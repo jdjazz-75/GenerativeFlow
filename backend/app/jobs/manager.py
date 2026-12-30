@@ -9,7 +9,7 @@ import multiprocessing
 import threading
 import time
 import uuid
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from enum import StrEnum
 from multiprocessing.connection import wait
@@ -49,14 +49,14 @@ def _known[T: StrEnum](values: type[T], value: str) -> T | None:
 class _Worker:
     """One worker process with its own channels: a killed process may leave them unusable."""
 
-    def __init__(self, compute_threads: int, log_dir: Path) -> None:
+    def __init__(self, compute_threads: int, log_dir: Path, targets: Sequence[str]) -> None:
         context = multiprocessing.get_context("spawn")
         self.connection, child_connection = context.Pipe()
         self.cancel = context.Event()
         self.ready = False
         self.process = context.Process(
             target=worker_main,
-            args=(child_connection, self.cancel, compute_threads, log_dir),
+            args=(child_connection, self.cancel, compute_threads, log_dir, targets),
             name="generativeflow-worker",
             daemon=True,
         )
@@ -206,7 +206,7 @@ class JobManager:
 
     def _supervise(self) -> None:
         while not self._stopping:
-            worker = _Worker(self._compute_threads, self._log_dir)
+            worker = _Worker(self._compute_threads, self._log_dir, tuple(self._registry.values()))
             try:
                 self._run_worker(worker)
             finally:

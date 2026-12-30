@@ -10,6 +10,7 @@ import pytest
 
 from app.core.config import default_compute_threads
 from app.schemas.jobs import JobKind
+from tests.conftest import run_server
 
 
 @pytest.fixture
@@ -80,6 +81,21 @@ def test_job_cancelled_before_its_start_never_runs(scenarios):
     _worker_pid(server, run)
     log = (server.settings.log_dir / "worker.log").read_text(encoding="utf-8")
     assert job_id not in log
+
+
+def test_the_engine_is_loaded_before_any_job_and_a_broken_module_only_fails_its_own_jobs(settings):
+    registry = {"demo": "tests.support.jobs:quick", "import_step": "tests.support.missing:nothing"}
+    with run_server(settings, registry) as server:
+        log = settings.log_dir / "worker.log"
+        deadline = time.monotonic() + 10
+        while not log.exists() or "Engine loaded" not in log.read_text(encoding="utf-8"):
+            assert time.monotonic() < deadline
+            time.sleep(0.02)
+        assert "tests.support.missing cannot be loaded" in log.read_text(encoding="utf-8")
+
+        broken = server.wait_job(server.jobs.submit(JobKind.IMPORT_STEP).id)
+        assert (broken["status"], broken["error"]["code"]) == ("failed", "job_failed")
+        assert server.wait_job(server.jobs.submit(JobKind.DEMO).id)["status"] == "succeeded"
 
 
 @pytest.mark.parametrize("name", ["stubborn", "crashing_when_cancelled"])
