@@ -18,18 +18,21 @@
       "study": "Il faut d'abord un modèle.",
       "solve": "Il faut d'abord une étude.",
       "result": "Il faut d'abord lancer un calcul.",
-      "export": "Il faut d'abord un résultat."
+      "export": "Il faut d'abord un résultat.",
+      "coming": "Cette étape arrive dans une prochaine version."
     }
   },
   "ribbon": {
-    "display": "Affichage"
+    "display": "Affichage",
+    "model": "Modèle",
+    "view": "Vue"
   },
   "browser": {
     "empty_title": "Aucun modèle",
-    "empty_text": "Le contenu du projet s'affichera ici. L'import de fichiers STEP arrive dans la prochaine version."
+    "empty_text": "Cliquez sur « Importer un STEP », ou déposez le fichier dans la vue 3D."
   },
   "properties": {
-    "empty_text": "Les détails de l'élément sélectionné s'afficheront ici."
+    "empty_text": "Les mesures de la pièce s'afficheront ici."
   },
   "status": {
     "grid": "Grille : {{step}} mm"
@@ -47,7 +50,10 @@
       "pan": "Bouton du milieu",
       "zoom": "Molette",
       "fit": "F6, ou double-clic du milieu",
-      "grid": "Afficher ou masquer la grille au sol"
+      "grid": "Afficher ou masquer la grille au sol",
+      "shaded_edges": "Pièce ombrée, avec ses arêtes",
+      "shaded": "Pièce ombrée, sans arêtes",
+      "transparent": "Voir à travers la pièce"
     },
     "faces": {
       "top": "HAUT",
@@ -58,7 +64,12 @@
       "right": "DROITE"
     },
     "unavailable": "La vue 3D ne peut pas s'afficher dans ce navigateur. Activez l'accélération matérielle dans ses réglages, ou ouvrez l'application avec Edge, Chrome ou Firefox à jour.",
-    "lost": "La vue 3D est interrompue : la carte graphique a redémarré ou ne répond plus. La vue revient en général d'elle-même ; sinon, rechargez la page avec F5."
+    "lost": "La vue 3D est interrompue : la carte graphique a redémarré ou ne répond plus. La vue revient en général d'elle-même ; sinon, rechargez la page avec F5.",
+    "display": {
+      "shaded_edges": "Avec arêtes",
+      "shaded": "Ombré",
+      "transparent": "Transparent"
+    }
   },
   "engine": {
     "connecting": "Connexion au moteur…",
@@ -75,10 +86,14 @@
   },
   "jobs": {
     "kinds": {
-      "demo": "Test du moteur"
+      "demo": "Test du moteur",
+      "import_step": "Import"
     },
     "stages": {
-      "counting": "Compte à rebours"
+      "counting": "Compte à rebours",
+      "reading": "Lecture du fichier",
+      "analysing": "Analyse des faces",
+      "meshing": "Préparation de l'affichage"
     },
     "status": {
       "queued": "En attente",
@@ -94,9 +109,9 @@
     "lost": "Le traitement en cours a été perdu quand le moteur s'est arrêté. Relancez-le.",
     "test": {
       "action": "Tester le moteur",
-      "help": "Lance un compte à rebours de 10 secondes, à suivre et à annuler dans la barre d'état.",
-      "busy": "Un traitement est déjà en cours. Attendez sa fin ou annulez-le."
-    }
+      "help": "Lance un compte à rebours de 10 secondes, à suivre et à annuler dans la barre d'état."
+    },
+    "busy": "Un traitement est déjà en cours. Attendez sa fin ou annulez-le."
   },
   "errors": {
     "job_busy": "Un traitement est déjà en cours. Attendez sa fin ou annulez-le, puis recommencez.",
@@ -107,11 +122,21 @@
     "invalid_request": "Une valeur envoyée au moteur n'est pas valable. Corrigez-la, puis recommencez.",
     "not_found": "Cette fonction n'existe pas dans le moteur en cours. Relancez l'application avec start.bat.",
     "internal_error": "Le moteur a rencontré une erreur inattendue. Recommencez ; si l'erreur revient, consultez le journal.",
-    "engine_unreachable": "Le moteur ne répond pas. Vérifiez que la fenêtre de commande de GenerativeFlow est ouverte."
+    "engine_unreachable": "Le moteur ne répond pas. Vérifiez que la fenêtre de commande de GenerativeFlow est ouverte.",
+    "unsupported_format": "Ce type de fichier n'est pas accepté. Exportez la pièce depuis Fusion en STEP (.step ou .stp).",
+    "mesh_format": "Un fichier {{extension}} ne contient que des triangles : les faces et les perçages y sont perdus. Exportez la pièce depuis Fusion en STEP.",
+    "file_too_large": "Ce fichier dépasse {{limit_mb}} Mo. Exportez seulement le corps à optimiser, puis recommencez.",
+    "step_unreadable": "Ce fichier STEP est illisible : il est vide, abîmé ou incomplet. Exportez-le de nouveau depuis Fusion.",
+    "no_closed_solid": "Ce fichier ne contient aucun solide fermé. Si la pièce est faite de surfaces, cousez-les ou épaississez-les dans Fusion ; si c'est une esquisse, extrudez-la. Sinon, le fichier est sans doute abîmé : exportez-le de nouveau.",
+    "model_changed": "La pièce affichée a changé entre-temps, peut-être dans un autre onglet. Recommencez avec celle-ci.",
+    "file_unreadable": "Windows ne permet pas de lire ce fichier. Vérifiez qu'il existe toujours et qu'aucun autre logiciel ne l'utilise, puis recommencez.",
+    "several_files": "Importez un seul fichier à la fois."
   },
   "common": {
     "close": "Fermer",
-    "picture": "GenerativeFlow : une pièce allégée pour l'impression 3D"
+    "picture": "GenerativeFlow : une pièce allégée pour l'impression 3D",
+    "ok": "OK",
+    "cancel": "Annuler"
   },
   "about": {
     "title": "À propos",
@@ -143,6 +168,85 @@
       "light": "Clair",
       "dark": "Sombre",
       "system": "Celui de Windows"
+    }
+  },
+  "model": {
+    "import": "Importer un STEP",
+    "import_hint": "Fichier .step ou .stp exporté de Fusion",
+    "drop": "Déposez le fichier STEP ici",
+    "import_failed": "Le fichier n'a pas été importé",
+    "import_crashed": "La lecture de ce fichier a arrêté le moteur de calcul, qui a été relancé. Le fichier est sans doute abîmé : exportez-le de nouveau depuis Fusion.",
+    "size_value": "{{size}} mm",
+    "volume_value": "{{volume}} cm³",
+    "unit": {
+      "title": "Cette pièce a-t-elle la bonne taille ?",
+      "text": "Dimensions lues : {{size}}. L'unité du dessin est peut-être une autre.",
+      "unknown": "Dimensions lues : {{size}}. Le fichier n'indique pas clairement son unité. Si la taille est fausse, corrigez l'unité dans Fusion, puis exportez de nouveau.",
+      "keep": "Garder cette taille",
+      "correct": "Le dessin est en :",
+      "names": {
+        "mm": "mm",
+        "cm": "cm",
+        "m": "m",
+        "inch": "pouces"
+      }
+    },
+    "choice": {
+      "title": "Choisir un solide",
+      "text": "{{file}} contient {{count}} solides. Une seule pièce peut être importée : désignez-la dans la vue ou dans cette liste.",
+      "unnamed": "Solide {{number}}",
+      "nothing": "Désignez d'abord un solide."
+    },
+    "info": {
+      "file": "Fichier",
+      "size": "Dimensions X × Y × Z",
+      "volume": "Volume",
+      "faces": "Faces",
+      "holes": "Perçages",
+      "ignored": "Seul le solide fermé a été importé. Le fichier contient aussi des surfaces, des courbes ou un solide incomplet. S'il manque une partie de la pièce, le fichier est sans doute abîmé : exportez-le de nouveau depuis Fusion."
+    },
+    "area_value": "{{area}} mm²",
+    "selection": {
+      "title": "Sélection",
+      "empty": "Cliquez sur une face ou un perçage. Ctrl + clic pour en ajouter ou en retirer, Échap pour tout enlever.",
+      "kind": "Type",
+      "kinds": {
+        "plane": "Plan",
+        "cylinder": "Cylindre",
+        "other": "Autre",
+        "hole": "Perçage"
+      },
+      "diameter": "Diamètre",
+      "length": "Longueur",
+      "area": "Aire",
+      "count": "Éléments",
+      "total_area": "Aire totale",
+      "actions": "Étendre la sélection",
+      "similar": "Sélectionner les semblables",
+      "tangent": "Étendre aux faces tangentes",
+      "blocked": {
+        "no_hole": "Sélectionnez d'abord un perçage.",
+        "no_other_hole": "Aucun autre perçage n'a ce diamètre.",
+        "no_selection": "Sélectionnez d'abord une face ou un perçage.",
+        "no_tangent_face": "Aucune autre face ne prolonge la sélection sans arête vive."
+      }
+    },
+    "holes": {
+      "title": "Perçages ({{total}})",
+      "none": "Aucun perçage reconnu dans cette pièce.",
+      "group": "Ø {{diameter}} mm",
+      "times": "× {{number}}",
+      "hole": "Perçage {{number}}",
+      "expand": "Voir les perçages de {{diameter}} mm",
+      "collapse": "Masquer les perçages de {{diameter}} mm"
+    },
+    "section": {
+      "title": "Plan de coupe",
+      "hint": "Voir l'intérieur de la pièce",
+      "blocked": "Il faut d'abord importer une pièce.",
+      "axis": "Axe",
+      "position": "Position",
+      "flip": "Inverser le côté"
     }
   }
 }

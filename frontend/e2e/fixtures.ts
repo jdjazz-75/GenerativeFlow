@@ -1,13 +1,13 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync } from "node:fs";
 import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { type Page, test as base } from "@playwright/test";
 
-const BACKEND = join(import.meta.dirname, "..", "..", "backend");
-const PYTHON = join(BACKEND, ".venv", "Scripts", "python.exe");
+export const BACKEND = join(import.meta.dirname, "..", "..", "backend");
+export const PYTHON = join(BACKEND, ".venv", "Scripts", "python.exe");
 
 const KILL_WORKER = `
 import psutil, sys
@@ -20,6 +20,7 @@ for process in psutil.Process(int(sys.argv[1])).children(recursive=True):
 /** The real application, built interface included, with its own data folder. */
 export class RunningApp {
   readonly dataDir = mkdtempSync(join(tmpdir(), "generativeflow-e2e-"));
+  private readonly outputFile = join(this.dataDir, "output.txt");
   url = "";
   private process: ChildProcess | null = null;
   private turn: Server | null = null;
@@ -31,11 +32,13 @@ export class RunningApp {
   }
 
   private async launch() {
+    const output = openSync(this.outputFile, "w");
     this.process = spawn(PYTHON, ["-m", "app"], {
       cwd: BACKEND,
       env: { ...process.env, GENERATIVEFLOW_DATA_DIR: this.dataDir, GENERATIVEFLOW_NO_BROWSER: "1" },
-      stdio: "ignore",
+      stdio: ["ignore", output, output],
     });
+    closeSync(output);
     const deadline = Date.now() + 20_000;
     while (Date.now() < deadline) {
       try {
@@ -55,7 +58,14 @@ export class RunningApp {
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
     }
-    throw new Error("the application did not start");
+    throw new Error(`the application did not start\n${this.lastWords()}`);
+  }
+
+  /** What the application said before it failed: its window, then the end of its log. */
+  private lastWords(): string {
+    const files = [this.outputFile, join(this.dataDir, "logs", "app.log")].filter((file) => existsSync(file));
+    const texts = files.map((file) => readFileSync(file, "utf-8").trimEnd().split("\n").slice(-30).join("\n"));
+    return [`exit code: ${this.process?.exitCode ?? "still running"}`, ...texts].join("\n---\n");
   }
 
   /**
@@ -153,6 +163,38 @@ export interface Camera {
 export async function readCamera(page: Page): Promise<Camera> {
   const value = await page.getByTestId("viewer").getAttribute("data-camera");
   return JSON.parse(value ?? "null") as Camera;
+}
+
+/** Images of the 3D view drawn per second while it is turned with the mouse. */
+export async function turnAndCountImages(page: Page): Promise<number> {
+  const box = await page.getByTestId("viewer").boundingBox();
+  if (!box) throw new Error("no viewer");
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.evaluate(() => {
+    const viewer = document.querySelector("[data-testid=viewer]");
+    if (!viewer) throw new Error("no viewer");
+    const images: number[] = [];
+    // One count per drawn image, however many times the camera changed in between.
+    new MutationObserver(() => {
+      requestAnimationFrame((time) => {
+        if (images.at(-1) !== time) images.push(time);
+      });
+    }).observe(viewer, { attributes: true, attributeFilter: ["data-camera"] });
+    Object.assign(window, { images });
+  });
+  await page.keyboard.down("Shift");
+  await page.mouse.move(x, y);
+  await page.mouse.down({ button: "middle" });
+  const start = Date.now();
+  for (let i = 0; Date.now() - start < 2000; i++) {
+    await page.mouse.move(x + 150 * Math.sin(i / 25), y + 40 * Math.sin(i / 40));
+  }
+  const seconds = (Date.now() - start) / 1000;
+  await page.mouse.up({ button: "middle" });
+  await page.keyboard.up("Shift");
+  const count = await page.evaluate(() => (window as unknown as { images: number[] }).images.length);
+  return count / seconds;
 }
 
 export async function open(app: RunningApp, page: Page) {

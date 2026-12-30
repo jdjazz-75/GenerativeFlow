@@ -1,10 +1,16 @@
 /** Rules of 3D navigation, without any rendering. Z is up, lengths are in mm, angles in radians. */
 import { MOUSE } from "three";
 
+import type { Language } from "@/i18n";
+import { formatNumber } from "@/lib/format";
+
 /** What the left button does. The middle button always follows Fusion. */
 export type NavigationMode = "select" | "orbit" | "pan" | "zoom";
 
 export type Direction = readonly [number, number, number];
+
+/** A press that moves less than this is a click. */
+export const CLICK_TOLERANCE_PX = 3;
 
 const LEFT_BUTTON = { select: null, orbit: MOUSE.ROTATE, pan: MOUSE.PAN, zoom: MOUSE.DOLLY } as const;
 
@@ -61,8 +67,10 @@ export const isSamePlacement = (a: GridPlacement, b: GridPlacement) =>
   a.major === b.major && a.x === b.x && a.y === b.y;
 
 /** Numbers written along an axis, around a position. Zero is written once, at the origin. */
-export const graduations = (center: number, major: number) =>
-  Array.from({ length: 15 }, (_, index) => center + (index - 7) * major).filter((value) => value !== 0);
+export const graduations = (center: number, major: number, language: Language) =>
+  Array.from({ length: 15 }, (_, index) => center + (index - 7) * major)
+    .filter((value) => value !== 0)
+    .map((value) => ({ value, text: formatNumber(value, language) }));
 
 const FRONT = -Math.PI / 2;
 
@@ -78,9 +86,12 @@ export function viewAngles([x, y, z]: Direction) {
 export const nearestAngle = (from: number, to: number) =>
   to + Math.round((from - to) / (2 * Math.PI)) * 2 * Math.PI;
 
-/** Distance from which a sphere fits in the view, with a small margin. */
+/** Leaves the navigation bar, at the bottom of the view, out of the part. */
+const FRAMING_MARGIN = 1.2;
+
+/** Distance from which a sphere fits in the view, with a margin. */
 export function framingDistance(radius: number, verticalFovDegrees: number, aspect: number) {
   const halfVertical = (verticalFovDegrees * Math.PI) / 360;
   const halfHorizontal = Math.atan(Math.tan(halfVertical) * aspect);
-  return (radius * 1.05) / Math.sin(Math.min(halfVertical, halfHorizontal));
+  return (radius * FRAMING_MARGIN) / Math.sin(Math.min(halfVertical, halfHorizontal));
 }

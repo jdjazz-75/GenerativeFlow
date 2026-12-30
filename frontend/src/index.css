@@ -20,6 +20,10 @@
   --app-axis-x: #c2342d;
   --app-axis-y: #3c7d22;
   --app-axis-z: #2a62c9;
+  --app-matter: #b8bec6;
+  --app-matter-hover: #8cc0ee;
+  --app-cut: #c99a5b;
+  --app-edge: #2b323a;
 }
 
 :root[data-theme="dark"] {
@@ -41,6 +45,10 @@
   --app-axis-x: #f0746c;
   --app-axis-y: #7fc25f;
   --app-axis-z: #7ba7f5;
+  --app-matter: #b8bec6;
+  --app-matter-hover: #8cc0ee;
+  --app-cut: #c99a5b;
+  --app-edge: #14181c;
 }
 
 @theme inline {
@@ -57,7 +65,6 @@
   --color-obstacle: #d64545;
   --color-support: #7a5cc7;
   --color-load: #e08a1e;
-  --color-matter: #b8bec6;
 }
 
 html,

@@ -55,8 +55,16 @@ def main() -> int:
 
 def _start_or_join(settings: Settings, texts: dict[str, str]) -> int:
     lock = InstanceLock(settings.data_dir)
-    if not lock.acquire():
-        return _join_running_instance(settings, texts)
+    deadline = time.monotonic() + OTHER_INSTANCE_TIMEOUT_S
+    while not lock.acquire():  # the other one may still be starting, or closing
+        if url := find_running_url(settings.data_dir):
+            _say(texts["already_running"].format(url=url))
+            _open_browser(settings, url)
+            return ExitCode.OK
+        if time.monotonic() > deadline:
+            _say(texts["not_answering"])
+            return ExitCode.NOT_ANSWERING
+        time.sleep(0.1)
     try:
         setup_logging(settings.log_dir, "app")
         return _serve(settings, texts, lock)
@@ -66,18 +74,6 @@ def _start_or_join(settings: Settings, texts: dict[str, str]) -> int:
 
 def _say(text: str) -> None:
     print(text, flush=True)
-
-
-def _join_running_instance(settings: Settings, texts: dict[str, str]) -> int:
-    deadline = time.monotonic() + OTHER_INSTANCE_TIMEOUT_S
-    while time.monotonic() < deadline:  # the other one may still be starting
-        if url := find_running_url(settings.data_dir):
-            _say(texts["already_running"].format(url=url))
-            _open_browser(settings, url)
-            return ExitCode.OK
-        time.sleep(0.1)
-    _say(texts["not_answering"])
-    return ExitCode.NOT_ANSWERING
 
 
 def _serve(settings: Settings, texts: dict[str, str], lock: InstanceLock) -> int:

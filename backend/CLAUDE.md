@@ -20,7 +20,9 @@
 - Tout ce qui touche à build123d ou dure plus d'une seconde passe par `app/jobs`, dans le processus de travail.
 - Le moteur signale sa progression par une fonction reçue en paramètre, et consulte de la même façon une demande d'annulation.
 - Nouveau traitement long : une fonction `engine/` qui reçoit un `RunContext` et appelle `ctx.checkpoint(fraction, étape)` plusieurs fois par seconde, une valeur dans `JobKind`, une ligne dans `app/jobs/registry.py`. Sans réponse à une annulation, le processus est arrêté de force après 1,5 s.
-- `app/jobs/registry.py` désigne les fonctions par leur nom : le processus de l'API ne charge jamais le moteur.
+- `app/jobs/registry.py` désigne les fonctions par leur nom : le processus de l'API ne charge jamais le moteur. Le processus de calcul, lui, charge ces modules dès son démarrage, avant la première demande.
+- Un traitement qui produit beaucoup de données les écrit dans un dossier et ne renvoie qu'un résumé : le résultat part chaque seconde vers toutes les pages. Exemple : `engine/geometry/importing.py`.
+- Un résultat à installer dans l'application passe par `on_finish` de `JobManager.submit`, appelé juste avant que la fin du traitement soit visible. Exemple : `app/services/model_store.py`.
 - Erreurs : lever `AppError(code, params, status)`, ou `EngineError(code, params)` dans le moteur. Les codes sont dans la liste fermée `ErrorCode`. Pas de phrase destinée à l'utilisateur côté Python, sauf dans `launcher/messages.py`.
 - Écriture de fichier : `write_atomically` de `app/core/files.py`.
 - Rien dans la console après le démarrage : un clic dans la fenêtre figerait le serveur. Utiliser le journal.
@@ -34,4 +36,4 @@
 - `tests/validation` : comparaison à des solutions connues. Ne jamais élargir une tolérance pour faire passer un test : chercher la cause.
 - Marquer `@pytest.mark.slow` tout test de plus de 2 s.
 - `test_launch.py` démarre la vraie application : l'interface doit être construite.
-- Pièces STEP de test : générées par `tests/fixtures/make_parts.py`.
+- Pièces STEP de test : générées par `tests/fixtures/make_parts.py`, disponibles par la fixture `parts`. Seule exception stockée : `noisy_countersink.step`, un défaut de Fusion impossible à reproduire.

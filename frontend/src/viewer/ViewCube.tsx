@@ -51,6 +51,7 @@ export function ViewCube({ colors, onPress }: ViewCubeProps) {
         onPointerMove={onPointerMove}
         onPointerOut={() => setHovered(null)}
         onPointerDown={onPointerDown}
+        onClick={(event) => event.stopPropagation()} // the part may be behind
       >
         <CubeMaterial colors={colors} hovered={hovered} />
       </mesh>

@@ -28,6 +28,7 @@ export function JobProgress() {
   }
   if (!job || job.id === closedId) return null;
   if (isActive(job)) return <ActiveJob key={job.id} job={job} />;
+  if (job.kind === "import_step" && job.status === "succeeded") return null; // the part is there to see
   return <FinishedJob job={job} onClose={() => setClosedId(job.id)} />;
 }
 
@@ -85,7 +86,8 @@ function FinishedJob({ job, onClose }: { job: Job; onClose: () => void }) {
   return (
     <Ending urgent={job.status === "failed"} icon={<Icon size={14} aria-hidden />} onClose={onClose}>
       {t(`jobs.kinds.${job.kind}`)} · {t(`jobs.status.${job.status}`)}
-      {job.error && <> · {describeError(t, job.error.code, job.error.params)}</>}
+      {/* A failed import is explained over the 3D view, where there is room to say what to do. */}
+      {job.error && job.kind !== "import_step" && <> · {describeError(t, job.error.code, job.error.params)}</>}
     </Ending>
   );
 }

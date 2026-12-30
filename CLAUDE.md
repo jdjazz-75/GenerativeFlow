@@ -27,10 +27,10 @@ backend/
   tests/      unit/, integration/, validation/ (cas de référence), fixtures/
 frontend/src/
   app/        disposition, étapes
-  features/   un dossier par domaine (system, jobs, preferences ; puis model, study, solve, result, export)
-  viewer/     vue 3D
+  features/   un dossier par domaine (system, jobs, preferences, model ; puis study, solve, result, export)
+  viewer/     vue 3D, sélection, plan de coupe
   components/ composants d'interface réutilisables
-  lib/        api/ (client et types générés), engine/ (état du moteur), preferences/, format/
+  lib/        api/ (client et types générés), engine/ (état du moteur), model/ (pièce, sélection), preferences/, format/
   i18n/       fr.json, en.json
 frontend/e2e/ parcours Playwright dans Edge
 prototypes/   preuves de faisabilité, à lire mais jamais à importer
@@ -51,6 +51,7 @@ pytest -m "not slow"                                       # tests rapides
 pytest -m slow                                             # lancement réel et plantages (interface construite)
 pytest tests/validation                                    # cas de référence du moteur (à partir de la 005)
 ruff check . ; ruff format --check . ; mypy app engine     # qualité Python
+python tests\fixtures\make_parts.py DOSSIER                # écrire les pièces STEP d'essai (dans backend/)
 npm run dev                                                # dans frontend/ : port 5173, relaie /api vers 8421
 npm run test | typecheck | lint | build                    # dans frontend/
 npm run gen:api | check:api                                # types de l'API : les générer, vérifier qu'ils sont à jour
@@ -80,11 +81,25 @@ Développement :
 - **Tests de lancement et parcours e2e** : jamais pendant `npm run build`, qui vide `frontend/dist`. Jamais les deux à la fois : ils utilisent les mêmes ports.
 - **Après une fusion ou un changement de branche** : les dates des fichiers changent, et `start.bat` peut demander `install.bat`. C'est normal.
 - **Port occupé** : Windows laisse ouvrir `127.0.0.1:port` même si un autre logiciel écoute sur `0.0.0.0:port`. Passer par `app/launcher/ports.py`.
+- **Remplacer un fichier** : Windows refuse tant qu'un autre programme le lit (second lancement, antivirus). Passer par `write_atomically`, qui réessaie.
 - **Couverture** : le code exécuté dans le processus de calcul n'est pas mesuré. Tester `engine/` directement.
 - **TypeScript** : rester en 5.9. `openapi-typescript` 7 et `typescript-eslint` 8 refusent la version 7.
 - **jsdom** : rester en 29. Les versions 30 et 31 refusent Node 22.17.
 
-Moteur, constatés dans les prototypes :
+Noyau CAO (build123d, OpenCASCADE), constatés dans la feature 002 :
+
+- **Fichier abîmé** : `import_step` ne lève aucune erreur, il rend une pièce vide. Passer par `read_step`, qui contrôle le fichier avant. Interroger un fichier mal lu fait planter le processus.
+- **Lecture sans fin** : le noyau peut boucler sur un fichier qui définit deux fois le même numéro. `read_step` le refuse avant.
+- **Mesures fausses** : un fichier un peu abîmé peut donner un solide fermé au volume faux, sans erreur. `importing.py` compare l'aire exacte de chaque face à celle de ses triangles, et refuse un maillage ouvert.
+- **Console** : le noyau y écrit ses erreurs, et un clic dans la fenêtre le bloquerait. Appeler `silence_kernel` avant tout usage.
+- **Face sans triangle** : le mailleur abandonne parfois une face sans le dire. L'algorithme Delabella le fait sur des plans, celui par défaut sur des cônes de Fusion. Passer par `tessellation.py`, qui contrôle et refait.
+- **Dimensions** : les mesurer avant le maillage. Après, le noyau mesure les triangles.
+- **Validité** : son contrôle refuse des pièces parfaitement utilisables. Regarder plutôt si les coques sont fermées, et si le volume n'est pas négligeable devant l'aire.
+- **Durée** : créer une surface (`BRepGProp_Face`) parcourt toutes les arêtes de la face. Une fois par face, jamais une fois par arête : 20 ms au lieu de 1 s pour 490 faces.
+- **Plusieurs cœurs** : le noyau prend tous les fils du PC. Appeler `limit_kernel_threads` avant un traitement parallèle.
+- **Agrandir** : agrandir le solide, pas son maillage, sinon l'écart de 0,05 mm grandit aussi.
+
+Calcul, constatés dans les prototypes :
 
 - **Fixations** : ressorts raides, pas d'élimination de degrés de liberté, sinon les petits perçages disparaissent des grilles grossières.
 - **Marching cubes** : passer de `[z, y, x]` à `(x, y, z)` retourne les triangles. Vérifier que le volume est positif.

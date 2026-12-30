@@ -4,11 +4,17 @@ from fastapi import Depends, Request
 
 from app.core.config import Settings
 from app.jobs.manager import JobManager
+from app.services.model_store import ModelStore
 
 
 def _jobs(request: Request) -> JobManager:
     manager: JobManager = request.app.state.jobs
     return manager
+
+
+def _model(request: Request) -> ModelStore:
+    store: ModelStore = request.app.state.model
+    return store
 
 
 def _settings(request: Request) -> Settings:
@@ -21,5 +27,6 @@ def _instance_id(request: Request) -> str:
 
 
 Jobs = Annotated[JobManager, Depends(_jobs)]
+Model = Annotated[ModelStore, Depends(_model)]
 AppSettings = Annotated[Settings, Depends(_settings)]
 InstanceId = Annotated[str, Depends(_instance_id)]

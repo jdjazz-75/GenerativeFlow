@@ -7,4 +7,7 @@ from collections.abc import Mapping
 
 from app.schemas.jobs import JobKind
 
-JOBS: Mapping[str, str] = {JobKind.DEMO: "engine.demo:countdown"}
+JOBS: Mapping[str, str] = {
+    JobKind.DEMO: "engine.demo:countdown",
+    JobKind.IMPORT_STEP: "engine.geometry.importing:import_step",
+}

@@ -8,9 +8,17 @@ export type SystemInfo = components["schemas"]["SystemInfo"];
 export type Preferences = components["schemas"]["Preferences"];
 export type PanelLayout = components["schemas"]["PanelLayout"];
 export type ErrorInfo = components["schemas"]["ErrorInfo"];
+export type ModelState = components["schemas"]["ModelState"];
+export type Part = components["schemas"]["Part"];
+export type SolidChoice = components["schemas"]["SolidChoice"];
+export type SolidCandidate = components["schemas"]["SolidCandidate"];
+export type Face = components["schemas"]["Face"];
+export type Hole = components["schemas"]["Hole"];
+export type MeshRange = components["schemas"]["MeshRange"];
+type UnitCorrection = components["schemas"]["UnitCorrection"];
 
-/** Codes sent by the engine, plus the one the browser finds out by itself. */
-export type ErrorCode = ErrorInfo["code"] | "engine_unreachable";
+/** Codes sent by the engine, plus those the browser finds out by itself. */
+export type ErrorCode = ErrorInfo["code"] | "engine_unreachable" | "file_unreadable" | "several_files";
 
 export class ApiError extends Error {
   constructor(
@@ -38,7 +46,7 @@ async function call<T>(request: Promise<{ data?: T; error?: unknown }>): Promise
 }
 
 export const api = {
-  startJob: (kind: Job["kind"]) => call(http.POST("/api/jobs", { body: { kind } })),
+  startJob: (kind: components["schemas"]["JobRequest"]["kind"]) => call(http.POST("/api/jobs", { body: { kind } })),
   cancelJob: (id: string) => call(http.POST("/api/jobs/{job_id}/cancel", { params: { path: { job_id: id } } })),
   systemInfo: () => call(http.GET("/api/system")),
   openLogs: () => call(http.POST("/api/system/open-logs")),
@@ -47,4 +55,30 @@ export const api = {
   /** `keepalive` lets the request finish when the page is being closed. */
   savePreferences: (preferences: Preferences) =>
     call(http.PUT("/api/preferences", { body: preferences, keepalive: true })),
+  // The client turns the fixed-length lists of the schema into plain ones.
+  readModel: () => call(http.GET("/api/model")) as Promise<ModelState>,
+  importFile: async (file: File) => {
+    try {
+      await file.slice(0, 1).arrayBuffer();
+    } catch {
+      throw new ApiError("file_unreadable"); // moved or locked: sending it would look like a stopped engine
+    }
+    return call(
+      http.POST("/api/model/import", {
+        params: { query: { file_name: file.name } },
+        body: file as unknown as string, // the generated types have no word for a raw file
+        bodySerializer: (body) => body,
+        headers: { "content-type": "application/octet-stream" },
+      }),
+    );
+  },
+  chooseSolid: (choiceId: string, index: number) =>
+    call(http.POST("/api/model/solid", { body: { choice_id: choiceId, index } })),
+  dropChoice: () => call(http.DELETE("/api/model/choice")),
+  correctUnit: (partId: string, unit: UnitCorrection["unit"]) =>
+    call(http.POST("/api/model/unit", { body: { part_id: partId, unit } })),
+  loadMesh: (id: string) =>
+    call(
+      http.GET("/api/model/meshes/{mesh_id}", { params: { path: { mesh_id: id } }, parseAs: "arrayBuffer" }),
+    ),
 };

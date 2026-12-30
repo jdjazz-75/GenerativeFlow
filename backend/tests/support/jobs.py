@@ -4,6 +4,7 @@ import hashlib
 import os
 import threading
 import time
+from pathlib import Path
 from typing import Any
 
 from engine.progress import EngineError, RunContext
@@ -91,3 +92,17 @@ def busy(ctx: RunContext) -> dict[str, Any]:
 def scenario(ctx: RunContext, name: str = "quick") -> dict[str, Any]:
     """Runs another function of this file, so that one server can chain several of them."""
     return dict(globals()[name](ctx))
+
+
+def scripted_import(ctx: RunContext, folder: str, **options: Any) -> dict[str, Any]:
+    """The real import, unless the file holds the name of another behaviour."""
+    from engine.geometry.importing import SOURCE_FILE, import_step  # slow to load: only when needed
+
+    match (Path(folder) / SOURCE_FILE).read_bytes()[:10]:
+        case b"slow":
+            return slow(ctx)
+        case b"crashing":
+            return crashing(ctx)
+        case b"nothing":
+            return {"outcome": "part"}
+    return import_step(ctx, folder, **options)

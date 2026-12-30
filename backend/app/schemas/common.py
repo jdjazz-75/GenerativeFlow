@@ -14,6 +14,12 @@ class ErrorCode(StrEnum):
     INVALID_REQUEST = "invalid_request"
     NOT_FOUND = "not_found"
     INTERNAL_ERROR = "internal_error"
+    UNSUPPORTED_FORMAT = "unsupported_format"
+    MESH_FORMAT = "mesh_format"
+    FILE_TOO_LARGE = "file_too_large"
+    STEP_UNREADABLE = "step_unreadable"
+    NO_CLOSED_SOLID = "no_closed_solid"
+    MODEL_CHANGED = "model_changed"
 
 
 class ErrorInfo(BaseModel):

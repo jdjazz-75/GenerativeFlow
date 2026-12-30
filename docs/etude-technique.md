@@ -61,6 +61,21 @@ L'ensemble côté Python a été installé dans un seul environnement, sans conf
 | STEP allégé | Solide valide, volume relu à 0,1 % près |
 | Mémoire | 0,5 Go pour 1 million de voxels (cas simple) |
 
+## Import et affichage
+
+Mesuré le 30 décembre 2026 dans l'application, avec la feature 002.
+
+| Mesure | Résultat |
+|---|---|
+| Import d'une pièce de 200 faces, jusqu'à l'affichage | 0,6 s |
+| Import d'une pièce de 490 faces | 1,8 s |
+| Import d'une pièce de 2 031 faces | 16 s |
+| Écart entre l'affichage et la géométrie exacte | moins de 0,05 mm |
+| Vue 3D avec 500 000 triangles, plan de coupe compris | 60 images/s |
+| Surbrillance sous le curseur | 34 ms au pire |
+
+Le noyau OpenCASCADE est le point délicat : il lit bien les fichiers de Fusion, mais échoue souvent sans rien dire (fichier abîmé rendu vide, face sans triangle). Le code contrôle donc chaque étape. Les pièges sont listés dans [CLAUDE.md](../CLAUDE.md), les choix dans la [recherche de la feature 002](../specs/002-import-step-visualisation/research.md).
+
 ## Durées de calcul à attendre
 
 Pièce de test, 2 cas de charge, 50 étapes, avec le prototype non optimisé :
@@ -100,6 +115,7 @@ Moteur Python pur (engine/)
 | Reconstruction exacte de zones conservées complexes | Moyenne | Prototype limité aux cylindres dans l'axe ; à généraliser dans la feature 007 |
 | STEP allégé peu pratique dans Fusion | Moyenne | **À essayer tôt** : non testé dans Fusion à ce jour |
 | Résistances de matières approximatives | Moyenne | Valeurs modifiables, à recaler sur la fiche du filament ou un essai |
+| Noyau CAO qui échoue sans le dire | Moyenne | Contrôles à la lecture et au maillage, processus séparé ; essayer tôt de vraies pièces de Fusion |
 | Outils frontend très récents | Faible | TypeScript figé en 5.9, versions verrouillées |
 
 ## Limites assumées

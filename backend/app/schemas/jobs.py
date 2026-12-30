@@ -1,5 +1,5 @@
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -8,12 +8,16 @@ from app.schemas.common import ErrorInfo
 
 class JobKind(StrEnum):
     DEMO = "demo"
+    IMPORT_STEP = "import_step"
 
 
 class JobStage(StrEnum):
     """Closed list, like the error codes: the frontend must translate every value."""
 
     COUNTING = "counting"
+    READING = "reading"
+    ANALYSING = "analysing"
+    MESHING = "meshing"
 
 
 class JobStatus(StrEnum):
@@ -29,7 +33,8 @@ FINAL_STATUSES = frozenset({JobStatus.SUCCEEDED, JobStatus.CANCELLED, JobStatus.
 
 
 class JobRequest(BaseModel):
-    kind: JobKind
+    kind: Literal[JobKind.DEMO]
+    """The other jobs need parameters: each has its own address."""
 
 
 class Job(BaseModel, frozen=True):
@@ -51,3 +56,5 @@ class EngineEvent(BaseModel):
 
     instance_id: str
     job: Job | None
+    model_revision: int
+    """Changes with the part, or with the choice of a solid: time to read them again."""

@@ -26,6 +26,13 @@ export const usePreferences = create<PreferencesState>()((set) => ({
   change: (changes) => set((state) => ({ preferences: { ...state.preferences, ...changes }, unsaved: true })),
 }));
 
+/** For a tool whose settings are in this panel. */
+export function expandPanel(side: "left" | "right") {
+  const panel = `${side}_panel` as const;
+  const { preferences, change } = usePreferences.getState();
+  if (preferences[panel].collapsed) change({ [panel]: { ...preferences[panel], collapsed: false } });
+}
+
 export function usePanelLayout(side: "left" | "right") {
   const panel = `${side}_panel` as const;
   const layout = usePreferences((state) => state.preferences[panel]);

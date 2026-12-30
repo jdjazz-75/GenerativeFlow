@@ -16,7 +16,7 @@ export function TestEngineButton() {
   return (
     <>
       <p className="mb-2 text-muted">{t("jobs.test.help")}</p>
-      <Button blocked={engineBlock ?? (busy ? t("jobs.test.busy") : undefined)} onClick={() => start.mutate()}>
+      <Button blocked={engineBlock ?? (busy ? t("jobs.busy") : undefined)} onClick={() => start.mutate()}>
         {t("jobs.test.action")}
       </Button>
       {start.error && (

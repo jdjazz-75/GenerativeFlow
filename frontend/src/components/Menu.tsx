@@ -1,7 +1,8 @@
 import { Check, type LucideIcon } from "lucide-react";
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { IconButton } from "./Button";
+import { handleMenuKey } from "./menuKeys";
 
 interface MenuProps {
   icon: LucideIcon;
@@ -26,22 +27,6 @@ export function Menu({ icon, label, title, options }: MenuProps) {
     setOpen(false);
     root.current?.querySelector("button")?.focus();
   };
-  const onKeyDown = (event: KeyboardEvent) => {
-    const all = items();
-    const focused = all.indexOf(document.activeElement as HTMLElement);
-    const targets: Record<string, number> = {
-      ArrowDown: focused + 1,
-      ArrowUp: focused - 1,
-      Home: 0,
-      End: all.length - 1,
-    };
-    const target = targets[event.key];
-    if (event.key === "Escape") close();
-    else if (target !== undefined) all.at(target % all.length)?.focus();
-    else return;
-    event.preventDefault();
-    event.stopPropagation(); // Escape would also leave the current tool
-  };
 
   return (
     <div
@@ -55,7 +40,7 @@ export function Menu({ icon, label, title, options }: MenuProps) {
           role="menu"
           aria-labelledby={titleId}
           tabIndex={-1}
-          onKeyDown={onKeyDown}
+          onKeyDown={(event) => handleMenuKey(event, items(), close)}
           className="absolute top-full right-0 z-40 mt-1 min-w-44 rounded-md border border-line bg-surface p-1 shadow-md outline-none"
         >
           <div id={titleId} className="px-2 py-1 text-xs font-semibold text-muted">

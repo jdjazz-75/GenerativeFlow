@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { expect, open, readCamera, test } from "./fixtures";
+import { expect, open, readCamera, test, turnAndCountImages } from "./fixtures";
 
 const status = (page: Page) => page.getByRole("region", { name: "État", exact: true });
 const progress = (page: Page) => page.getByRole("progressbar", { name: "Test du moteur" });
@@ -12,38 +12,6 @@ async function startTest(page: Page) {
   await page.getByRole("button", { name: "À propos" }).click();
   await testButton(page).click();
   await expect(progress(page)).toBeVisible();
-}
-
-/** Images of the 3D view drawn per second while it is turned with the mouse. */
-async function turnAndCountImages(page: Page): Promise<number> {
-  const box = await page.getByTestId("viewer").boundingBox();
-  if (!box) throw new Error("no viewer");
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
-  await page.evaluate(() => {
-    const viewer = document.querySelector("[data-testid=viewer]");
-    if (!viewer) throw new Error("no viewer");
-    const images: number[] = [];
-    // One count per drawn image, however many times the camera changed in between.
-    new MutationObserver(() => {
-      requestAnimationFrame((time) => {
-        if (images.at(-1) !== time) images.push(time);
-      });
-    }).observe(viewer, { attributes: true, attributeFilter: ["data-camera"] });
-    Object.assign(window, { images });
-  });
-  await page.keyboard.down("Shift");
-  await page.mouse.move(x, y);
-  await page.mouse.down({ button: "middle" });
-  const start = Date.now();
-  for (let i = 0; Date.now() - start < 2000; i++) {
-    await page.mouse.move(x + 150 * Math.sin(i / 25), y + 40 * Math.sin(i / 40));
-  }
-  const seconds = (Date.now() - start) / 1000;
-  await page.mouse.up({ button: "middle" });
-  await page.keyboard.up("Shift");
-  const count = await page.evaluate(() => (window as unknown as { images: number[] }).images.length);
-  return count / seconds;
 }
 
 test("a test of the engine is followed to its end, from any tab, in a fluid interface", async ({ app, home }) => {

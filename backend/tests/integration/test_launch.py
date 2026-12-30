@@ -6,11 +6,14 @@ import socket
 import subprocess
 import sys
 import time
+from contextlib import suppress
 from pathlib import Path
 
 import httpx
 import psutil
 import pytest
+
+from app.launcher.instance import InstanceLock
 
 pytestmark = pytest.mark.slow
 
@@ -63,8 +66,12 @@ def launcher(tmp_path):
     launcher = Launcher(tmp_path / "données de test")
     yield launcher
     for process in launcher.processes:
+        members = []
         if process.poll() is None:
-            for member in launcher.tree(process):
+            with suppress(psutil.NoSuchProcess):  # a second launch may be ending by itself right now
+                members = launcher.tree(process)
+        for member in members:
+            with suppress(psutil.NoSuchProcess):  # the worker stops as soon as its parent does
                 member.kill()
         process.wait(10)
         process.stdout.close()
@@ -125,6 +132,16 @@ def test_two_simultaneous_launches_start_one_server(launcher):
     assert [p.poll() for p in processes].count(None) == 1
     assert [p.poll() for p in processes].count(0) == 1
     assert httpx.get(f"{url}/api/health").status_code == 200
+
+
+def test_starts_once_the_previous_one_has_finished_closing(launcher):
+    launcher.data_dir.mkdir()
+    closing = InstanceLock(launcher.data_dir)  # its window is closed, but Windows is not done with it
+    assert closing.acquire()
+    launcher.start()
+    time.sleep(1.5)
+    closing.release()
+    launcher.wait_ready(timeout=5)
 
 
 def test_falls_back_when_the_usual_port_is_taken(launcher):

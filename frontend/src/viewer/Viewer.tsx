@@ -12,13 +12,18 @@ import { CameraController, type CameraView } from "./cameraController";
 import { GroundGrid } from "./GroundGrid";
 import { gridPlacement, isSamePlacement } from "./navigation";
 import { NavigationBar } from "./NavigationBar";
+import { PartView } from "./PartView";
+import { usePick } from "./pickStore";
 import { type ThemeColors, useThemeColors } from "./themeColors";
+import { type ShownPart, useShownPart } from "./useShownPart";
 import { ViewCube } from "./ViewCube";
 import { useViewer } from "./viewerStore";
 import { isWebGlAvailable } from "./webgl";
 
 const CUBE_MARGIN = 64;
 const TRIAD_MARGIN = 56;
+/** Both are for the section plane, and off by default. */
+const GRAPHICS = { stencil: true, localClippingEnabled: true };
 
 export function Viewer() {
   const { t } = useTranslation();
@@ -27,6 +32,12 @@ export function Viewer() {
   const controller = useViewer((state) => state.controller);
   const mode = useViewer((state) => state.mode);
   const [lost, setLost] = useState(false);
+  const part = useShownPart();
+  const onMissed = (event: MouseEvent) => {
+    // Also called for the right button. With Ctrl, the user aims at something to add.
+    const isPlainClick = event.type === "click" && !event.ctrlKey;
+    if (isPlainClick && mode === "select" && !part?.isChoice) usePick.getState().clear();
+  };
 
   if (!available) {
     return (
@@ -40,11 +51,20 @@ export function Viewer() {
       ref={container}
       data-testid="viewer"
       data-mode={mode}
+      data-part={part?.id}
       className="viewer relative h-full overflow-hidden"
     >
       {/* By default, the view waits until the edge of a panel stops moving before it follows. */}
-      <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: 35 }} resize={{ debounce: 0 }}>
-        <Scene container={container} />
+      <Canvas
+        frameloop="demand"
+        dpr={[1, 2]}
+        gl={GRAPHICS}
+        camera={{ fov: 35 }}
+        resize={{ debounce: 0 }}
+        raycaster={{ firstHitOnly: true }}
+        onPointerMissed={onMissed}
+      >
+        <Scene container={container} part={part} />
         <ContextWatch onChange={setLost} />
       </Canvas>
       {lost && (
@@ -60,7 +80,12 @@ export function Viewer() {
   );
 }
 
-function Scene({ container }: { container: React.RefObject<HTMLDivElement | null> }) {
+interface SceneProps {
+  container: React.RefObject<HTMLDivElement | null>;
+  part: ShownPart | null;
+}
+
+function Scene({ container, part }: SceneProps) {
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   const element = useThree((state) => state.gl.domElement);
   const invalidate = useThree((state) => state.invalidate);
@@ -91,6 +116,7 @@ function Scene({ container }: { container: React.RefObject<HTMLDivElement | null
 
   return (
     <>
+      {part && <PartView part={part} colors={colors} />}
       {showGrid && <GroundGrid placement={placement} colors={colors} />}
       <Hud>
         <Corners camera={camera} colors={colors} />

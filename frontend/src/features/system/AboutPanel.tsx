@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/Button";
+import { Facts } from "@/components/Facts";
+import { Section } from "@/components/Section";
 import { SidePanel } from "@/components/SidePanel";
 import type { Language } from "@/i18n";
 import { api, type SystemInfo } from "@/lib/api/client";
@@ -51,29 +53,15 @@ export function AboutPanel({ onClose, children }: AboutPanelProps) {
 
 function SystemDetails({ info }: { info: SystemInfo }) {
   const { t, i18n } = useTranslation();
-  const rows = {
-    version: info.version,
-    cpu: info.cpu_name,
-    memory: t("about.memory_value", { size: formatNumber(info.memory_gb, i18n.language as Language) }),
-    threads: t("about.threads_value", { used: info.cpu_threads_used, total: info.cpu_threads }),
+  const facts = {
+    [t("about.version")]: info.version,
+    [t("about.cpu")]: info.cpu_name,
+    [t("about.memory")]: t("about.memory_value", { size: formatNumber(info.memory_gb, i18n.language as Language) }),
+    [t("about.threads")]: t("about.threads_value", { used: info.cpu_threads_used, total: info.cpu_threads }),
   };
   return (
-    <dl className="mt-2 space-y-2 select-text">
-      {(Object.keys(rows) as (keyof typeof rows)[]).map((row) => (
-        <div key={row}>
-          <dt className="text-xs text-muted">{t(`about.${row}`)}</dt>
-          <dd>{rows[row]}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mt-4 border-t border-line pt-3">
-      <h3 className="mb-1 font-semibold">{title}</h3>
-      {children}
-    </section>
+    <div className="mt-2">
+      <Facts facts={facts} />
+    </div>
   );
 }

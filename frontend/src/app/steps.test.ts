@@ -8,6 +8,12 @@ describe("steps", () => {
   });
 
   it("only open the model step while there is no project content", () => {
-    expect(STEPS.filter((step) => blockedStepReason(step) === null)).toEqual(["model"]);
+    expect(STEPS.filter((step) => blockedStepReason(step, false) === null)).toEqual(["model"]);
+    expect(blockedStepReason("study", false)).toBe("study");
+  });
+
+  it("do not ask for a model that is already there", () => {
+    expect(blockedStepReason("study", true)).toBe("coming");
+    expect(blockedStepReason("solve", true)).toBe("solve");
   });
 });

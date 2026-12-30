@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 import { cubeTurn } from "./cubeShape";
 import {
+  CLICK_TOLERANCE_PX,
   createDoublePressDetector,
   type Direction,
   framingDistance,
@@ -21,10 +22,10 @@ export interface CameraView {
 
 const HOME_DIRECTION: Direction = [1, -1, 0.9];
 const MOVE_DURATION_MS = 300;
+/** Framed while nothing is imported. */
+const EMPTY_SPACE = new Sphere(new Vector3(), 110);
 /** Looking exactly along Z would leave the horizontal direction undefined. */
 const MIN_POLAR = 1e-3;
-/** A press on the view cube that moves less than this is a click. */
-const CLICK_TOLERANCE_PX = 3;
 
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 const mix = (from: number, to: number, t: number) => from + (to - from) * t;
@@ -33,7 +34,7 @@ const mix = (from: number, to: number, t: number) => from + (to - from) * t;
 export class CameraController {
   private readonly controls: OrbitControls;
   private readonly middlePresses = createDoublePressDetector();
-  private readonly content = new Sphere(new Vector3(), 110);
+  private content = EMPTY_SPACE;
   private move: { from: CameraView; to: CameraView; start: number | null } | null = null;
   private readonly disposal = new AbortController();
 
@@ -47,8 +48,7 @@ export class CameraController {
     this.controls = new OrbitControls(camera, element);
     this.controls.enableDamping = false;
     this.controls.zoomToCursor = true;
-    this.controls.minDistance = 2;
-    this.controls.maxDistance = 20_000;
+    this.setContent(null);
     this.setMode("select");
     this.apply(this.framed(viewAngles(HOME_DIRECTION)));
     this.controls.addEventListener("start", this.stopMove);
@@ -68,6 +68,13 @@ export class CameraController {
 
   setMode(mode: NavigationMode) {
     this.controls.mouseButtons = mouseButtonsFor(mode);
+  }
+
+  /** What there is to frame, or null. The zoom limits follow, for parts from 0.1 mm to 10 m. */
+  setContent(content: Sphere | null) {
+    this.content = content ?? EMPTY_SPACE;
+    this.controls.minDistance = Math.min(2, this.content.radius / 50);
+    this.controls.maxDistance = Math.max(20_000, this.content.radius * 20);
   }
 
   /** Frame everything without changing the orientation. */

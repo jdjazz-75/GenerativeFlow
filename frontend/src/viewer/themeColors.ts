@@ -11,6 +11,10 @@ const NAMES = [
   "axis-x",
   "axis-y",
   "axis-z",
+  "matter",
+  "matter-hover",
+  "cut",
+  "edge",
 ] as const;
 
 export type ThemeColors = Record<(typeof NAMES)[number], string>;
