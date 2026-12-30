@@ -5,6 +5,7 @@ import { basename, join } from "node:path";
 
 import type { Locator, Page } from "@playwright/test";
 
+import type { ModelState } from "../src/lib/api/client";
 import { BACKEND, expect, PYTHON, readCamera, test as base } from "./fixtures";
 
 /** The STEP files of the engine tests, written once per worker. */
@@ -29,7 +30,11 @@ export const chooseFile = (page: Page, path: string) => page.getByTestId("step-f
 
 /** Import a file with the button, and wait until the view shows something new. */
 export async function importPart(page: Page, path: string) {
-  const previous = await viewer(page).getAttribute("data-part");
+  // The part of the previous test may still be on its way to a page that has just opened.
+  const answer = await page.request.get(new URL("/api/model", page.url()).href);
+  const { part, choice } = (await answer.json()) as ModelState;
+  const previous = (choice ?? part)?.id ?? null;
+  if (previous !== null) await expect(viewer(page)).toHaveAttribute("data-part", previous);
   await chooseFile(page, path);
   await expect(viewer(page)).toHaveAttribute("data-part", /./, { timeout: 15_000 });
   if (previous !== null) await expect(viewer(page)).not.toHaveAttribute("data-part", previous, { timeout: 15_000 });

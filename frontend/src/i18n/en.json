@@ -230,6 +230,14 @@
       "hole": "Hole {{number}}",
       "expand": "Show the {{diameter}} mm holes",
       "collapse": "Hide the {{diameter}} mm holes"
+    },
+    "section": {
+      "title": "Section plane",
+      "hint": "See inside the part",
+      "blocked": "Import a part first.",
+      "axis": "Axis",
+      "position": "Position",
+      "flip": "Flip side"
     }
   }
 }

@@ -28,7 +28,7 @@ export function App() {
       <AppBar aboutOpen={aboutOpen} onToggleAbout={() => setAboutOpen(!aboutOpen)} />
       <EngineBanner />
       <StepTabs active="model" />
-      <Ribbon />
+      <Ribbon onToolOpened={() => setAboutOpen(false)} />
       <div className="flex min-h-0 flex-1">
         <BrowserPanel />
         <section aria-label={t("layout.viewer")} className="relative min-w-0 flex-1">

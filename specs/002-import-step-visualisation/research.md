@@ -47,6 +47,7 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 - **Volume affiché** : intégrale exacte du solide, jamais celle du maillage.
 - **Positions** : simple précision, relatives au centre de la pièce, lui-même transmis en double précision. Une pièce loin de l'origine reste nette.
 - **Durée totale** pour 490 faces, de l'envoi du fichier à l'affichage, moteur tout juste relancé : 3,9 s. Pour 200 faces : 2,9 s, puis 1,6 s pour les imports suivants.
+- **Marge faible** : plus tard le même jour, avec le même moteur, 5,4 s et 3,4 s. Tout le PC était environ 40 % plus lent, sans cause trouvée. La limite de 5 s (SC-002) est alors dépassée pour 490 faces ; à revoir en T046.
 
 ## R6. Numéro et signature des faces
 
@@ -110,6 +111,11 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 - **Décision** : plan de découpe de three.js, et matière tranchée dessinée grâce au tampon « stencil » : les faces arrière ajoutent 1, les faces avant retirent 1, le plan est peint où il reste quelque chose.
 - **Pourquoi** : le maillage est étanche, condition de cette méthode. Rien à recalculer quand le plan bouge.
 - **Sélection** : les impacts du côté masqué sont ignorés. Si le premier impact visible est l'arrière d'une face, le curseur est sur la matière tranchée : rien n'est désigné.
+- **Plan posé sur une face** : le plan réel est décalé de 1/100 000 de la pièce vers le côté masqué, et la face reste entière. Sans décalage, des milliers de pixels scintillent. À 1/1 000 000, les défauts réapparaissent de loin. À 1/10 000, une coupe au ras d'un perçage l'ouvre d'une fente visible.
+- **Côté masqué** : celui de la caméra, à l'activation et à chaque changement d'axe, pour voir tout de suite l'intérieur.
+- **Positions** : de 200 à 2 000 crans selon la taille, en nombres ronds, et les deux bouts exacts de la pièce.
+- **Réglages** : dans le panneau Propriétés, entre la pièce et la sélection, car on sélectionne pendant que le plan est actif. Une autre pièce repart entière.
+- **Mesuré** avec 500 000 triangles : 60 images/s en tournant la vue, plan déplacé en 33 ms, 35 ms au pire.
 - **Écarté** : découpe du maillage par le moteur, avec un aller-retour à chaque mouvement.
 
 ## R15. Cadrage

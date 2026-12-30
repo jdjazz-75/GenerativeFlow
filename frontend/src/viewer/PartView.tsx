@@ -8,9 +8,14 @@ import { afterClick, type Faces, wholeItem } from "@/lib/model/selection";
 import { CLICK_TOLERANCE_PX } from "./navigation";
 import { useHovered, usePick, useSelected } from "./pickStore";
 import { rangeOfTriangle } from "./ranges";
+import { clippingPlane, sectionRaycast, useSectionOf } from "./section";
+import { SectionPlane } from "./SectionPlane";
 import type { ThemeColors } from "./themeColors";
 import type { ShownPart } from "./useShownPart";
 import { useViewer } from "./viewerStore";
+
+/** Compared with the part. Ten times less is lost in single precision; ten times more opens a hole that is only touched. */
+const SECTION_MARGIN = 1e-5;
 
 /** The imported part, or the solids to choose from. */
 export function PartView({ part, colors }: { part: ShownPart; colors: ThemeColors }) {
@@ -24,6 +29,13 @@ export function PartView({ part, colors }: { part: ShownPart; colors: ThemeColor
     const chosen = new Color(colors.accent);
     return { matter: new Color(colors.matter), under, chosen, both: chosen.clone().lerp(under, 0.4) };
   }, [colors]);
+  const section = useSectionOf(id);
+  const plane = useMemo(
+    () => section && clippingPlane(section, SECTION_MARGIN * geometry.sphere.radius),
+    [section, geometry],
+  );
+  const raycast = useMemo(() => (plane ? sectionRaycast(plane) : acceleratedRaycast), [plane]);
+  const clippingPlanes = plane && [plane];
 
   useFraming(part);
   useLayoutEffect(() => {
@@ -35,7 +47,7 @@ export function PartView({ part, colors }: { part: ShownPart; colors: ThemeColor
     invalidate();
   }, [geometry, palette, hovered, selected, invalidate]);
 
-  /** The face, hole or solid under the mouse. */
+  /** The face, hole or solid under the mouse. Nothing on the matter cut by the section plane. */
   const itemUnderMouse = ({ faceIndex }: ThreeEvent<MouseEvent>): Faces => {
     const range = typeof faceIndex === "number" ? rangeOfTriangle(geometry.ranges, faceIndex) : null;
     return range === null ? [] : wholeItem(holes, range);
@@ -48,35 +60,38 @@ export function PartView({ part, colors }: { part: ShownPart; colors: ThemeColor
     },
     onPointerOut: () => usePick.getState().hover(id, []),
     onClick: (event: ThreeEvent<MouseEvent>) => {
-      if (event.delta > CLICK_TOLERANCE_PX || !isSelecting()) return;
-      usePick.getState().select(id, afterClick(selected, itemUnderMouse(event), event.ctrlKey && !isChoice));
+      const item = itemUnderMouse(event);
+      if (event.delta > CLICK_TOLERANCE_PX || !isSelecting() || item.length === 0) return;
+      usePick.getState().select(id, afterClick(selected, item, event.ctrlKey && !isChoice));
     },
   };
   const transparent = displayMode === "transparent";
   return (
     <>
       <group position={origin}>
-        <mesh geometry={geometry.surface} raycast={acceleratedRaycast} {...picking}>
+        <mesh geometry={geometry.surface} raycast={raycast} {...picking}>
           <meshStandardMaterial
-            key={displayMode} // three.js compiles some of these settings into the material
+            key={`${displayMode} ${plane !== null}`} // three.js compiles some of these settings into the material
             vertexColors
             roughness={0.75}
             metalness={0}
             transparent={transparent}
             opacity={transparent ? 0.35 : 1}
             depthWrite={!transparent}
-            side={transparent ? DoubleSide : FrontSide}
-            polygonOffset // leaves room for the edges, which lie exactly on the surface
+            side={transparent || plane ? DoubleSide : FrontSide}
+            clippingPlanes={clippingPlanes}
+            polygonOffset={!transparent} // leaves room for the edges, which lie exactly on the surface
             polygonOffsetFactor={1}
             polygonOffsetUnits={1}
           />
         </mesh>
         {displayMode !== "shaded" && (
           <lineSegments geometry={geometry.edges} raycast={ignorePointer}>
-            <lineBasicMaterial color={colors.edge} toneMapped={false} />
+            <lineBasicMaterial color={colors.edge} toneMapped={false} clippingPlanes={clippingPlanes} />
           </lineSegments>
         )}
       </group>
+      {plane && <SectionPlane part={part} plane={plane} color={colors.cut} transparent={transparent} />}
       {/* Outside the group: a light shines towards the origin of the world, not of the part. */}
       <Headlight />
     </>

@@ -22,6 +22,8 @@ import { isWebGlAvailable } from "./webgl";
 
 const CUBE_MARGIN = 64;
 const TRIAD_MARGIN = 56;
+/** Both are for the section plane, and off by default. */
+const GRAPHICS = { stencil: true, localClippingEnabled: true };
 
 export function Viewer() {
   const { t } = useTranslation();
@@ -56,6 +58,7 @@ export function Viewer() {
       <Canvas
         frameloop="demand"
         dpr={[1, 2]}
+        gl={GRAPHICS}
         camera={{ fov: 35 }}
         resize={{ debounce: 0 }}
         raycaster={{ firstHitOnly: true }}

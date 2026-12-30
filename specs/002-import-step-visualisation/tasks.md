@@ -105,13 +105,13 @@
 
 ### Tests
 
-- [ ] T036 [P] [US3] Tests Vitest dans `frontend/src/viewer/section.test.ts` : étendue par axe, plan et côté, impact masqué écarté, clic sur la matière tranchée sans effet
-- [ ] T037 [P] [US3] Parcours Playwright dans `frontend/e2e/section.spec.ts` : activer, changer d'axe, déplacer, inverser, sélectionner le fond du perçage borgne, désactiver, mesures inchangées
+- [X] T036 [P] [US3] Tests Vitest dans `frontend/src/viewer/section.test.ts` : étendue par axe, plan et côté, impact masqué écarté, clic sur la matière tranchée sans effet
+- [X] T037 [P] [US3] Parcours Playwright dans `frontend/e2e/section.spec.ts` : activer, changer d'axe, déplacer, inverser, sélectionner le fond du perçage borgne, désactiver, mesures inchangées
 
 ### Implémentation
 
-- [ ] T038 [US3] Créer `frontend/src/viewer/section.ts` et `SectionPlane.tsx` : découpe et matière tranchée pleine (R14 de `research.md`), branchés dans `PartView.tsx` et `Viewer.tsx`
-- [ ] T039 [US3] Créer `frontend/src/features/model/SectionPanel.tsx` (axe, curseur et valeur en mm, inverser, fermer) et son bouton dans `Ribbon.tsx`
+- [X] T038 [US3] Créer `frontend/src/viewer/section.ts` et `SectionPlane.tsx` : découpe et matière tranchée pleine (R14 de `research.md`), branchés dans `PartView.tsx` et `Viewer.tsx`
+- [X] T039 [US3] Créer `frontend/src/features/model/SectionPanel.tsx` (axe, curseur et valeur en mm, inverser, fermer) et son bouton dans `Ribbon.tsx`
 
 **Checkpoint**: l'intérieur de la pièce est visible. Arrêt pour essai.
 

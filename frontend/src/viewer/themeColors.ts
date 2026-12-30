@@ -13,6 +13,7 @@ const NAMES = [
   "axis-z",
   "matter",
   "matter-hover",
+  "cut",
   "edge",
 ] as const;
 

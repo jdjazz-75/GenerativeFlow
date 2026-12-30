@@ -1,16 +1,36 @@
-import { Box, Circle, Grid3x3, House, Maximize, SquareDashed } from "lucide-react";
+import { Box, Circle, Grid3x3, House, Maximize, SquareDashed, SquareSplitHorizontal } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ToolButton } from "@/components/Button";
 import { ImportButton } from "@/features/model/ImportButton";
+import { useModel } from "@/lib/model/useModel";
+import { expandPanel } from "@/lib/preferences/preferencesStore";
+import { useSection, useSectionOf } from "@/viewer/section";
 import { DISPLAY_MODES, useViewer } from "@/viewer/viewerStore";
 
 const DISPLAY_ICONS = { shaded_edges: Box, shaded: Circle, transparent: SquareDashed };
 
-export function Ribbon() {
+interface RibbonProps {
+  /** The settings of a tool are in the properties panel, which must be visible. */
+  onToolOpened: () => void;
+}
+
+export function Ribbon({ onToolOpened }: RibbonProps) {
   const { t } = useTranslation();
   const { controller, showGrid, toggleGrid, displayMode, setDisplayMode } = useViewer();
+  const { part, choice } = useModel();
+  const section = useSectionOf(part?.id);
+  const canCut = part !== null && choice === null;
+  const toggleSection = () => {
+    const { cut, close } = useSection.getState();
+    if (section) close();
+    else if (part) {
+      cut(part, "x");
+      expandPanel("right");
+      onToolOpened();
+    }
+  };
   return (
     <section
       aria-label={t("layout.ribbon")}
@@ -45,6 +65,14 @@ export function Ribbon() {
           hint={t("viewer.hints.grid")}
           pressed={showGrid}
           onClick={toggleGrid}
+        />
+        <ToolButton
+          icon={SquareSplitHorizontal}
+          label={t("model.section.title")}
+          hint={t(canCut ? "model.section.hint" : "model.section.blocked")}
+          pressed={canCut && section !== null}
+          blocked={!canCut}
+          onClick={toggleSection}
         />
       </ToolGroup>
     </section>

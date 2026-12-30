@@ -230,6 +230,14 @@
       "hole": "Perçage {{number}}",
       "expand": "Voir les perçages de {{diameter}} mm",
       "collapse": "Masquer les perçages de {{diameter}} mm"
+    },
+    "section": {
+      "title": "Plan de coupe",
+      "hint": "Voir l'intérieur de la pièce",
+      "blocked": "Il faut d'abord importer une pièce.",
+      "axis": "Axe",
+      "position": "Position",
+      "flip": "Inverser le côté"
     }
   }
 }
