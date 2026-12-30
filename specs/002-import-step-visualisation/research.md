@@ -25,7 +25,7 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 - **Décision** : un solide est retenu si toutes ses coques sont fermées et si son volume dépasse 1e-6 mm × son aire. Le contrôle de validité du noyau ne sert pas à refuser.
 - **Pourquoi** : ce contrôle déclare invalides des pièces utilisables. Constaté sur une pièce aux cylindres découpés, au volume pourtant exact.
 - **Pourquoi ce seuil** : deux surfaces fermées posées l'une sur l'autre passent pour un solide, avec un volume de 4e-12 mm³ dû au seul bruit d'arrondi. Volume ÷ aire donne la moitié de l'épaisseur d'une tôle : 0,005 mm pour une tôle de 0,01 mm, qui reste acceptée.
-- **Reste du fichier** : surfaces et courbes isolées sont ignorées, et la pièce porte l'indication `has_ignored_shapes`.
+- **Reste du fichier** : surfaces, courbes isolées et solides ouverts sont ignorés, et la pièce porte l'indication `has_ignored_shapes`. Un fichier abîmé peut perdre ainsi un solide entier : le message conseille donc de l'exporter de nouveau s'il manque une partie de la pièce.
 - **Noms** : celui du composant qui contient le solide. L'interface numérote les solides sans nom.
 
 ## R4. Unité

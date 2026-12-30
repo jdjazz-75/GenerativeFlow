@@ -78,8 +78,9 @@ def test_numbers_in_texts_and_comments_are_not_those_of_the_file(parts, tmp_path
     assert [solid.name for solid in read_step(path).solids] == ["Équerre", "l'axe ; #12 = Bloc"]
 
 
-def test_loose_surfaces_are_ignored_and_reported(parts):
-    content = read_step(parts / "solid_and_surface.step")
+@pytest.mark.parametrize("name", ["solid_and_surface", "lost_solid"])
+def test_loose_surfaces_and_an_open_solid_are_ignored_and_reported(parts, name):
+    content = read_step(parts / f"{name}.step")
     assert [solid.name for solid in content.solids] == ["Bloc"]
     assert content.has_ignored_shapes
 

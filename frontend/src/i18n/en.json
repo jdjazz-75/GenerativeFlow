@@ -203,7 +203,7 @@
       "volume": "Volume",
       "faces": "Faces",
       "holes": "Holes",
-      "ignored": "The file also holds surfaces or curves. Only the solid was imported."
+      "ignored": "Only the closed solid was imported. The file also holds surfaces, curves or an incomplete solid. If something is missing from the part, the file is probably damaged: export it again from Fusion."
     },
     "area_value": "{{area}} mm²",
     "selection": {

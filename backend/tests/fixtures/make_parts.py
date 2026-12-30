@@ -185,11 +185,13 @@ def make_parts(folder: Path) -> Path:
     (folder / "damaged.step").write_text(first_lines + end, encoding="utf-8")
     # A single line is wrong: the solid is still closed, but some of its measures are not true any more.
     # Without one of its edges, the measures stay right, but a face is shown without one of its corners.
+    # Without one of its planes, a solid is open: only the other one of the file is left.
     # When two lines have the same number, the kernel sometimes reads for ever.
     for name, part, line, replacement in (
         ("lost_circle", "clevis", r"\n#\d+ = CIRCLE\(.*;", ""),
         ("reversed_circle", "clevis", r"(EDGE_CURVE\('',(#\d+),\2,#\d+,)\.T\.", r"\1.F."),
         ("lost_edge", "bracket", r"\n#\d+ = EDGE_CURVE\(.*;", ""),
+        ("lost_solid", "two_solids", r"\n#\d+ = PLANE\(.*;", ""),
         ("same_number", "clevis", r"(\n#\d+)( = CIRCLE\([\s\S]*?)\n#\d+( = CIRCLE\()", r"\1\2\1\3"),
     ):
         whole = (folder / f"{part}.step").read_text(encoding="utf-8")

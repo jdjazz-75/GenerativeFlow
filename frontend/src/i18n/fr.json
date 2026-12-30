@@ -203,7 +203,7 @@
       "volume": "Volume",
       "faces": "Faces",
       "holes": "Perçages",
-      "ignored": "Le fichier contient aussi des surfaces ou des courbes. Seul le solide a été importé."
+      "ignored": "Seul le solide fermé a été importé. Le fichier contient aussi des surfaces, des courbes ou un solide incomplet. S'il manque une partie de la pièce, le fichier est sans doute abîmé : exportez-le de nouveau depuis Fusion."
     },
     "area_value": "{{area}} mm²",
     "selection": {

@@ -20,7 +20,7 @@ Longueurs en mm, aires en mm², volumes en mm³. `Vec3` = `(x, y, z)`. L'interfa
 | `volume_mm3` | nombre > 0 | Géométrie exacte |
 | `unit` | `LengthUnit` ou vide | Unité du dessin : déclarée par le fichier, ou corrigée. Vide si inconnue |
 | `is_size_doubtful` | booléen | Vrai si la plus grande dimension est inférieure à 1 mm ou supérieure à 1000 mm |
-| `has_ignored_shapes` | booléen | Le fichier contenait aussi des surfaces ou des courbes isolées |
+| `has_ignored_shapes` | booléen | Le fichier contenait aussi des surfaces ou des courbes isolées, ou un solide incomplet |
 | `faces` | liste de `Face` | Le rang dans la liste est le numéro de la face |
 | `holes` | liste de `Hole` | Du plus petit au plus grand diamètre |
 

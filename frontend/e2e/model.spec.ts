@@ -114,6 +114,20 @@ test("one solid among several is chosen in the list or in the view", async ({ ho
   expect((await readCamera(home)).target).toEqual([30, 0, 0]);
 });
 
+test("a solid lost by a damaged file does not go unnoticed", async ({ home, parts }) => {
+  await importPart(home, parts("two_solids.step"));
+  await expect(home.getByRole("button", { name: "OK" })).toBeVisible();
+  await home.getByRole("button", { name: "Annuler" }).click();
+
+  // The same file without one of its lines: there is nothing left to choose from.
+  await importPart(home, parts("lost_solid.step"));
+  await expect(properties(home)).toContainText("20 × 12 × 10 mm");
+  await expect(properties(home)).toContainText("exportez-le de nouveau depuis Fusion");
+
+  await importPart(home, parts("bracket.step"));
+  await expect(properties(home)).not.toContainText("exportez-le de nouveau");
+});
+
 test("the choice of a solid answers to the keyboard, and can be given up", async ({ home, parts }) => {
   await importPart(home, parts("bracket.step"));
   await importPart(home, parts("two_solids.step"));
