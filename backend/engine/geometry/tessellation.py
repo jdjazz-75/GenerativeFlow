@@ -56,6 +56,15 @@ class DisplayMesh:
     """Two points per segment."""
     ranges: list[MeshRange]
 
+    def areas(self) -> list[float]:
+        """What the triangles of each range cover, in mm²."""
+        a, b, c = (self.positions[self.triangles[:, corner]].astype(np.float64) for corner in range(3))
+        total = np.append(0, np.cumsum(np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2))
+        return [
+            float(total[part.first_triangle + part.triangle_count] - total[part.first_triangle])
+            for part in self.ranges
+        ]
+
     def write(self, path: Path) -> None:
         with path.open("wb") as file:
             sizes = (len(self.positions), len(self.triangles), len(self.edges))

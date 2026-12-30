@@ -67,6 +67,6 @@ Pièces réelles, à comparer avec Fusion (contrôle 1) :
 | `ukulele.step` | 56,667 × 30 × 80 | 38,916 | 127 | 2 |
 
 - **Vue 3D avec 500 000 triangles** (au moins 30 images/s) : 60 images/s, plan de coupe compris. Surbrillance et déplacement du plan en 33 ms, 34 ms au pire.
-- **Tests**, tous réussis : 194 rapides (48 s, 60 s au plus) et 13 lents pour le backend, 157 pour l'interface, 63 parcours dans Edge.
-- **Couverture par les tests rapides** : `engine/` 98 % (85 % visés), `app/` 90 % (75 % visés).
+- **Tests**, tous réussis : 215 rapides (43 s, 60 s au plus) et 13 lents pour le backend, 157 pour l'interface, 63 parcours dans Edge.
+- **Couverture par les tests rapides** : `engine/` 99 % (85 % visés), `app/` 90 % (75 % visés).
 - **Non contrôlé** : l'accord avec les mesures de Fusion (SC-001), et la prise en main par une autre personne (SC-009).

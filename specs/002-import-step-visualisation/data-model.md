@@ -99,7 +99,7 @@ pièce en cours ── correction d'unité ────────────�
 | `unsupported_format` | Extension autre que `.step` ou `.stp` | `extension` |
 | `mesh_format` | STL, OBJ ou 3MF : conseil d'exporter en STEP | `extension` |
 | `file_too_large` | Plus de 200 Mo | `limit_mb` |
-| `step_unreadable` | Le fichier n'est pas du STEP, ou il est abîmé | |
+| `step_unreadable` | Le fichier n'est pas du STEP, ou il est abîmé, même s'il donne un solide aux mesures fausses | |
 | `no_closed_solid` | Aucun solide fermé | |
 | `model_changed` | La pièce ou le choix a changé entre-temps | |
 

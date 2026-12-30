@@ -7,6 +7,7 @@ rounding noise makes the mesher fail, and could not be reproduced with a generat
 """
 
 import math
+import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -167,6 +168,15 @@ def make_parts(folder: Path) -> Path:
     first_lines = whole[: len(whole) // 2].rpartition("\n")[0]
     end = "\nENDSEC;\nEND-ISO-10303-21;\n"
     (folder / "damaged.step").write_text(first_lines + end, encoding="utf-8")
+    # A single line is wrong: the solid is still closed, but some of its measures are not true any more.
+    whole = (folder / "clevis.step").read_text(encoding="utf-8")
+    for name, line, replacement in (
+        ("lost_circle", r"\n#\d+ = CIRCLE\(.*;", ""),
+        ("reversed_circle", r"(EDGE_CURVE\('',(#\d+),\2,#\d+,)\.T\.", r"\1.F."),
+    ):
+        altered, count = re.subn(line, replacement, whole, count=1)
+        assert count == 1
+        (folder / f"{name}.step").write_text(altered, encoding="utf-8")
     (folder / "text.step").write_text("Ceci n'est pas une pièce.\n", encoding="utf-8")
     (folder / "empty.step").write_bytes(b"")
     (folder / "mesh.stl").write_text("solid empty\nendsolid empty\n", encoding="ascii")

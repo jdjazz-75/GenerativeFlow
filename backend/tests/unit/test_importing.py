@@ -3,8 +3,11 @@
 import json
 import shutil
 
+import build123d as bd
+import numpy as np
 import pytest
 
+from engine.geometry import tessellation
 from engine.geometry.importing import DESCRIPTION_FILE, MESH_FILE, SOURCE_FILE, import_step
 from engine.progress import Cancelled, EngineError, RunContext
 
@@ -60,6 +63,26 @@ def test_the_progress_only_grows_through_every_stage(imported):
     fractions = [fraction for fraction, _ in reports]
     assert fractions == sorted(fractions)
     assert list(dict.fromkeys(stage for _, stage in reports)) == ["reading", "analysing", "meshing"]
+
+
+@pytest.mark.parametrize("name", ["lost_circle", "reversed_circle"])
+def test_a_solid_with_a_wrong_measure_is_refused(imported, tmp_path, name):
+    """The kernel reads it without an error, and would give a false area or volume."""
+    with pytest.raises(EngineError, match="step_unreadable"):
+        imported(name)
+    assert not (tmp_path / DESCRIPTION_FILE).exists()
+
+
+def test_a_face_that_the_mesher_leaves_empty_is_not_a_damaged_file(imported, monkeypatch):
+    """Its area is right: only the display is incomplete, and the log says so."""
+    gather = tessellation._face_mesh
+    empty = np.empty((0, 3)), np.empty((0, 3)), np.empty((0, 3), dtype=np.int64)
+    monkeypatch.setattr(
+        tessellation,
+        "_face_mesh",
+        lambda face: empty if face.geom_type == bd.GeomType.CYLINDER else gather(face),
+    )
+    assert imported("clevis")[0] == "part"
 
 
 def test_a_cancelled_or_failed_import_describes_nothing(imported, tmp_path):

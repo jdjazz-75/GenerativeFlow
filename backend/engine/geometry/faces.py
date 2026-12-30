@@ -55,6 +55,13 @@ def faces_around_edges(faces: Sequence[bd.Face]) -> dict[bd.Edge, list[int]]:
     return around
 
 
+def outline_length(face: bd.Face) -> float:
+    """Length of all its edges, holes included."""
+    measure = GProp_GProps()
+    BRepGProp.LinearProperties_s(face.wrapped, measure)
+    return measure.Mass()
+
+
 def cylinder_patches(faces: Sequence[bd.Face]) -> list[CylinderPatch]:
     return list(_cylinder_patches(faces))
 

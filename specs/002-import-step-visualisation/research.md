@@ -8,7 +8,9 @@ Mesures faites le 2026-12-29 sur la machine de référence, avec build123d 0.15.
 - **Pourquoi** : constaté, `import_step` ne lève aucune erreur sur un fichier vide, tronqué ou qui n'est pas du STEP. Il rend un ensemble vide, impossible à distinguer d'un fichier sans solide. La première lecture rend un code d'échec clair.
 - **Coût** : 0,002 s pour 15 faces, 0,09 s pour 490 faces.
 - **Attention** : interroger l'unité d'un fichier dont la lecture a échoué fait planter le noyau. L'état est testé avant tout autre appel.
-- **Fichier en partie abîmé** : le noyau lit ce qu'il peut. S'il ne reste aucun solide fermé, le message évoque les deux causes possibles.
+- **Fichier en partie abîmé** : le noyau lit ce qu'il peut. S'il ne reste aucun solide fermé, le message évoque les trois causes possibles : surfaces, esquisse, fichier abîmé.
+- **Fichier abîmé qui donne quand même un solide fermé** : une seule ligne perdue ou altérée suffit à fausser l'aire d'une face, donc le volume, sans aucune erreur du noyau. Chaque face est mesurée deux fois, par le calcul exact et par ses triangles. Si les deux diffèrent de plus de 10 %, ou si l'aire est nulle ou négative, le fichier est refusé comme illisible. Pièces saines : 2,7 % d'écart au plus sur 52 essais, congés de 0,02 mm et vraies pièces de Fusion compris. Fichiers abîmés : 15 % au moins. Coût : 14 ms pour 490 faces.
+- **Ce qui n'est pas refusé** : une face laissée sans triangle, car c'est l'affichage qui échoue et non le fichier ; un écart que la tolérance de 0,05 mm explique, sur une bande très étroite ; un fichier abîmé qui décrit une autre pièce valable, impossible à reconnaître.
 
 ## R2. Aucun texte du noyau dans la console
 

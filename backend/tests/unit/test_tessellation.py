@@ -11,6 +11,7 @@ from engine.geometry.faces import cylinder_patches
 from engine.geometry.holes import find_holes
 from engine.geometry.step_reader import read_step
 from engine.geometry.tessellation import DisplayMesh, tessellate_part, tessellate_solids
+from tests.fixtures.make_parts import SHAPES
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 
@@ -71,6 +72,23 @@ def test_normals_are_unitary_and_point_outwards(parts, name):
     flat /= np.linalg.norm(flat, axis=1, keepdims=True)
     smooth = mesh.normals[mesh.triangles].mean(axis=1)
     assert np.einsum("ij,ij->i", flat, smooth).min() > 0.9
+
+
+@pytest.mark.parametrize(
+    "name", [*sorted(SHAPES.keys() - {"open_shell", "sketch"}), "inches", "noisy_countersink"]
+)
+def test_each_sound_face_is_shown_with_its_own_area(parts, name):
+    """Far from the difference that gives a damaged file away."""
+    path = FIXTURES / f"{name}.step" if name == "noisy_countersink" else parts / f"{name}.step"
+    for solid in (named.shape for named in read_step(path).solids):
+        mesh = tessellate_part(solid, solid.bounding_box().center())
+        assert mesh.areas() == pytest.approx([face.area for face in solid.faces()], rel=0.01)
+
+
+def test_a_reversed_circle_shows_the_wrong_part_of_a_wall(parts):
+    mesh, solid = mesh_of(parts, "reversed_circle")
+    gaps = [abs(shown / face.area - 1) for shown, face in zip(mesh.areas(), solid.faces(), strict=True)]
+    assert max(gaps) > 0.4
 
 
 def test_a_hole_stays_within_the_tolerance(parts):

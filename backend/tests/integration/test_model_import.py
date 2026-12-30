@@ -149,6 +149,8 @@ def test_a_file_that_is_too_large_is_refused(importer, monkeypatch):
         ("empty.step", "step_unreadable"),
         ("truncated.step", "step_unreadable"),
         ("open_shell.step", "no_closed_solid"),
+        ("lost_circle.step", "step_unreadable"),
+        ("reversed_circle.step", "step_unreadable"),
     ],
 )
 def test_a_bad_file_is_explained_and_changes_nothing(importer, name, code):

@@ -1,6 +1,7 @@
 """The import job: from a STEP file to what the interface shows, in one folder."""
 
 import json
+import logging
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from pathlib import Path
@@ -8,16 +9,20 @@ from typing import Any
 
 import build123d as bd
 
-from engine.geometry.faces import cylinder_patches, describe_faces
+from engine.geometry.faces import Face, cylinder_patches, describe_faces, outline_length
 from engine.geometry.holes import find_holes
 from engine.geometry.step_reader import NamedSolid, StepContent, read_step
-from engine.geometry.tessellation import tessellate_part, tessellate_solids
-from engine.progress import RunContext
+from engine.geometry.tessellation import TOLERANCE_MM, DisplayMesh, tessellate_part, tessellate_solids
+from engine.progress import EngineError, RunContext
+
+logger = logging.getLogger(__name__)
 
 SOURCE_FILE = "source.step"
 MESH_FILE = "mesh.bin"
 DESCRIPTION_FILE = "description.json"
 USUAL_SIZE_MM = (1.0, 1000.0)
+WRONG_AREA = 0.1
+"""Sound faces are within 3 % of what their triangles cover, damaged ones at least 15 % away."""
 
 
 def import_step(
@@ -42,6 +47,7 @@ def _describe_part(ctx: RunContext, place: Path, content: StepContent, index: in
     holes = find_holes(cylinder_patches(faces))
     ctx.checkpoint(0.6, "meshing")
     mesh = tessellate_part(solid, origin, _meshing_progress(ctx))
+    _check_areas(faces, described, mesh)
     mesh.write(place / MESH_FILE)
     smallest, largest = USUAL_SIZE_MM
     return _write_description(
@@ -61,6 +67,23 @@ def _describe_part(ctx: RunContext, place: Path, content: StepContent, index: in
             "holes": [asdict(hole) for hole in holes],
         },
     )
+
+
+def _check_areas(faces: Sequence[bd.Face], described: Sequence[Face], mesh: DisplayMesh) -> None:
+    """Refuse a damaged file that the kernel reads without any error: its measures would be wrong.
+
+    The exact area and the triangles come from two different computations, which must agree.
+    """
+    for number, (face, known, shown) in enumerate(zip(faces, described, mesh.areas(), strict=True)):
+        exact = known.area_mm2
+        gap = abs(shown - exact)
+        # No triangle at all is a failure of the mesher, not of the file: the measures are right.
+        if exact > 0 and (
+            shown == 0 or gap <= WRONG_AREA * exact or gap <= TOLERANCE_MM * outline_length(face)
+        ):
+            continue
+        logger.warning("Face %d measures %.6f mm2, but its triangles cover %.6f mm2", number, exact, shown)
+        raise EngineError("step_unreadable")
 
 
 def _describe_choice(ctx: RunContext, place: Path, solids: Sequence[NamedSolid]) -> dict[str, Any]:
