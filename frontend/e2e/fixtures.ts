@@ -1,5 +1,5 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync } from "node:fs";
 import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,6 +20,7 @@ for process in psutil.Process(int(sys.argv[1])).children(recursive=True):
 /** The real application, built interface included, with its own data folder. */
 export class RunningApp {
   readonly dataDir = mkdtempSync(join(tmpdir(), "generativeflow-e2e-"));
+  private readonly outputFile = join(this.dataDir, "output.txt");
   url = "";
   private process: ChildProcess | null = null;
   private turn: Server | null = null;
@@ -31,11 +32,13 @@ export class RunningApp {
   }
 
   private async launch() {
+    const output = openSync(this.outputFile, "w");
     this.process = spawn(PYTHON, ["-m", "app"], {
       cwd: BACKEND,
       env: { ...process.env, GENERATIVEFLOW_DATA_DIR: this.dataDir, GENERATIVEFLOW_NO_BROWSER: "1" },
-      stdio: "ignore",
+      stdio: ["ignore", output, output],
     });
+    closeSync(output);
     const deadline = Date.now() + 20_000;
     while (Date.now() < deadline) {
       try {
@@ -55,7 +58,14 @@ export class RunningApp {
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
     }
-    throw new Error("the application did not start");
+    throw new Error(`the application did not start\n${this.lastWords()}`);
+  }
+
+  /** What the application said before it failed: its window, then the end of its log. */
+  private lastWords(): string {
+    const files = [this.outputFile, join(this.dataDir, "logs", "app.log")].filter((file) => existsSync(file));
+    const texts = files.map((file) => readFileSync(file, "utf-8").trimEnd().split("\n").slice(-30).join("\n"));
+    return [`exit code: ${this.process?.exitCode ?? "still running"}`, ...texts].join("\n---\n");
   }
 
   /**
