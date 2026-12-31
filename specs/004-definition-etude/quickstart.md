@@ -52,3 +52,8 @@ Les commandes sont celles de la [feature 001](../001-socle-application/quickstar
 - **Liste de contrôle** (`plate_500`) : 0,81 s la première fois, 0,40 s après un changement de face, immédiate après un changement de force. L'interface attend 0,15 s de plus, après la dernière frappe. Avec les 484 perçages conservés d'un coup : 1,59 s, au-dessus de la limite ; à revoir avec la user story 3.
 - **Reste de l'API pendant ce contrôle** : 17 ms au plus.
 - **Suite rapide** : 65 s sur un PC chaud, où celle de la feature 003 en prend 63, contre 52 au repos. À mesurer de nouveau au repos.
+
+### Relevé après la user story 3, le 31/12/2026
+
+- **Liste de contrôle, les 484 perçages de `plate_500` conservés d'un coup** : 2,1 s après le clic, attente de 0,15 s comprise, et autant quand leur épaisseur change. Au-dessus de la limite, et gardé ainsi (voir R3 de `research.md`). Une modification qui ne touche pas aux zones reste sous 0,5 s, et l'application répond pendant ce temps.
+- **Images par seconde**, avec ces 484 zones : 60, y compris en transparence et avec le plan de coupe.

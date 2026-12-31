@@ -45,6 +45,17 @@ describe("PartGeometry", () => {
     expect(() => parseMesh(new ArrayBuffer(16))).toThrow("unknown mesh format");
   });
 
+  it("copies some ranges, in their colours", () => {
+    const { buffer, ranges } = squares();
+    const copy = new PartGeometry(buffer, ranges).copyOf([7, 3, 99], (range) => new Color(range, 0, 1));
+    const values = (name: string) => [...copy.getAttribute(name).array];
+    expect(values("position").slice(0, 6)).toEqual([7, 0, 0, 8, 0, 0]);
+    expect(values("position").slice(12, 18)).toEqual([3, 0, 0, 4, 0, 0]);
+    expect(values("normal")).toHaveLength(24);
+    expect(values("color").slice(9, 15)).toEqual([7, 0, 1, 3, 0, 1]);
+    expect([...(copy.index?.array ?? [])]).toEqual([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
+  });
+
   it("gives the range under the mouse", () => {
     const { buffer, ranges } = squares();
     const geometry = new PartGeometry(buffer, ranges);

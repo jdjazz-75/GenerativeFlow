@@ -18,7 +18,7 @@ interface SidePanelProps {
   title: string;
   /** For a panel that takes the place of the usual one: it closes, and never collapses. */
   onClose?: () => void;
-  /** Stays visible below what scrolls. */
+  /** Stays visible below what scrolls, without taking its place: what is too long must scroll in it. */
   footer?: ReactNode;
   /** What remains of the footer when the panel is collapsed. */
   collapsedFooter?: ReactNode;
@@ -60,7 +60,7 @@ export function SidePanel({ side, title, onClose, footer, collapsedFooter, child
       ) : (
         <>
           <div className="min-h-0 flex-1 overflow-y-auto p-3">{children}</div>
-          {footer && <div className="shrink-0 border-t border-line p-3">{footer}</div>}
+          {footer && <div className="flex max-h-2/5 shrink-0 flex-col border-t border-line p-3">{footer}</div>}
           <Edge side={side} width={layout.width} onResize={(width) => change({ width })} />
         </>
       )}

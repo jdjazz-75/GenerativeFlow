@@ -19,6 +19,7 @@ const answer = (...checks: Check[]) => checkStudy.mockImplementation(() => Promi
 const LONELY = check("single_load_case", { is_blocking: false });
 const summary = () => screen.getByRole("status");
 const line = (name: string) => screen.getByText(name, { selector: "span" }).closest("li");
+const readyLines = () => screen.queryByText(/^Prêt : /)?.textContent;
 
 function show(study: Partial<Study> = simpleStudy) {
   openStudy(study);
@@ -40,10 +41,9 @@ describe("the check list", () => {
     answer(LONELY);
     show();
     expect(await screen.findByText("L'étude est prête.")).toBeVisible();
-    expect(line("Fixations")).toHaveTextContent("Fixationsprêt");
     expect(line("Efforts")).toHaveTextContent(/à vérifier.*efforts accidentels/);
-    expect(line("Masse visée")).toHaveTextContent("prêt");
-    expect(line("Zones")).toHaveTextContent("prêt");
+    expect(readyLines()).toBe("Prêt : Fixations, Masse visée, Zones"); // a single line, for all that is ready
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByRole("img", { name: "L'étude est prête." })).toBeVisible();
   });
 
@@ -52,6 +52,7 @@ describe("the check list", () => {
     show({});
     expect(await screen.findByText("2 points à corriger")).toBeVisible();
     expect(line("Fixations")).toHaveTextContent("à corriger");
+    expect(readyLines()).toBe("Prêt : Masse visée, Zones");
     await userEvent.click(screen.getByRole("button", { name: /Aucune fixation/ }));
     expect(useStudyStore.getState().tool).toMatchObject({ kind: "support", id: null });
     await userEvent.click(screen.getByRole("button", { name: /Cas 1 n'a aucun effort/ }));
@@ -79,8 +80,9 @@ describe("the check list", () => {
     answer(check("no_support"));
     act(() => changeStudy((study) => withoutElement(study, "wall")));
     expect(summary()).toHaveTextContent("Contrôle en cours…");
-    expect(line("Fixations")).toHaveTextContent("prêt");
+    expect(readyLines()).toBe("Prêt : Fixations, Efforts, Masse visée, Zones");
     expect(await screen.findByText("1 point à corriger")).toBeVisible();
+    expect(readyLines()).toBe("Prêt : Efforts, Masse visée, Zones");
     expect(checkStudy).toHaveBeenCalledTimes(2); // for two places that show it
     expect(checkStudy.mock.lastCall?.[1]).toEqual(currentStudy());
   });
@@ -109,6 +111,6 @@ describe("the check list", () => {
     await screen.findByText("L'étude est prête.");
     act(() => useEngine.setState({ status: "lost" }));
     expect(screen.getByText(/date d'avant son arrêt/)).toBeVisible();
-    expect(line("Fixations")).toHaveTextContent("prêt");
+    expect(readyLines()).toContain("Fixations");
   });
 });

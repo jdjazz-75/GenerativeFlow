@@ -1,10 +1,13 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import type { Locator } from "@playwright/test";
+
 import type { Study } from "../src/lib/api/client";
 import { BACKEND, expect, test } from "./fixtures";
 import { openStep, properties, viewer } from "./parts";
 import {
+  browser,
   button,
   checks,
   choose,
@@ -92,6 +95,24 @@ test("a study that lost its supports cannot be solved, and the list leads to the
   await choose(start, "Fixe");
   await start.keyboard.press("Enter");
   await ready(start);
+});
+
+test("the study keeps most of its panel, even in a small window", async ({ app, start, parts }) => {
+  await start.setViewportSize({ width: 1280, height: 600 });
+  await openStudy(app, start, parts("bracket.step"));
+  await expect(checks(start)).toContainText("Un seul cas de charge");
+  const heightOf = async (place: Locator) => (await place.boundingBox())?.height ?? 0;
+  const whole = await heightOf(browser(start));
+  expect(await heightOf(checks(start))).toBeLessThan(0.4 * whole);
+
+  // The verdict stays in place, and the rest of the list comes with the wheel.
+  const verdict = checks(start).getByRole("status");
+  const rest = checks(start).getByText("Prêt : Masse visée, Zones");
+  await expect(verdict).toBeInViewport({ ratio: 1 });
+  await expect(rest).not.toBeInViewport();
+  await rest.scrollIntoViewIfNeeded();
+  await expect(rest).toBeInViewport({ ratio: 1 });
+  await expect(verdict).toBeInViewport({ ratio: 1 });
 });
 
 test("the unit only changes what is written, and the direction follows each choice", async ({ app, start, parts }) => {

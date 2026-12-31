@@ -8,7 +8,7 @@ import { usePreferences } from "@/lib/preferences/preferencesStore";
 import { useProject } from "@/lib/project/projectStore";
 import { useStudyStore } from "@/lib/study/studyStore";
 import { examplePart as part } from "@/test/parts";
-import { chosen, currentStudy, openStudy, simpleStudy, twoCases } from "@/test/studies";
+import { chosen, currentStudy, openStudy, region, simpleStudy, twoCases } from "@/test/studies";
 import { usePick } from "@/viewer/pickStore";
 
 import { StudyTree } from "./StudyTree";
@@ -155,5 +155,44 @@ describe("the load cases of the tree", () => {
     act(() => first().focus());
     await userEvent.keyboard("{Delete}");
     expect(currentStudy()).toEqual(simpleStudy);
+  });
+});
+
+describe("the preserved regions of the tree", () => {
+  const zones = () => within(screen.getByRole("list", { name: "Zones conservées" }));
+  const chosenRegion = () => button("Zone conservée 1 5 mm");
+  beforeEach(() => act(() => openStudy({ ...simpleStudy, preserved: [region] })));
+
+  it("are the chosen ones, then those that come with a support or a load", async () => {
+    const rows = zones().getAllByRole("listitem");
+    expect(rows.map((row) => row.textContent)).toEqual([
+      "Zone conservée 1 5 mm",
+      "D'office : Fixation 1 3 mm",
+      "D'office : Effort 1 3 mm",
+    ]);
+    await userEvent.click(button("D'office : Fixation 1 3 mm"));
+    expect(chosen()).toEqual([4, 5]);
+    await userEvent.dblClick(button("D'office : Fixation 1 3 mm")); // where its thickness is written
+    expect(store().tool).toMatchObject({ kind: "support", id: "wall" });
+  });
+
+  it("are chosen, hidden, changed and deleted like the others", async () => {
+    await userEvent.click(chosenRegion());
+    expect(chosen()).toEqual([4, 5, 6]);
+    await userEvent.click(button("Masquer Zone conservée 1"));
+    expect([...store().hidden]).toEqual(["zone"]);
+    await userEvent.dblClick(chosenRegion());
+    expect(store().tool).toMatchObject({ kind: "preserved", id: "zone" });
+    act(() => store().cancel());
+    await userEvent.click(button("Supprimer Zone conservée 1"));
+    expect(currentStudy()).toEqual(simpleStudy);
+  });
+
+  it("an automatic one leaves with its element", async () => {
+    await userEvent.click(button("Supprimer Fixation 1"));
+    await userEvent.click(button("Supprimer Effort 1"));
+    expect(zones().getAllByRole("listitem")).toHaveLength(1);
+    await userEvent.click(button("Supprimer Zone conservée 1"));
+    expect(zones().getByText("Aucune zone conservée")).toBeVisible();
   });
 });

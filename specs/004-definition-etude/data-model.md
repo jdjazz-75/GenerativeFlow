@@ -91,7 +91,9 @@ Même orientation : à 1° près.
 | `PreservedRegion.faces` | liste de numéros de faces | Au moins une |
 | `PreservedRegion.thickness_mm` | nombre | Plus de 0, 1000 au plus, 3 par défaut |
 
-Les faces des fixations et des efforts sont conservées d'office. Ce ne sont pas des `PreservedRegion` : elles se déduisent de `Support` et `Load`.
+Les faces des fixations et des efforts sont conservées d'office. Ce ne sont pas des `PreservedRegion` : elles se déduisent de `Support` et `Load`. Sur une face gardée plusieurs fois, l'épaisseur la plus grande l'emporte.
+
+« Conserver tous les perçages » crée une seule `PreservedRegion`, avec les perçages qui ne sont dans aucune autre. Un perçage conservé d'office en fait partie : il le reste ainsi si sa fixation est supprimée.
 
 ### CylinderObstacle (`shape: "cylinder"`)
 

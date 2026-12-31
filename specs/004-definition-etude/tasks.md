@@ -109,13 +109,13 @@
 
 ### Tests
 
-- [ ] T035 [P] [US3] Tests Vitest dans `frontend/src/features/study/PreservedTool.test.tsx` (épaisseur refusée, avertissement sous 2 mm, sans face), `frontend/src/lib/study/preserved.test.ts` (zones d'office et choisies, épaisseur la plus grande, tous les perçages sans doublon, zone qui survit à la fixation supprimée) et `StudyTree.test.tsx` (mention « d'office »)
-- [ ] T036 [P] [US3] Parcours Playwright dans `frontend/e2e/study-zones.spec.ts` : perçage fixé conservé d'office, tous les perçages en un clic, grisé sans perçage, épaisseur trop grande avec les deux masses, zone verte visible en transparence et en coupe, textes anglais
+- [X] T035 [P] [US3] Tests Vitest dans `frontend/src/features/study/PreservedTool.test.tsx` (épaisseur refusée, avertissement sous 2 mm, sans face), `frontend/src/lib/study/preserved.test.ts` (zones d'office et choisies, épaisseur la plus grande, tous les perçages sans doublon, zone qui survit à la fixation supprimée) et `StudyTree.test.tsx` (mention « d'office »)
+- [X] T036 [P] [US3] Parcours Playwright dans `frontend/e2e/study-zones.spec.ts` : perçage fixé conservé d'office, tous les perçages en un clic, grisé sans perçage, épaisseur trop grande avec les deux masses, zone verte visible en transparence et en coupe, textes anglais
 
 ### Implémentation
 
-- [ ] T037 [US3] Créer `frontend/src/lib/study/preserved.ts` et `usePreservedMesh.ts` (zones demandées à `/api/study/preserved`), `frontend/src/features/study/PreservedTool.tsx` et « Conserver tous les perçages » dans `StudyTools.tsx` ; épaisseur selon `PreservedRegion.thickness_mm` de `data-model.md`
-- [ ] T038 [US3] Dessiner la matière conservée dans `frontend/src/features/study/scene/`, coupée par le plan de coupe ; captures d'écran ; mesurer SC-005 avec les 484 perçages de `plate_500`
+- [X] T037 [US3] Créer `frontend/src/lib/study/preserved.ts` et `usePreservedMesh.ts` (zones demandées à `/api/study/preserved`), `frontend/src/features/study/PreservedTool.tsx` et « Conserver tous les perçages » dans `StudyTools.tsx` ; épaisseur selon `PreservedRegion.thickness_mm` de `data-model.md`
+- [X] T038 [US3] Dessiner la matière conservée dans `frontend/src/features/study/scene/`, coupée par le plan de coupe ; captures d'écran ; mesurer SC-005 avec les 484 perçages de `plate_500`
 
 **Checkpoint**: on voit ce qui restera. Arrêt pour essai.
 

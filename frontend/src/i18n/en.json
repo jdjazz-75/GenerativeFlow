@@ -432,7 +432,16 @@
       "new_load": "New load",
       "load_case": "Load case",
       "load_case_hint": "Another situation, with its own loads",
-      "new_load_case": "New load case"
+      "new_load_case": "New load case",
+      "preserved": "Preserved region",
+      "preserved_hint": "Matter always kept around chosen faces",
+      "new_preserved": "New preserved region",
+      "all_holes": "Preserve all holes",
+      "all_holes_hint": "3 mm of matter kept around each one",
+      "all_holes_blocked": {
+        "no_hole": "This part has no hole.",
+        "done": "All the holes are already in a preserved region."
+      }
     },
     "actions": {
       "support": "Fix",
@@ -443,7 +452,8 @@
       "hide": "Hide {{name}}",
       "display": "Show {{name}} in the view",
       "duplicate": "Duplicate {{name}}",
-      "last_case": "A study keeps at least one load case."
+      "last_case": "A study keeps at least one load case.",
+      "preserved": "Preserve"
     },
     "tree": {
       "material": "Material",
@@ -455,7 +465,11 @@
       "expand": "Expand {{name}}",
       "collapse": "Collapse {{name}}",
       "weight": "× {{weight}}",
-      "weight_hint": "Importance: {{weight}}"
+      "weight_hint": "Importance: {{weight}}",
+      "preserved": "Preserved regions",
+      "no_preserved": "No preserved region",
+      "automatic": "Automatic: {{name}}",
+      "thickness": "{{thickness}} mm"
     },
     "faces": {
       "title": "Faces",
@@ -470,7 +484,7 @@
     },
     "thickness": {
       "label": "Matter kept around",
-      "hint": "Thickness always preserved under these faces, whatever shape is found."
+      "hint": "Thickness always preserved under these faces, whatever shape is found. Under 2 mm, it is weak once printed."
     },
     "support": {
       "kind": "Type",
@@ -559,10 +573,10 @@
         "zones": "Regions"
       },
       "states": {
-        "ready": "ready",
         "warning": "to review",
         "blocked": "to correct"
       },
+      "ready_lines": "Ready: {{names}}",
       "ready": "The study is ready.",
       "blocked_one": "{{count}} point to correct",
       "blocked_other": "{{count}} points to correct",
@@ -591,6 +605,10 @@
       "weight": "Importance",
       "weight_hint": "From 0.1 to 10. In the search of the shape, a case at 2 counts twice as much as a case at 1.",
       "weight_only": "It changes neither the loads nor the check of the strength."
+    },
+    "preserved": {
+      "help": "The faces of supports and loads are preserved automatically: there is no need to add them.",
+      "already": "Already kept by {{names}}: the greatest thickness wins."
     }
   }
 }

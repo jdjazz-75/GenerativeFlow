@@ -122,7 +122,8 @@ frontend/src/
 ├── app/                     étape active, ruban et panneaux selon l'étape
 ├── lib/study/               model (étude active, noms, numéros), edit (changements), force, direction,
 │                            input (saisie d'un outil), studyStore (outil, affichage), names, mass,
-│                            useStudyReport, checks (code → texte et outil), useWantedField
+│                            useStudyReport, checks (code → texte et outil), useWantedField,
+│                            preserved (ce qui est conservé, choisi ou d'office), usePreservedMesh, useStillness
 ├── lib/format/naming.ts     nom déjà pris, premier nom libre : matières et cas de charge
 ├── features/study/          StudyTree, StudyTools (ruban), ToolPanel, SupportTool, LoadTool, LoadCaseTool,
 │                            PreservedTool, ObstacleTool, StudyNameTool, FacesField, ThicknessField, TargetMass,

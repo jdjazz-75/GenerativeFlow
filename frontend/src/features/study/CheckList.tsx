@@ -38,27 +38,40 @@ export function CheckList({ part }: { part: Part }) {
   const { report, state } = useStudyReport();
   const isStale = state === "pending" && report !== null;
   if (!study) return null;
+  const lines = LINES.map((line) => ({
+    name: t(`study.checks.lines.${line}`),
+    checks: report?.checks.filter((check) => lineOf(check, study) === line) ?? [],
+  }));
+  const ready = lines.filter(({ checks }) => checks.length === 0);
   return (
-    <section aria-label={t("study.checks.title")} aria-busy={state === "pending"}>
+    <section
+      aria-label={t("study.checks.title")}
+      aria-busy={state === "pending"}
+      className="flex min-h-0 flex-col"
+    >
       <h3 className="mb-1 font-semibold">{t("study.checks.title")}</h3>
       <Summary />
       {report && (
-        <ul className={`mt-1 max-h-64 space-y-1 overflow-y-auto ${isStale ? "opacity-70" : ""}`}>
-          {LINES.map((line) => {
-            const checks = report.checks.filter((check) => lineOf(check, study) === line);
-            return (
-              <li key={line}>
-                <LineTitle name={t(`study.checks.lines.${line}`)} state={stateOf(checks)} />
-                {checks.length > 0 && (
+        <ul className={`mt-1 min-h-0 space-y-1 overflow-y-auto ${isStale ? "opacity-70" : ""}`}>
+          {lines.map(
+            ({ name, checks }) =>
+              checks.length > 0 && (
+                <li key={name}>
+                  <LineTitle name={name} isBlocked={checks.some((check) => check.is_blocking)} />
                   <ul>
                     {checks.map((check) => (
                       <CheckRow key={`${check.code} ${check.elements.join(" ")}`} check={check} part={part} study={study} />
                     ))}
                   </ul>
-                )}
-              </li>
-            );
-          })}
+                </li>
+              ),
+          )}
+          {ready.length > 0 && (
+            <li className="flex gap-1.5 text-muted">
+              <ICONS.ready size={14} aria-hidden className="mt-[3px] shrink-0" />
+              <span>{t("study.checks.ready_lines", { names: ready.map(({ name }) => name).join(", ") })}</span>
+            </li>
+          )}
         </ul>
       )}
     </section>
@@ -87,13 +100,14 @@ function Summary() {
   return <p role="status">{text}</p>;
 }
 
-function LineTitle({ name, state }: { name: string; state: State }) {
+function LineTitle({ name, isBlocked }: { name: string; isBlocked: boolean }) {
   const { t } = useTranslation();
+  const state = isBlocked ? "blocked" : "warning";
   const Icon = ICONS[state];
   return (
     <p className="flex items-center gap-1.5">
-      <Icon size={14} aria-hidden className={`shrink-0 ${state === "ready" ? "text-muted" : ""}`} />
-      <span className={state === "blocked" ? "font-semibold" : undefined}>{name}</span>
+      <Icon size={14} aria-hidden className="shrink-0" />
+      <span className={isBlocked ? "font-semibold" : undefined}>{name}</span>
       <span className="text-xs text-muted">{t(`study.checks.states.${state}`)}</span>
     </p>
   );

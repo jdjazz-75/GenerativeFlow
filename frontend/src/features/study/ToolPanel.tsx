@@ -16,6 +16,7 @@ import { useSelected } from "@/viewer/pickStore";
 import { describeProblem } from "./describeProblem";
 import { LoadCaseTool } from "./LoadCaseTool";
 import { LoadTool } from "./LoadTool";
+import { PreservedTool } from "./PreservedTool";
 import { SupportTool } from "./SupportTool";
 
 /** The open tool, in place of the properties. The study only changes with OK. */
@@ -56,6 +57,7 @@ export function ToolPanel({ part }: { part: Part }) {
       <div key={tool.opening} className="space-y-4">
         {tool.kind === "support" && <SupportTool input={tool} part={part} study={study} />}
         {tool.kind === "load" && <LoadTool input={tool} part={part} study={study} />}
+        {tool.kind === "preserved" && <PreservedTool input={tool} part={part} study={study} />}
         {tool.kind === "load_case" && <LoadCaseTool input={tool} study={study} />}
       </div>
     </SidePanel>

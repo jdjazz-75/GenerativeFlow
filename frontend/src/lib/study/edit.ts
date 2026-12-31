@@ -1,5 +1,5 @@
 /** Every change of a study. None of them touches the study it receives. */
-import type { Load, LoadCase, Study, Support } from "@/lib/api/client";
+import type { Load, LoadCase, PreservedRegion, Study, Support } from "@/lib/api/client";
 import { useProject } from "@/lib/project/projectStore";
 
 import { activeStudy, allLoads, caseOfLoad, newId, nextNumber } from "./model";
@@ -22,6 +22,11 @@ function put<T extends { id: string }>(items: readonly T[], item: T): T[] {
 export const withSupport = (study: Study, support: Support): Study => ({
   ...study,
   supports: put(study.supports, support),
+});
+
+export const withPreserved = (study: Study, region: PreservedRegion): Study => ({
+  ...study,
+  preserved: put(study.preserved, region),
 });
 
 /** A new load joins this case. One that already exists stays in its own. */
@@ -55,5 +60,6 @@ export function withoutElement(study: Study, id: string): Study {
       ...one,
       loads: others(one.loads),
     })),
+    preserved: others(study.preserved),
   };
 }

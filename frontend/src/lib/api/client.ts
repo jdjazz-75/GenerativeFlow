@@ -19,6 +19,8 @@ export type OpenProject = components["schemas"]["OpenProject"];
 export type ProjectContent = components["schemas"]["ProjectContent"];
 export type Study = components["schemas"]["Study"];
 export type Support = components["schemas"]["Support"];
+export type PreservedRegion = components["schemas"]["PreservedRegion"];
+export type ShownRegion = components["schemas"]["ShownRegion"];
 export type LoadCase = components["schemas"]["LoadCase"];
 export type Load = components["schemas"]["Load"];
 export type LoadDirection = components["schemas"]["LoadDirection"];
@@ -126,6 +128,9 @@ export const api = {
   /** Says what is missing or wrong. Nothing is saved, and a study that is not saved yet can be sent. */
   checkStudy: (partId: string, study: Study, signal: AbortSignal) =>
     call(http.POST("/api/study/check", { body: { part_id: partId, study }, signal })) as Promise<StudyReport>,
+  /** The matter kept under these faces, in the format of the mesh of the part. */
+  preservedMesh: (partId: string, regions: ShownRegion[], signal: AbortSignal) =>
+    call(http.POST("/api/study/preserved", { body: { part_id: partId, regions }, signal, parseAs: "arrayBuffer" })),
   listMaterials: () => call(http.GET("/api/materials")),
   /** Without a previous name, the material is a new one. */
   saveMaterial: (previousName: string | null, material: Material) =>

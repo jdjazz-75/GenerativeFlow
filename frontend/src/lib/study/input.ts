@@ -7,15 +7,16 @@ import { formatForInput, parseNumber } from "@/lib/format";
 import type { Faces } from "@/lib/model/selection";
 
 import { forceDirection, surfacesOf } from "./direction";
-import { withCase, withLoad, withoutElement, withSupport } from "./edit";
+import { withCase, withLoad, withoutElement, withPreserved, withSupport } from "./edit";
 import type { ForceInput } from "./force";
 import { allLoads, findCase, nextNumber, type StudyElement } from "./model";
 import { caseName, findCaseNamed } from "./names";
+import { thicknessOf } from "./preserved";
 
 /** Limits of the engine, which refuses other values. */
 export const MAX_THICKNESS_MM = 1000;
 export const MAX_FORCE_N = 1_000_000;
-const USUAL_THICKNESS_MM = 3;
+export const USUAL_THICKNESS_MM = 3;
 /** How much a load case counts in the search of the shape. */
 export const WEIGHT = { min: 0.1, max: 10, usual: 1 };
 
@@ -51,6 +52,10 @@ export interface LoadInput extends CommonInput {
   isReversed: boolean;
 }
 
+export interface PreservedInput extends CommonInput {
+  kind: "preserved";
+}
+
 /** A situation. It has no face: only its loads do. */
 export interface LoadCaseInput {
   kind: "load_case";
@@ -62,7 +67,7 @@ export interface LoadCaseInput {
 }
 
 /** A tool whose faces are the selection. */
-export type FaceInput = SupportInput | LoadInput;
+export type FaceInput = SupportInput | LoadInput | PreservedInput;
 
 export type ToolInput = FaceInput | LoadCaseInput;
 
@@ -70,6 +75,7 @@ const ZERO: LoadInput["components"] = [given(0), given(0), given(0)];
 
 export function newInput(kind: FaceInput["kind"]): FaceInput {
   const common = { id: null, thickness: given(USUAL_THICKNESS_MM) };
+  if (kind === "preserved") return { ...common, kind };
   if (kind === "support") return { ...common, kind, type: "fixed" };
   const force = { typed: null, unit: null, value: null };
   return { ...common, kind, force, direction: "face", components: ZERO, isReversed: false };
@@ -91,8 +97,10 @@ export const caseInputOf = ({ id, number, name = null, weight }: LoadCase): Load
   weight: given(weight),
 });
 
-export function inputOf({ kind, element }: StudyElement): FaceInput {
-  const common = { id: element.id, thickness: given(element.preserved_thickness_mm) };
+export function inputOf(item: StudyElement): FaceInput {
+  const { kind, element } = item;
+  const common = { id: element.id, thickness: given(thicknessOf(item)) };
+  if (kind === "preserved") return { ...common, kind };
   if (kind === "support") return { ...common, kind, type: element.kind };
   const { kind: direction, vector, is_reversed: isReversed } = element.direction;
   const components: LoadInput["components"] = vector ? [given(vector[0]), given(vector[1]), given(vector[2])] : ZERO;
@@ -182,18 +190,24 @@ export function withInput(study: Study, input: ToolInput, faces: Faces, newEleme
   }
   if (faces.length === 0) return input.id === null ? study : withoutElement(study, input.id);
   const id = input.id ?? newElementId;
+  const { value: written } = input.thickness;
+  const thickness = written === null || thicknessProblem(input.thickness) ? USUAL_THICKNESS_MM : written;
   const common = {
     id,
     faces: [...faces].sort((a, b) => a - b), // chosen in another order, they are the same faces
-    preserved_thickness_mm: input.thickness.value ?? USUAL_THICKNESS_MM,
   };
   const numberIn = (others: readonly { id: string; number: number }[]) =>
     others.find((other) => other.id === id)?.number ?? nextNumber(others);
+  if (input.kind === "preserved") {
+    return withPreserved(study, { ...common, number: numberIn(study.preserved), thickness_mm: thickness });
+  }
   if (input.kind === "support") {
-    return withSupport(study, { ...common, number: numberIn(study.supports), kind: input.type });
+    const number = numberIn(study.supports);
+    return withSupport(study, { ...common, number, kind: input.type, preserved_thickness_mm: thickness });
   }
   const load: Load = {
     ...common,
+    preserved_thickness_mm: thickness,
     number: numberIn(allLoads(study)),
     force_n: input.force.value ?? 0,
     direction: directionOf(input),

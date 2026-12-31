@@ -22,6 +22,7 @@ export function useStudyActions(part: Part): MenuAction[] {
   return [
     { label: t("study.actions.support"), ...blocked, onSelect: () => openTool(part, "support") },
     { label: t("study.actions.load"), ...blocked, onSelect: () => openTool(part, "load") },
+    { label: t("study.actions.preserved"), ...blocked, onSelect: () => openTool(part, "preserved") },
     ...elementsOn(study, selected).flatMap(({ element: { id } }) => {
       const name = nameOf(t, study, id);
       return [

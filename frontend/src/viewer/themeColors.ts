@@ -15,6 +15,7 @@ const NAMES = [
   "matter-hover",
   "cut",
   "edge",
+  "preserved",
   "support",
   "load",
 ] as const;

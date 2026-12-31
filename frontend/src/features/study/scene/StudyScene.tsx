@@ -136,9 +136,12 @@ const LABEL_GAP = 0.07;
 const SHAFT = 0.01;
 const HEAD = { radius: 0.028, length: 0.09 };
 
-/** The part hides the clear arrow, and the ghost is then seen through it. A faint one is its own ghost. */
+/**
+ * The part hides the clear arrow, and the ghost is then seen through it. A faint one is its own ghost.
+ * All of them are transparent, to come after the matter to preserve, which would cover them.
+ */
 const PASSES = {
-  clear: { opacity: 1, transparent: false, depthTest: true, depthWrite: true },
+  clear: { opacity: 1, transparent: true, depthTest: true, depthWrite: true },
   ghost: { opacity: 0.5, transparent: true, depthTest: false, depthWrite: false },
   faint: { opacity: 0.3, transparent: true, depthTest: false, depthWrite: false },
 };
@@ -162,11 +165,11 @@ function ArrowShape({ arrow: { start, end }, length, radius, isFaint }: ArrowSha
         const material = <meshBasicMaterial color={color} toneMapped={false} {...PASSES[pass]} />;
         return (
           <group key={pass}>
-            <mesh position={[0, shaft / 2, 0]} raycast={ignorePointer}>
+            <mesh position={[0, shaft / 2, 0]} renderOrder={4} raycast={ignorePointer}>
               <cylinderGeometry args={[SHAFT * radius, SHAFT * radius, shaft, 16]} />
               {material}
             </mesh>
-            <mesh position={[0, shaft + head / 2, 0]} raycast={ignorePointer}>
+            <mesh position={[0, shaft + head / 2, 0]} renderOrder={4} raycast={ignorePointer}>
               <coneGeometry args={[HEAD.radius * radius, head, 24]} />
               {material}
             </mesh>

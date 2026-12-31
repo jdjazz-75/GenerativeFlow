@@ -46,7 +46,9 @@ La feature 005 aura besoin de savoir quels voxels sont conservés, et la feature
 | `plate_500`, 490 faces, 124 000 triangles | 3 et le dessus | 0,6 s | quelques ms |
 | `plate_500` | les 484 | 1,1 s | quelques ms |
 
-L'interface attend 150 ms après la dernière frappe avant de demander. SC-005 (1 s) est donc tenu, sauf pour une pièce extrême où tout est conservé d'un coup : à mesurer sur le code final.
+L'interface attend 150 ms après la dernière frappe avant de demander. SC-005 (1 s) est donc tenu, sauf pour une pièce extrême où tout est conservé d'un coup. Mesuré sur le code final : 2,1 s dans l'interface pour les 484 perçages de `plate_500`, à la création et à chaque changement d'épaisseur ; 0,6 s de calcul pour les 196 de `plate_200`.
+
+Essayé pour ce cas, et écarté : ne pas couper par la pièce les zones qui ne peuvent pas en sortir. Le calcul passe de 1,3 à 1,6 s à 1,0 à 1,2 s : la limite n'est toujours pas tenue à coup sûr, pour une règle délicate de plus dans le moteur. Moins de cœurs, ou un découpage en morceaux, est plus lent.
 
 ## R4. Pièce libre de bouger
 
@@ -111,7 +113,7 @@ Rouvrir un effort sans toucher à sa valeur ne la change pas : le nombre n'est r
 |---|---|
 | Fixation | Faces teintées en violet dans la géométrie existante, et un cadenas posé dessus. Un appui glissant a un autre symbole |
 | Effort | Flèche orange (cylindre et cône) et sa valeur. Longueur proportionnelle à la force, la plus grande de l'étude valant 40 % du rayon de la pièce, jamais moins du quart de celle-ci |
-| Zone conservée | Maillage du moteur, vert transparent, coupé par le plan de coupe |
+| Zone conservée | Maillage du moteur, vert transparent, coupé par le plan de coupe. Net là où il atteint la surface de la pièce, plus pâle à travers elle : son épaisseur se voit sans passer en transparence |
 | Zone interdite | Cylindre ou boîte de three.js, rouge transparent, avec ses arêtes |
 
 - Symboles et valeurs sont de vrais éléments de la page, posés sur la vue par `Html` de drei : icônes Lucide, lisibles par un lecteur d'écran, et vérifiables dans les parcours.

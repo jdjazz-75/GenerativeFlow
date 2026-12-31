@@ -7,7 +7,7 @@ import type { Faces } from "@/lib/model/selection";
 import { useProject } from "@/lib/project/projectStore";
 import { usePick } from "@/viewer/pickStore";
 
-import { changeStudy, copyOfCase, withCase, withoutElement } from "./edit";
+import { changeStudy, copyOfCase, withCase, withoutElement, withPreserved } from "./edit";
 import {
   caseInputOf,
   inputOf,
@@ -17,10 +17,12 @@ import {
   newInput,
   type SupportInput,
   type ToolInput,
+  USUAL_THICKNESS_MM,
   withInput,
 } from "./input";
-import { activeStudy, caseOfLoad, findCase, findElement, newId, shownCase } from "./model";
+import { activeStudy, caseOfLoad, findCase, findElement, newId, nextNumber, shownCase } from "./model";
 import { findCaseNamed, freeCaseNumber } from "./names";
+import { facesOfHolesToKeep } from "./preserved";
 
 /** An open tool. Its faces are the selection: the same gestures choose both. */
 export type OpenTool = ToolInput & {
@@ -55,6 +57,8 @@ interface StudyState {
   /** Show a load case. The others are only outlined. */
   show: (caseId: string) => void;
   duplicateCase: (caseId: string) => void;
+  /** One region with every hole that no region holds yet. */
+  preserveHoles: (part: Part) => void;
   toggle: (id: string) => void;
   remove: (id: string) => void;
   want: (setting: Setting | null) => void;
@@ -162,6 +166,15 @@ export const useStudyStore = create<StudyState>()((set, get) => {
         return withCase(study, copy);
       });
       if (copy) set({ shownCaseId: copy.id });
+    },
+    preserveHoles: (part) => {
+      const study = currentStudy();
+      const faces = study ? facesOfHolesToKeep(part, study) : [];
+      if (faces.length === 0) return;
+      changeStudy((current) => {
+        const number = nextNumber(current.preserved);
+        return withPreserved(current, { id: newId(), number, faces, thickness_mm: USUAL_THICKNESS_MM });
+      });
     },
     toggle: (id) =>
       set(({ hidden }) => {

@@ -100,7 +100,7 @@ function RowLine(props: TreeRowProps) {
         type="button"
         aria-pressed={selected}
         aria-current={isCurrent || undefined}
-        className={`flex min-w-0 flex-1 items-center gap-1.5 rounded px-1.5 py-1 text-left ${faded ? "opacity-60" : ""} ${FOCUS}`}
+        className={`flex min-w-0 flex-1 items-center gap-1 rounded py-1 pr-0.5 pl-1.5 text-left ${faded ? "opacity-60" : ""} ${FOCUS}`}
         onClick={onSelect}
         onDoubleClick={onEdit}
         onKeyDown={onKeyDown}
@@ -112,7 +112,7 @@ function RowLine(props: TreeRowProps) {
         {/* The space separates the two texts for a screen reader. The detail is the first to be cut. */}
         {detail && " "}
         {detail && (
-          <span className="min-w-0 shrink-[9999] truncate text-muted" title={hint}>
+          <span className="ml-1 min-w-0 shrink-[9999] truncate text-muted" title={hint}>
             {detail}
           </span>
         )}

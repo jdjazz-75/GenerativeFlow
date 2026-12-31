@@ -1,4 +1,4 @@
-import type { Check, Load, LoadCase, Part, Study, Support } from "@/lib/api/client";
+import type { Check, Load, LoadCase, Part, PreservedRegion, Study, Support } from "@/lib/api/client";
 import { useEngine } from "@/lib/engine/engineStore";
 import { useProject } from "@/lib/project/projectStore";
 import { activeStudy } from "@/lib/study/model";
@@ -27,6 +27,9 @@ export const withLoads = (...loads: Load[]): Pick<Study, "load_cases"> => ({
 
 /** Held and loaded: nothing is missing. */
 export const simpleStudy: Study = { ...emptyStudy, supports: [support], ...withLoads(load) };
+
+/** On the hole of the support, and on another one. */
+export const region: PreservedRegion = { id: "zone", number: 1, faces: [4, 5, 6], thickness_mm: 5 };
 
 /** A push of 50 N along X, on a hole. */
 export const push: Load = {

@@ -8,6 +8,8 @@ import {
   Layers,
   Lock,
   Palette,
+  Shield,
+  ShieldCheck,
   Trash2,
   Weight,
 } from "lucide-react";
@@ -23,8 +25,9 @@ import { useEngineBlock } from "@/lib/engine/useEngineBlock";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { usePreferences } from "@/lib/preferences/preferencesStore";
 import { WEIGHT } from "@/lib/study/input";
-import { shownCase, type StudyElement, useStudy } from "@/lib/study/model";
+import { elementsOf, shownCase, type StudyElement, useStudy } from "@/lib/study/model";
 import { caseName, describeFaces, describeForce, nameOf, studyName } from "@/lib/study/names";
+import { thicknessOf } from "@/lib/study/preserved";
 import { useStudyStore } from "@/lib/study/studyStore";
 import { usePick } from "@/viewer/pickStore";
 
@@ -59,6 +62,15 @@ export function StudyTree({ part }: { part: Part }) {
           {study.load_cases.map((loadCase) => (
             <CaseGroup key={loadCase.id} part={part} study={study} loadCase={loadCase} />
           ))}
+        </TreeGroup>
+        <TreeGroup {...titled(t, t("study.tree.preserved"))}>
+          {elementsOf(study).length === 0 && <TreeNote>{t("study.tree.no_preserved")}</TreeNote>}
+          {study.preserved.map((element) => (
+            <ElementRow key={element.id} part={part} item={{ kind: "preserved", element }} />
+          ))}
+          {elementsOf(study).map(
+            (item) => item.kind !== "preserved" && <AutomaticRow key={item.element.id} part={part} study={study} item={item} />,
+          )}
         </TreeGroup>
       </ul>
     </section>
@@ -135,7 +147,31 @@ function CaseGroup({ part, study, loadCase }: { part: Part; study: Study; loadCa
 const LOOKS = {
   support: { icon: Lock, iconColor: "text-support" },
   load: { icon: ArrowDownToLine, iconColor: "text-load" },
+  preserved: { icon: Shield, iconColor: "text-preserved" },
 };
+
+const describeThickness = (t: TFunction, item: StudyElement, language: Language) =>
+  t("study.tree.thickness", { thickness: formatNumber(thicknessOf(item), language, 2) });
+
+/** What a support or a load keeps by itself. It is changed and deleted with it. */
+function AutomaticRow({ part, study, item }: { part: Part; study: Study; item: StudyElement }) {
+  const { t, i18n } = useTranslation();
+  const { id, faces } = item.element;
+  const isHidden = useStudyStore((state) => state.hidden.has(id));
+  const { select, edit } = useStudyStore.getState();
+  return (
+    <TreeRow
+      icon={ShieldCheck}
+      iconColor="text-preserved"
+      label={t("study.tree.automatic", { name: nameOf(t, study, id) })}
+      detail={describeThickness(t, item, i18n.language as Language)}
+      faded={isHidden}
+      onSelect={() => select(part, id)}
+      onEdit={() => edit(part, id)}
+      onHover={(isOver) => usePick.getState().hover(part.id, isOver ? faces : [])}
+    />
+  );
+}
 
 function ElementRow({ part, item }: { part: Part; item: StudyElement }) {
   const { t, i18n } = useTranslation();
@@ -150,10 +186,13 @@ function ElementRow({ part, item }: { part: Part; item: StudyElement }) {
   const { select, edit, toggle, remove } = useStudyStore.getState();
   const name = nameOf(t, study, id);
   const where = describeFaces(t, part, faces);
-  const detail =
+  const language = i18n.language as Language;
+  const what =
     item.kind === "load"
-      ? `${describeForce(t, item.element.force_n, unit, i18n.language as Language)} · ${where}`
-      : `${t(`study.support.kinds.${item.element.kind}`)} · ${where}`;
+      ? describeForce(t, item.element.force_n, unit, language)
+      : item.kind === "support"
+        ? t(`study.support.kinds.${item.element.kind}`)
+        : describeThickness(t, item, language);
   const visibility = {
     icon: isHidden ? EyeOff : Eye,
     label: t(isHidden ? "study.actions.show" : "study.actions.hide", { name }),
@@ -170,7 +209,8 @@ function ElementRow({ part, item }: { part: Part; item: StudyElement }) {
       <TreeRow
         {...LOOKS[item.kind]}
         label={name}
-        detail={detail}
+        detail={item.kind === "preserved" ? what : `${what} · ${where}`}
+        hint={`${what} · ${where}`}
         selected={isSelected}
         faded={isHidden}
         actions={[visibility, deletion]}

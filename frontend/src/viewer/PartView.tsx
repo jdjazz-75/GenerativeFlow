@@ -9,14 +9,11 @@ import { HEADLIGHT } from "./light";
 import { CLICK_TOLERANCE_PX } from "./navigation";
 import { useHovered, usePick, useSelected } from "./pickStore";
 import { rangeOfTriangle } from "./ranges";
-import { clippingPlane, sectionRaycast, useSectionOf } from "./section";
+import { sectionRaycast, useClippingPlane } from "./section";
 import { SectionPlane } from "./SectionPlane";
 import type { ThemeColors } from "./themeColors";
 import type { ShownPart } from "./useShownPart";
 import { useViewer } from "./viewerStore";
-
-/** Compared with the part. Ten times less is lost in single precision; ten times more opens a hole that is only touched. */
-const SECTION_MARGIN = 1e-5;
 
 interface PartViewProps {
   part: ShownPart;
@@ -39,25 +36,31 @@ export function PartView({ part, colors, tints }: PartViewProps) {
     const tintedUnder = { support: tinted.support.clone().lerp(under, 0.5) };
     return { matter: new Color(colors.matter), under, chosen, both: chosen.clone().lerp(under, 0.4), tinted, tintedUnder };
   }, [colors]);
-  const section = useSectionOf(id);
-  const plane = useMemo(
-    () => section && clippingPlane(section, SECTION_MARGIN * geometry.sphere.radius),
-    [section, geometry],
-  );
+  const plane = useClippingPlane(id, geometry.sphere.radius);
   const raycast = useMemo(() => (plane ? sectionRaycast(plane) : acceleratedRaycast), [plane]);
   const clippingPlanes = plane && [plane];
 
-  useFraming(part);
-  useLayoutEffect(() => {
+  const colorOf = useMemo(() => {
     const [under, chosen] = [new Set(hovered), new Set(selected)];
-    geometry.paint((range) => {
+    return (range: number) => {
       if (chosen.has(range)) return under.has(range) ? palette.both : palette.chosen;
       const tint = tints?.get(range);
       if (tint) return under.has(range) ? palette.tintedUnder[tint] : palette.tinted[tint];
       return under.has(range) ? palette.under : palette.matter;
-    });
+    };
+  }, [palette, hovered, selected, tints]);
+
+  useFraming(part);
+  useLayoutEffect(() => {
+    geometry.paint(colorOf);
     invalidate();
-  }, [geometry, palette, hovered, selected, tints, invalidate]);
+  }, [geometry, colorOf, invalidate]);
+  // What the step draws over the part must not hide the colour of a face.
+  const colored = useMemo(() => {
+    const faces = tints ? [...new Set([...tints.keys(), ...selected, ...hovered])] : [];
+    return faces.length > 0 ? geometry.copyOf(faces, colorOf) : null;
+  }, [geometry, colorOf, tints, selected, hovered]);
+  useEffect(() => () => colored?.dispose(), [colored]);
 
   /** The face, hole or solid under the mouse. Nothing on the matter cut by the section plane. */
   const itemUnderMouse = ({ faceIndex }: ThreeEvent<MouseEvent>): Faces => {
@@ -107,13 +110,37 @@ export function PartView({ part, colors, tints }: PartViewProps) {
             polygonOffsetUnits={1}
           />
         </mesh>
+        {colored && (
+          <mesh geometry={colored} raycast={ignorePointer} renderOrder={2} /* after the drawings of the step */>
+            <meshStandardMaterial
+              vertexColors
+              roughness={0.75}
+              transparent
+              opacity={transparent ? 0.5 : 1}
+              depthWrite={false}
+              clippingPlanes={clippingPlanes}
+              polygonOffset
+              polygonOffsetFactor={-2}
+              polygonOffsetUnits={-2}
+            />
+          </mesh>
+        )}
         {displayMode !== "shaded" && (
           <lineSegments geometry={geometry.edges} raycast={ignorePointer}>
             <lineBasicMaterial color={colors.edge} toneMapped={false} clippingPlanes={clippingPlanes} />
           </lineSegments>
         )}
       </group>
-      {plane && <SectionPlane part={part} plane={plane} color={colors.cut} transparent={transparent} />}
+      {plane && (
+        <SectionPlane
+          surface={geometry.surface}
+          origin={origin}
+          radius={geometry.sphere.radius}
+          plane={plane}
+          color={colors.cut}
+          isVisibleFromBehind={transparent}
+        />
+      )}
       {/* Outside the group: a light shines towards the origin of the world, not of the part. */}
       <Headlight />
     </>
@@ -147,5 +174,5 @@ function Headlight() {
 }
 
 function ignorePointer() {
-  // Edges are only drawn: the surface behind them receives the mouse.
+  // They are only drawn: the surface of the part receives the mouse.
 }

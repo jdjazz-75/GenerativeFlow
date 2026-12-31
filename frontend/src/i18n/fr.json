@@ -432,7 +432,16 @@
       "new_load": "Nouvel effort",
       "load_case": "Cas de charge",
       "load_case_hint": "Une autre situation, avec ses propres efforts",
-      "new_load_case": "Nouveau cas de charge"
+      "new_load_case": "Nouveau cas de charge",
+      "preserved": "Zone conservée",
+      "preserved_hint": "Matière toujours gardée autour de faces choisies",
+      "new_preserved": "Nouvelle zone conservée",
+      "all_holes": "Conserver tous les perçages",
+      "all_holes_hint": "3 mm de matière gardée autour de chacun",
+      "all_holes_blocked": {
+        "no_hole": "Cette pièce n'a aucun perçage.",
+        "done": "Tous les perçages sont déjà dans une zone conservée."
+      }
     },
     "actions": {
       "support": "Fixer",
@@ -443,7 +452,8 @@
       "hide": "Masquer {{name}}",
       "display": "Afficher {{name}}",
       "duplicate": "Dupliquer {{name}}",
-      "last_case": "Une étude garde au moins un cas de charge."
+      "last_case": "Une étude garde au moins un cas de charge.",
+      "preserved": "Conserver"
     },
     "tree": {
       "material": "Matière",
@@ -455,7 +465,11 @@
       "expand": "Déplier {{name}}",
       "collapse": "Replier {{name}}",
       "weight": "× {{weight}}",
-      "weight_hint": "Importance : {{weight}}"
+      "weight_hint": "Importance : {{weight}}",
+      "preserved": "Zones conservées",
+      "no_preserved": "Aucune zone conservée",
+      "automatic": "D'office : {{name}}",
+      "thickness": "{{thickness}} mm"
     },
     "faces": {
       "title": "Faces",
@@ -470,7 +484,7 @@
     },
     "thickness": {
       "label": "Matière gardée autour",
-      "hint": "Épaisseur toujours conservée sous ces faces, quelle que soit la forme trouvée."
+      "hint": "Épaisseur toujours conservée sous ces faces, quelle que soit la forme trouvée. En dessous de 2 mm, c'est fragile une fois imprimé."
     },
     "support": {
       "kind": "Type",
@@ -559,10 +573,10 @@
         "zones": "Zones"
       },
       "states": {
-        "ready": "prêt",
         "warning": "à vérifier",
         "blocked": "à corriger"
       },
+      "ready_lines": "Prêt : {{names}}",
       "ready": "L'étude est prête.",
       "blocked_one": "{{count}} point à corriger",
       "blocked_other": "{{count}} points à corriger",
@@ -591,6 +605,10 @@
       "weight": "Importance",
       "weight_hint": "De 0,1 à 10. Dans la recherche de la forme, un cas à 2 compte deux fois plus qu'un cas à 1.",
       "weight_only": "Elle ne change ni les efforts, ni la vérification de la résistance."
+    },
+    "preserved": {
+      "help": "Les faces des fixations et des efforts sont conservées d'office : inutile de les ajouter.",
+      "already": "Déjà gardées par {{names}} : l'épaisseur la plus grande l'emporte."
     }
   }
 }

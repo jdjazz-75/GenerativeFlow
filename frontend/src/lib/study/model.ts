@@ -1,4 +1,4 @@
-import type { Load, LoadCase, ProjectContent, Study, Support } from "@/lib/api/client";
+import type { Load, LoadCase, PreservedRegion, ProjectContent, Study, Support } from "@/lib/api/client";
 import type { Faces } from "@/lib/model/selection";
 import { useProject } from "@/lib/project/projectStore";
 
@@ -19,11 +19,15 @@ export const nextNumber = (numbered: readonly { number: number }[]) =>
 export const newId = () => crypto.randomUUID();
 
 /** Something that can be shown, chosen, changed and deleted. */
-export type StudyElement = { kind: "support"; element: Support } | { kind: "load"; element: Load };
+export type StudyElement =
+  | { kind: "support"; element: Support }
+  | { kind: "load"; element: Load }
+  | { kind: "preserved"; element: PreservedRegion };
 
 export const elementsOf = (study: Study): StudyElement[] => [
   ...study.supports.map((element) => ({ kind: "support" as const, element })),
   ...allLoads(study).map((element) => ({ kind: "load" as const, element })),
+  ...study.preserved.map((element) => ({ kind: "preserved" as const, element })),
 ];
 
 export const allLoads = (study: Study): Load[] => study.load_cases.flatMap(({ loads }) => loads);
