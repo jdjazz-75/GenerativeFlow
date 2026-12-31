@@ -6,7 +6,7 @@ Generative design pour l'impression 3D FDM, à usage personnel, en complément d
 
 On dessine un volume de départ dans Fusion, on indique où la pièce est fixée et ce qu'elle porte. GenerativeFlow retire la matière inutile et rend une pièce prête à imprimer en PLA ou PETG.
 
-**État** : features 001 à 003 réalisées. On importe une pièce STEP, on l'examine en 3D, coupe comprise, et on sélectionne ses faces et ses perçages. Tout est enregistré dans un projet, avec sa matière. Placer les fixations et les efforts est l'objet de la feature 004. Le calcul arrive avec la 005 ; sa faisabilité est démontrée par les [prototypes](prototypes/README.md).
+**État** : features 001 à 004 réalisées. On importe une pièce STEP, on l'examine en 3D, puis on décrit son étude : fixations, efforts, matière à garder, espace à laisser libre, masse visée. L'application dit ce qui manque avant de calculer. Tout est enregistré dans un projet. Le calcul arrive avec la feature 005 ; sa faisabilité est démontrée par les [prototypes](prototypes/README.md).
 
 ## Utiliser
 
@@ -33,11 +33,27 @@ Il faut Windows 11, Python 3.13, Node.js 22.13 ou plus, et Edge, Chrome ou Firef
 
 Les projets sont dans `Documents\GenerativeFlow`, un dossier par projet. Copier un dossier suffit pour le sauvegarder ou l'emporter sur un autre PC. L'emplacement se change dans « Réglages », « Emplacement des projets… » : c'est utile si Windows empêche l'application d'écrire dans les Documents.
 
+### Décrire l'étude
+
+À l'étape Étude, un outil du ruban s'utilise ainsi : choisir des faces ou des perçages, remplir le panneau de droite, valider avec Entrée. Échap abandonne.
+
+| Outil | À quoi il sert |
+|---|---|
+| Fixation | Dit où la pièce est tenue. « Fixe » bloque tout ; « Appui glissant » laisse la pièce glisser le long de la face |
+| Effort | Une force en kg ou en N, répartie sur les faces choisies. Le sens se règle dans le panneau |
+| Cas de charge | Une situation à part : le poids, un choc latéral… Les efforts d'un même cas agissent ensemble |
+| Zone conservée | Matière que le calcul n'enlèvera pas. Autour des fixations et des efforts, 3 mm le sont déjà |
+| Zone interdite | Espace à laisser libre, comme le passage d'un tournevis : un cylindre dans l'axe d'un perçage, ou une boîte |
+
+1. « Contrôle avant calcul », en bas à gauche, liste ce qui manque. Un clic sur une ligne ouvre l'outil qui corrige.
+2. La masse visée et la matière se règlent dans le panneau de droite.
+3. Pour essayer une autre idée, dupliquer l'étude dans le Navigateur : la première ne change pas.
+
 ### Régler sa matière
 
-La matière du projet se choisit dans le panneau de droite. « Réglages », « Matériaux… » contient le PLA, le PETG et ceux qu'on ajoute. Leurs valeurs de départ sont indicatives : recopier celles de la fiche technique du filament.
+Chaque étude a sa matière, choisie dans le panneau de droite. « Réglages », « Matériaux… » contient le PLA, le PETG et ceux qu'on ajoute. Leurs valeurs de départ sont indicatives : recopier celles de la fiche technique du filament.
 
-Modifier une matière ne change pas les projets existants. Le projet ouvert signale la différence et propose de reprendre les nouvelles valeurs.
+Modifier une matière ne change pas les études existantes. L'étude affichée signale la différence et propose de reprendre les nouvelles valeurs.
 
 Tout reste sur ce PC. La langue, le thème, la taille des panneaux, les matières et le journal sont dans `%LOCALAPPDATA%\GenerativeFlow`. En cas de problème, le journal s'ouvre depuis « À propos ».
 
@@ -45,7 +61,7 @@ Tout reste sur ce PC. La langue, le thème, la taille des panneaux, les matière
 
 1. Ouvrir ce dossier dans Visual Studio Code et lancer Claude Code
 2. Lire la [feuille de route](docs/feuille-de-route.md)
-3. Ouvrir le `speckit.md` de la prochaine feature, [004-definition-etude](features/004-definition-etude/speckit.md), et copier les commandes une à une
+3. Ouvrir le `speckit.md` de la prochaine feature, [005-analyse-statique](features/005-analyse-statique/speckit.md), et copier les commandes une à une
 
 Il faut en plus Git et Spec Kit 1.5. Les commandes de test et de développement sont dans [CLAUDE.md](CLAUDE.md).
 

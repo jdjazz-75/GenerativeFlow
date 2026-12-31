@@ -97,6 +97,7 @@ def test_another_unit_changes_the_size_and_nothing_else(parts):
         assert larger.area == pytest.approx(face.area * 25.4**2)
 
 
+@pytest.mark.slow
 def test_the_kernel_never_writes_on_the_console(parts):
     code = (
         "import sys; from pathlib import Path; from engine.geometry.step_reader import read_step\n"

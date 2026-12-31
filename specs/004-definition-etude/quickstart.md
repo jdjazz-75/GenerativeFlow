@@ -61,3 +61,24 @@ Les commandes sont celles de la [feature 001](../001-socle-application/quickstar
 ### Relevé après la user story 4, le 31/12/2026
 
 - **Images par seconde**, `plate_500` avec 20 éléments (4 fixations, 6 efforts, 4 zones conservées, 6 interdites) : 60 en tournant la vue, 56 en tirant une poignée, et 53 pendant que deux autres parcours occupent le PC. Avant correction : 46 et 16, car chaque mouvement redessinait toute la vue. Mesuré par un parcours de `study-obstacles.spec.ts`, à chaque lancement.
+
+### Guide rejoué en entier, le 31/12/2026
+
+Les 16 contrôles passent. Ils ont été joués par un robot dans Edge, avec des captures relues à l'œil ; le n° 2 (2 minutes) reste à chronométrer à la main.
+
+Le processeur était bridé pendant ces mesures : 2,4 GHz sur un cœur occupé, pour 5 GHz annoncés.
+
+| Mesure | Relevé | Limite |
+|---|---|---|
+| Liste de contrôle, `plate_500`, épaisseur changée sur 3 perçages | 0,62 à 0,70 s | 1 s |
+| La même, force seule changée | 0,17 s | 1 s |
+| La même, les 484 perçages conservés d'un coup | 1,7 à 1,9 s | 1 s, dépassement accepté (R3) |
+| Masse estimée pendant la saisie | 2 ms | 100 ms |
+| Matière autour d'un perçage, comparée au calcul à la main | 0,2 % | 5 % |
+| Images par seconde, 20 éléments, puis en tirant une poignée | 60 et 52 | 30 |
+| Réponse de l'API pendant le contrôle le plus long | 31 ms au pire | 200 ms |
+| Suite rapide du backend | 55 s | 60 s |
+
+- **Suite rapide** : elle prenait 61 s. Un test de plus de 2 s est passé dans les tests lents, et la question « quel processus travaille ? » ne coûte plus 0,3 s à chaque fois.
+- **Couverture** : `engine/` 99 %, `app/` 94 %.
+- **Limites des features 002 et 003, à mesurer de nouveau quand le PC ira à pleine vitesse** : `plate_500` s'affiche en 7,0 s et son projet s'ouvre en 6,5 s, pour 5 s demandées. Le code n'est pas en cause : dans les mêmes conditions, `main` et cette branche importent la pièce en 6,6 s en moyenne tous les deux.
