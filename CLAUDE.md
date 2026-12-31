@@ -83,6 +83,7 @@ Développement :
 - **Port occupé** : Windows laisse ouvrir `127.0.0.1:port` même si un autre logiciel écoute sur `0.0.0.0:port`. Passer par `app/launcher/ports.py`.
 - **Remplacer un fichier** : Windows refuse tant qu'un autre programme le lit (second lancement, antivirus). Passer par `write_atomically`, qui réessaie.
 - **Écrire dans les Documents** : l'accès contrôlé aux dossiers de Windows peut bloquer `python.exe`, avec « fichier introuvable » pour seule erreur. Lire le journal de Windows Defender (événement 1123), et choisir un autre emplacement dans les réglages.
+- **Copier un dossier dans un parcours e2e** : `cpSync` de Node 22.17 abîme les accents (`coupé` devient `coupÃ©`). Copier fichier par fichier vers un nom accentué.
 - **Couverture** : le code exécuté dans le processus de calcul n'est pas mesuré. Tester `engine/` directement.
 - **TypeScript** : rester en 5.9. `openapi-typescript` 7 et `typescript-eslint` 8 refusent la version 7.
 - **jsdom** : rester en 29. Les versions 30 et 31 refusent Node 22.17.

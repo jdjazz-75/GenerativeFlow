@@ -24,7 +24,10 @@
 - Un traitement qui produit beaucoup de données les écrit dans un dossier et ne renvoie qu'un résumé : le résultat part chaque seconde vers toutes les pages. Exemple : `engine/geometry/importing.py`.
 - Un résultat à installer dans l'application passe par `on_finish` de `JobManager.submit`, appelé juste avant que la fin du traitement soit visible. Exemple : `app/services/model_store.py`.
 - Erreurs : lever `AppError(code, params, status)`, ou `EngineError(code, params)` dans le moteur. Les codes sont dans la liste fermée `ErrorCode`. Pas de phrase destinée à l'utilisateur côté Python, sauf dans `launcher/messages.py`.
-- Écriture de fichier : `write_atomically` de `app/core/files.py`.
+- Écriture de fichier : `write_atomically` de `app/core/files.py`. Renommer ou supprimer : `when_free`, qui attend qu'un antivirus ou OneDrive lâche le fichier.
+- Projet : `services/workspace.py` tient celui qui est ouvert, `services/project_folder.py` écrit sur le disque. Ne jamais appeler le gestionnaire de traitements en tenant le verrou de `Workspace` : il rappelle `Workspace` avec le sien.
+- Nom reçu de l'interface : passer par `ProjectFolder.find`, qui le cherche parmi les dossiers présents. Ne jamais construire un chemin avec.
+- Format de `project.json` : le changer demande une version de plus dans `project_versions.py`, sa fonction de mise à jour, et un vrai fichier de l'ancienne version dans `tests/fixtures`.
 - Rien dans la console après le démarrage : un clic dans la fenêtre figerait le serveur. Utiliser le journal.
 - Noyaux Numba : petites fonctions `@njit(cache=True)`, sans objet Python, avec un équivalent NumPy simple dans les tests.
 - Nom des variables avec l'unité quand elle n'est pas évidente : `voxel_mm`, `force_n`, `stress_mpa`.
@@ -32,7 +35,7 @@
 ## Tests
 
 - `tests/unit` : rapides, sans serveur ni processus. Le moteur s'y teste par appel direct.
-- `tests/integration` : API complète avec `httpx`, projets dans `tmp_path`.
+- `tests/integration` : API complète avec `httpx`, projets dans `tmp_path`. Les vrais Documents et la vraie corbeille ne servent que dans `Settings.from_env`, sans `GENERATIVEFLOW_DATA_DIR`.
 - `tests/validation` : comparaison à des solutions connues. Ne jamais élargir une tolérance pour faire passer un test : chercher la cause.
 - Marquer `@pytest.mark.slow` tout test de plus de 2 s.
 - `test_launch.py` démarre la vraie application : l'interface doit être construite.

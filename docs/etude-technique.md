@@ -76,6 +76,18 @@ Mesuré le 30 décembre 2026 dans l'application, avec la feature 002.
 
 Le noyau OpenCASCADE est le point délicat : il lit bien les fichiers de Fusion, mais échoue souvent sans rien dire (fichier abîmé rendu vide, face sans triangle). Le code contrôle donc chaque étape. Les pièges sont listés dans [CLAUDE.md](../CLAUDE.md), les choix dans la [recherche de la feature 002](../specs/002-import-step-visualisation/research.md).
 
+## Projets sur disque
+
+Mesuré le 31 décembre 2026 dans l'application, avec la feature 003, PC reposé.
+
+| Mesure | Résultat |
+|---|---|
+| Accueil avec 100 projets, vignettes comprises | 0,24 s |
+| Réouverture d'un projet de 490 faces, juste après le démarrage du moteur | 4,5 s |
+| Écriture d'un `project.json` avec garantie contre une coupure de courant | 1,3 ms |
+
+Un projet garde le STEP d'origine et le relit à chaque ouverture : rien de calculé n'est à tenir à jour, mais une grosse pièce demande le même temps qu'à l'import. Les choix sont dans la [recherche de la feature 003](../specs/003-projets-materiaux/research.md).
+
 ## Durées de calcul à attendre
 
 Pièce de test, 2 cas de charge, 50 étapes, avec le prototype non optimisé :
