@@ -125,6 +125,11 @@ export class RunningApp {
     rmSync(join(this.dataDir, "preferences.json"), { force: true });
   }
 
+  /** Back to the materials the application comes with. */
+  forgetMaterials() {
+    for (const name of ["materials.json", "materials.damaged.json"]) rmSync(join(this.dataDir, name), { force: true });
+  }
+
   async call<T>(method: string, path: string, body?: BodyInit): Promise<T> {
     const answer = await fetch(`${this.url}/api/${path}`, { method, body });
     if (!answer.ok) throw new Error(`${method} ${path}: ${answer.status} ${await answer.text()}`);

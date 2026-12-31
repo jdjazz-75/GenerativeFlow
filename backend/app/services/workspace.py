@@ -23,7 +23,7 @@ from app.schemas.project import (
     ProjectList,
     Study,
 )
-from app.services.materials import PLA
+from app.services.materials import default_material
 from app.services.project_folder import ProjectFolder, save_project, upgrade_project
 from app.services.project_names import name_from_file
 from app.services.projects_location import complete_path, read_location, save_location
@@ -96,9 +96,8 @@ class Workspace:
     # The part has just been read: called just before it becomes visible
 
     def create(self, model: ModelSource, step: Path) -> None:
-        file = ProjectFile(
-            app_version=app_version(), modified_at=datetime.now(UTC), model=model, study=Study(material=PLA)
-        )
+        study = Study(material=default_material(self._settings))
+        file = ProjectFile(app_version=app_version(), modified_at=datetime.now(UTC), model=model, study=study)
         path = self._folder.create(name_from_file(model.file_name), file, step)
         with self._lock:
             self._opened = _Opened(uuid.uuid4().hex, StoredProject(path, file))

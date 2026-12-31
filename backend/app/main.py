@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 
-from app.api import events, health, jobs, model, preferences, project, projects, system
+from app.api import events, health, jobs, materials, model, preferences, project, projects, system
 from app.api.frontend import InterfaceFiles
 from app.core.config import Settings, app_version
 from app.core.errors import AppError, install_error_handlers
@@ -51,7 +51,7 @@ def create_app(settings: Settings | None = None, registry: Mapping[str, str] = J
     install_error_handlers(app)
 
     api = APIRouter(prefix="/api")
-    for module in (health, system, preferences, jobs, projects, project, model, events):
+    for module in (health, system, preferences, materials, jobs, projects, project, model, events):
         api.include_router(module.router)
 
     @api.api_route("/{path:path}", include_in_schema=False)

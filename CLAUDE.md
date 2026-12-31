@@ -27,10 +27,10 @@ backend/
   tests/      unit/, integration/, validation/ (cas de référence), fixtures/
 frontend/src/
   app/        disposition, étapes
-  features/   un dossier par domaine (system, jobs, preferences, model ; puis study, solve, result, export)
+  features/   un dossier par domaine (system, jobs, preferences, model, projects, materials ; puis study, solve, result, export)
   viewer/     vue 3D, sélection, plan de coupe
   components/ composants d'interface réutilisables
-  lib/        api/ (client et types générés), engine/ (état du moteur), model/ (pièce, sélection), preferences/, format/
+  lib/        api/ (client et types générés), engine/ (état du moteur), model/ (pièce, sélection), project/, material/, preferences/, format/
   i18n/       fr.json, en.json
 frontend/e2e/ parcours Playwright dans Edge
 prototypes/   preuves de faisabilité, à lire mais jamais à importer

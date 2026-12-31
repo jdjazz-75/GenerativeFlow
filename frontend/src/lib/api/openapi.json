@@ -161,6 +161,158 @@
         }
       }
     },
+    "/api/materials": {
+      "get": {
+        "tags": [
+          "materials"
+        ],
+        "summary": "Read Materials",
+        "operationId": "read_materials_api_materials_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialLibrary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "materials"
+        ],
+        "summary": "Save Material",
+        "operationId": "save_material_api_materials_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialLibrary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/materials/delete": {
+      "post": {
+        "tags": [
+          "materials"
+        ],
+        "summary": "Delete Material",
+        "operationId": "delete_material_api_materials_delete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialName"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialLibrary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/materials/reset": {
+      "post": {
+        "tags": [
+          "materials"
+        ],
+        "summary": "Reset Material",
+        "operationId": "reset_material_api_materials_reset_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialName"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialLibrary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/jobs": {
       "post": {
         "tags": [
@@ -1187,6 +1339,28 @@
         ],
         "title": "LengthUnit"
       },
+      "LibraryMaterial": {
+        "properties": {
+          "material": {
+            "$ref": "#/components/schemas/Material"
+          },
+          "is_builtin": {
+            "type": "boolean",
+            "title": "Is Builtin"
+          },
+          "is_modified": {
+            "type": "boolean",
+            "title": "Is Modified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "material",
+          "is_builtin",
+          "is_modified"
+        ],
+        "title": "LibraryMaterial"
+      },
       "Material": {
         "properties": {
           "name": {
@@ -1234,6 +1408,63 @@
         ],
         "title": "Material",
         "description": "Impossible values are refused here. Unlikely ones only deserve a warning, given by the interface."
+      },
+      "MaterialChange": {
+        "properties": {
+          "previous_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Name"
+          },
+          "material": {
+            "$ref": "#/components/schemas/Material"
+          }
+        },
+        "type": "object",
+        "required": [
+          "material"
+        ],
+        "title": "MaterialChange"
+      },
+      "MaterialLibrary": {
+        "properties": {
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryMaterial"
+            },
+            "type": "array",
+            "title": "Materials"
+          },
+          "was_reset": {
+            "type": "boolean",
+            "title": "Was Reset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "materials",
+          "was_reset"
+        ],
+        "title": "MaterialLibrary"
+      },
+      "MaterialName": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "MaterialName"
       },
       "MeshRange": {
         "properties": {

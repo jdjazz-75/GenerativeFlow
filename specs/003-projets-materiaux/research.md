@@ -84,11 +84,14 @@ Mesures faites le 2026-12-30 sur la machine de référence, avec Python 3.13 et 
 ## R11. Matières
 
 - **Décision** : `materials.json`, dans le dossier de données, contient toutes les matières. PLA et PETG y sont ajoutés s'ils manquent. Les valeurs de départ sont dans le code.
-- **Identité** : le nom, sans tenir compte des majuscules.
-- **Fichier abîmé** : renommé `materials.damaged.json`, valeurs de départ, et un message dans la bibliothèque.
+- **Identité** : le nom, sans tenir compte des majuscules ni de la façon dont un accent est codé.
+- **Fichier abîmé** : renommé `materials.damaged.json`, valeurs de départ, et un message dans la bibliothèque jusqu'à la première modification. Un fichier seulement tenu par un autre programme n'est jamais remplacé.
+- **Nouveau projet** : il prend le PLA de la bibliothèque, donc avec les valeurs de l'utilisateur.
 - **Bornes** : la limite impossible est dans le schéma, donc refusée par l'API. La limite de plausibilité avertit seulement ; elle est dans l'interface, car elle ne bloque rien.
 - **Bornes choisies** : du TPU souple (environ 20 MPa) au composite chargé en fibres. Une valeur en GPa, en kg/m³ ou en fraction tombe toujours dehors.
-- **Écart avec un projet** : comparé dans l'interface, sur les cinq valeurs, sans la note. Matière absente de la bibliothèque : rien à proposer.
+- **Écart avec un projet** : comparé dans l'interface, sur les cinq valeurs, sans la note. Matière absente de la bibliothèque : rien à proposer, le choix l'affiche comme absente.
+- **Nouvelle matière** : le formulaire est vide. Une valeur proposée pourrait passer pour une mesure. Pour partir de valeurs connues, dupliquer.
+- **Messages d'un champ** : une icône et un contour, sans rouge ni orange, réservés aux zones de la pièce.
 
 ## R12. Vignette
 

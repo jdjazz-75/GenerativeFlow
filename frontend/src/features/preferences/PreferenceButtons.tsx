@@ -11,13 +11,18 @@ import { useShownTheme } from "@/lib/preferences/theme";
 const LANGUAGES = ["fr", "en"] as const;
 const THEMES = ["light", "dark", "system"] as const;
 
+interface SettingsProps {
+  onLocation: () => void;
+  onMaterials: () => void;
+}
+
 /** Language, theme and settings, at the right end of the application bar. */
-export function PreferenceButtons({ onLocation }: { onLocation: () => void }) {
+export function PreferenceButtons(settings: SettingsProps) {
   return (
     <>
       <LanguageButton />
       <ThemeButton />
-      <SettingsMenu onLocation={onLocation} />
+      <SettingsMenu {...settings} />
     </>
   );
 }
@@ -62,7 +67,7 @@ function ThemeButton() {
   );
 }
 
-function SettingsMenu({ onLocation }: { onLocation: () => void }) {
+function SettingsMenu({ onLocation, onMaterials }: SettingsProps) {
   const { t } = useTranslation();
   const theme = usePreferences((state) => state.preferences.theme);
   const change = usePreferences((state) => state.change);
@@ -77,7 +82,10 @@ function SettingsMenu({ onLocation }: { onLocation: () => void }) {
       label={t("preferences.settings")}
       title={t("preferences.theme")}
       options={options}
-      actions={[{ label: t("projects.location.open"), onSelect: onLocation }]}
+      actions={[
+        { label: t("materials.open"), onSelect: onMaterials },
+        { label: t("projects.location.open"), onSelect: onLocation },
+      ]}
     />
   );
 }

@@ -9,9 +9,10 @@ interface AppBarProps {
   aboutOpen: boolean;
   onToggleAbout: () => void;
   onLocation: () => void;
+  onMaterials: () => void;
 }
 
-export function AppBar({ aboutOpen, onToggleAbout, onLocation }: AppBarProps) {
+export function AppBar({ aboutOpen, onToggleAbout, onLocation, onMaterials }: AppBarProps) {
   const { t } = useTranslation();
   return (
     <section
@@ -22,7 +23,7 @@ export function AppBar({ aboutOpen, onToggleAbout, onLocation }: AppBarProps) {
       <h1 className="text-sm font-semibold">GenerativeFlow</h1>
       <ProjectMenu />
       <div className="ml-auto flex items-center">
-        <PreferenceButtons onLocation={onLocation} />
+        <PreferenceButtons onLocation={onLocation} onMaterials={onMaterials} />
         <IconButton icon={Info} label={t("about.title")} pressed={aboutOpen} onClick={onToggleAbout} />
       </div>
     </section>

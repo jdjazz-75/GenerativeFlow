@@ -159,7 +159,8 @@
     "close": "Fermer",
     "picture": "GenerativeFlow : une pièce allégée pour l'impression 3D",
     "ok": "OK",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "not_a_number": "Écrivez un nombre, par exemple 1,24."
   },
   "about": {
     "title": "À propos",
@@ -316,5 +317,74 @@
     "open_failed": "Le projet n'a pas été ouvert",
     "part_damaged": "La pièce gardée dans ce projet (model.step) est illisible ou n'est plus la même. Remettez le fichier STEP d'origine à sa place, dans le dossier du projet, puis recommencez.",
     "open_crashed": "La lecture de la pièce de ce projet a arrêté le moteur de calcul, qui a été relancé. Son fichier model.step est sans doute abîmé : remettez le fichier STEP d'origine à sa place, dans le dossier du projet."
+  },
+  "materials": {
+    "open": "Matériaux…",
+    "title": "Matériaux",
+    "indicative": "Les valeurs fournies sont indicatives : remplacez-les par celles de la fiche technique de votre filament.",
+    "was_reset": "Le fichier des matières était illisible. Il a été mis de côté sous le nom materials.damaged.json, dans le dossier %LOCALAPPDATA%\\GenerativeFlow, et la liste est revenue à PLA et PETG.",
+    "new": "Nouvelle matière",
+    "edit": "Modifier {{name}}",
+    "actions": "Actions pour {{name}}",
+    "modified": "modifiée",
+    "duplicate": "Dupliquer",
+    "reset": "Revenir aux valeurs de départ",
+    "reset_text": "Rendre à « {{name}} » ses valeurs de départ ? Les vôtres seront perdues ici, mais gardées dans les projets qui les utilisent.",
+    "not_supplied": "Seuls PLA et PETG ont des valeurs de départ.",
+    "not_modified": "Cette matière a déjà ses valeurs de départ.",
+    "delete": "Supprimer",
+    "delete_text": "Supprimer « {{name}} » ? Les projets qui l'utilisent la gardent, avec ses valeurs.",
+    "supplied": "PLA et PETG sont fournis avec l'application : ils ne se suppriment pas.",
+    "name": "Nom",
+    "name_missing": "Donnez un nom à cette matière.",
+    "name_fixed": "PLA et PETG gardent leur nom. Pour un autre nom, dupliquez la matière.",
+    "note": "Note",
+    "note_hint": "Facultative : marque, température, source des valeurs…",
+    "value_missing": "Indiquez une valeur.",
+    "fields": {
+      "young_modulus_mpa": {
+        "label": "Module d'élasticité",
+        "unit": "MPa",
+        "value": "{{value}} MPa",
+        "impossible": "Le module doit être plus grand que 0.",
+        "unlikely": "Vérifiez l'unité : un module va d'habitude de {{min}} à {{max}} MPa. S'il est donné en GPa, multipliez-le par 1000."
+      },
+      "poisson_ratio": {
+        "label": "Coefficient de Poisson",
+        "unit": "sans unité",
+        "value": "{{value}}",
+        "impossible": "Ce coefficient doit être d'au moins 0 et de moins de 0,5.",
+        "unlikely": "Vérifiez cette valeur : ce coefficient va d'habitude de {{min}} à {{max}}."
+      },
+      "tensile_strength_mpa": {
+        "label": "Résistance à la traction",
+        "unit": "MPa, dans le plan des couches",
+        "value": "{{value}} MPa",
+        "impossible": "La résistance doit être plus grande que 0.",
+        "unlikely": "Vérifiez l'unité : cette résistance va d'habitude de {{min}} à {{max}} MPa. 1 MPa vaut 1 N/mm²."
+      },
+      "layer_strength_percent": {
+        "label": "Résistance entre couches",
+        "unit": "% de la précédente",
+        "value": "{{value}} %",
+        "impossible": "Ce pourcentage doit être plus grand que 0, et de 100 au plus.",
+        "unlikely": "Vérifiez l'unité : ce pourcentage va d'habitude de {{min}} à {{max}} %. Une fraction de 0,55 s'écrit 55."
+      },
+      "density_g_cm3": {
+        "label": "Masse volumique",
+        "unit": "g/cm³",
+        "value": "{{value}} g/cm³",
+        "impossible": "La masse volumique doit être plus grande que 0.",
+        "unlikely": "Vérifiez l'unité : une masse volumique va d'habitude de {{min}} à {{max}} g/cm³. Si elle est donnée en kg/m³, divisez-la par 1000."
+      }
+    },
+    "study": {
+      "title": "Matière",
+      "choice": "Matière du projet",
+      "absent": "{{name}} (absente de la bibliothèque)",
+      "differs": "Ce projet garde ses valeurs. Dans la bibliothèque, « {{name}} » en a d'autres :",
+      "difference": "{{field}} : {{value}}",
+      "take": "Reprendre les valeurs de la bibliothèque"
+    }
   }
 }

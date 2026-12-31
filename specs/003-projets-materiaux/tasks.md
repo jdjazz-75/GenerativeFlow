@@ -75,18 +75,18 @@
 
 ### Tests
 
-- [ ] T025 [P] [US2] Tests dans `backend/tests/unit/test_materials.py` et `backend/tests/integration/test_materials_api.py` : valeurs de départ, création, modification, copie, suppression, retour aux valeurs de départ, nom déjà pris sans tenir compte des majuscules, PLA et PETG ni renommés ni supprimés, valeurs impossibles, infinies ou absentes, fichier abîmé mis de côté et signalé
-- [ ] T026 [P] [US2] Tests Vitest dans `frontend/src/lib/material/limits.test.ts` (module en GPa, masse volumique en kg/m³, fraction au lieu d'un pourcentage, TPU accepté), `comparison.test.ts` (écart, matière absente, note ignorée), `frontend/src/components/NumberField.test.tsx` (virgule, point, espaces, texte refusé) et `frontend/src/features/materials/MaterialForm.test.tsx`
-- [ ] T027 [P] [US2] Parcours Playwright dans `frontend/e2e/materials.spec.ts` : modifier le PLA, avertissement d'unité, valeur refusée, créer, dupliquer, supprimer, valeurs gardées après un redémarrage, projet inchangé puis mis à jour à la demande, matière supprimée encore utilisée par un projet, aucun texte français une fois passé en anglais
+- [X] T025 [P] [US2] Tests dans `backend/tests/unit/test_materials.py` et `backend/tests/integration/test_materials_api.py` : valeurs de départ, création, modification, copie, suppression, retour aux valeurs de départ, nom déjà pris sans tenir compte des majuscules, PLA et PETG ni renommés ni supprimés, valeurs impossibles, infinies ou absentes, fichier abîmé mis de côté et signalé
+- [X] T026 [P] [US2] Tests Vitest dans `frontend/src/lib/material/limits.test.ts` (module en GPa, masse volumique en kg/m³, fraction au lieu d'un pourcentage, TPU accepté), `comparison.test.ts` (écart, matière absente, note ignorée), `frontend/src/components/NumberField.test.tsx` (virgule, point, espaces, texte refusé) et `frontend/src/features/materials/MaterialForm.test.tsx`
+- [X] T027 [P] [US2] Parcours Playwright dans `frontend/e2e/materials.spec.ts` : modifier le PLA, avertissement d'unité, valeur refusée, créer, dupliquer, supprimer, valeurs gardées après un redémarrage, projet inchangé puis mis à jour à la demande, matière supprimée encore utilisée par un projet, aucun texte français une fois passé en anglais
 
 ### Implémentation
 
-- [ ] T028 [US2] Compléter `backend/app/services/materials.py` : `MaterialLibrary.materials`, `MaterialLibrary.was_reset`, `LibraryMaterial.is_builtin` et `LibraryMaterial.is_modified` selon `data-model.md` (R11 de `research.md`) ; créer `backend/app/api/materials.py` selon `contracts/api.md` et régénérer les types
-- [ ] T029 [P] [US2] Créer `frontend/src/components/NumberField.tsx` et la lecture des nombres dans `frontend/src/lib/format/index.ts`
-- [ ] T030 [P] [US2] Créer `frontend/src/lib/material/` : `useMaterials.ts`, `limits.ts` (bornes d'avertissement de chaque champ de `Material` dans `data-model.md`), `comparison.ts`
-- [ ] T031 [US2] Créer `frontend/src/features/materials/MaterialsPanel.tsx` et `MaterialForm.tsx` (panneau de droite, OK, Annuler, Entrée, Échap), ouverts depuis l'icône des paramètres de `features/preferences/PreferenceButtons.tsx`, sur l'accueil comme dans un projet
-- [ ] T032 [US2] Créer `frontend/src/features/materials/StudyMaterial.tsx` (choix, valeurs utilisées, écart et reprise) et l'afficher dans `app/PropertiesPanel.tsx`
-- [ ] T033 [US2] Contrôler sur captures d'écran la bibliothèque, le formulaire avec avertissement et refus, et l'écart signalé, en clair et en sombre
+- [X] T028 [US2] Compléter `backend/app/services/materials.py` : `MaterialLibrary.materials`, `MaterialLibrary.was_reset`, `LibraryMaterial.is_builtin` et `LibraryMaterial.is_modified` selon `data-model.md` (R11 de `research.md`) ; créer `backend/app/api/materials.py` selon `contracts/api.md` et régénérer les types
+- [X] T029 [P] [US2] Créer `frontend/src/components/NumberField.tsx` et la lecture des nombres dans `frontend/src/lib/format/index.ts`
+- [X] T030 [P] [US2] Créer `frontend/src/lib/material/` : `useMaterials.ts`, `limits.ts` (bornes d'avertissement de chaque champ de `Material` dans `data-model.md`), `comparison.ts`
+- [X] T031 [US2] Créer `frontend/src/features/materials/MaterialsPanel.tsx` et `MaterialForm.tsx` (panneau de droite, OK, Annuler, Entrée, Échap), ouverts depuis l'icône des paramètres de `features/preferences/PreferenceButtons.tsx`, sur l'accueil comme dans un projet
+- [X] T032 [US2] Créer `frontend/src/features/materials/StudyMaterial.tsx` (choix, valeurs utilisées, écart et reprise) et l'afficher dans `app/PropertiesPanel.tsx`
+- [X] T033 [US2] Contrôler sur captures d'écran la bibliothèque, le formulaire avec avertissement et refus, et l'écart signalé, en clair et en sombre
 
 **Checkpoint**: PLA et PETG sont réglables. Arrêt pour essai.
 

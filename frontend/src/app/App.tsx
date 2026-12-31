@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { TestEngineButton } from "@/features/jobs/TestEngineButton";
+import { MaterialsPanel } from "@/features/materials/MaterialsPanel";
 import { SolidChoicePanel } from "@/features/model/SolidChoicePanel";
 import { LocationPanel } from "@/features/projects/LocationPanel";
 import { AboutPanel } from "@/features/system/AboutPanel";
@@ -19,9 +20,10 @@ import { Workspace } from "./Workspace";
 
 export function App() {
   /** Shown in place of the properties, until it is closed. */
-  const [panel, setPanel] = useState<"about" | "location" | null>(null);
+  const [panel, setPanel] = useState<"about" | "location" | "materials" | null>(null);
   const close = () => setPanel(null);
   const showLocation = () => setPanel("location");
+  const showMaterials = () => setPanel("materials");
   const { choice } = useModel();
   const opened = useProject((state) => state.opened);
   const engineLost = useEngine((state) => state.status === "lost");
@@ -36,6 +38,7 @@ export function App() {
         aboutOpen={panel === "about"}
         onToggleAbout={() => setPanel(panel === "about" ? null : "about")}
         onLocation={showLocation}
+        onMaterials={showMaterials}
       />
       <EngineBanner />
       {working && (
@@ -54,8 +57,10 @@ export function App() {
           </AboutPanel>
         ) : panel === "location" ? (
           <LocationPanel onClose={close} />
+        ) : panel === "materials" ? (
+          <MaterialsPanel onClose={close} />
         ) : (
-          working && <PropertiesPanel />
+          working && <PropertiesPanel onMaterials={showMaterials} />
         )}
       </div>
       <StatusBar working={working} />

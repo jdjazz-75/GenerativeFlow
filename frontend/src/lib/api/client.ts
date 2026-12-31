@@ -19,6 +19,9 @@ export type OpenProject = components["schemas"]["OpenProject"];
 export type ProjectContent = components["schemas"]["ProjectContent"];
 export type ProjectList = components["schemas"]["ProjectList"];
 export type ProjectSummary = components["schemas"]["ProjectSummary"];
+export type Material = components["schemas"]["Material"];
+export type LibraryMaterial = components["schemas"]["LibraryMaterial"];
+export type MaterialLibrary = components["schemas"]["MaterialLibrary"];
 type UnitCorrection = components["schemas"]["UnitCorrection"];
 
 /** Codes sent by the engine, plus those the browser finds out by itself. */
@@ -91,6 +94,13 @@ export const api = {
   saveContent: (change: components["schemas"]["ProjectContentChange"]) =>
     call(http.PUT("/api/project/content", { body: change, keepalive: true })),
   closeProject: () => call(http.DELETE("/api/project")),
+  listMaterials: () => call(http.GET("/api/materials")),
+  /** Without a previous name, the material is a new one. */
+  saveMaterial: (previousName: string | null, material: Material) =>
+    call(http.PUT("/api/materials", { body: { previous_name: previousName, material } })),
+  deleteMaterial: (name: string) => call(http.POST("/api/materials/delete", { body: { name } })),
+  /** Give a supplied material its first values again. */
+  resetMaterial: (name: string) => call(http.POST("/api/materials/reset", { body: { name } })),
   loadMesh: (id: string) =>
     call(
       http.GET("/api/model/meshes/{mesh_id}", { params: { path: { mesh_id: id } }, parseAs: "arrayBuffer" }),

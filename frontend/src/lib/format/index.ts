@@ -24,3 +24,18 @@ export function formatVolume(mm3: number, language: Language) {
   const digits = 4 - Math.floor(Math.log10(cm3));
   return formatNumber(cm3, language, Math.min(20, Math.max(0, digits)));
 }
+
+/** With all its digits, for a value typed by the user. */
+export const formatExact = (value: number, language: Language) => formatNumber(value, language, 20);
+
+/** For a text field: every digit, and nothing that would have to be typed around, such as spaces. */
+export const formatForInput = (value: number, language: Language) =>
+  language === "fr" ? String(value).replace(".", ",") : String(value);
+
+/** What the user typed, with a comma or a point whatever the language. Null when it is not a number. */
+export function parseNumber(text: string): number | null {
+  const plain = text.replace(/\s/g, "");
+  if (!/^[+-]?(\d+[.,]?\d*|[.,]\d+)(e[+-]?\d+)?$/i.test(plain)) return null;
+  const value = Number(plain.replace(",", "."));
+  return Number.isFinite(value) ? value : null;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDateTime, formatSize, formatVolume } from ".";
+import { formatDateTime, formatExact, formatForInput, formatSize, formatVolume, parseNumber } from ".";
 
 /** Narrow spaces depend on the version of the browser. */
 const plain = (text: string) => text.replace(/\s/g, " ");
@@ -30,5 +30,17 @@ describe("measures", () => {
   ])("writes %d mm³ in cm³ with five useful digits", (mm3, french, english) => {
     expect(plain(formatVolume(mm3, "fr"))).toBe(french);
     expect(formatVolume(mm3, "en")).toBe(english);
+  });
+});
+
+describe("numbers typed by the user", () => {
+  it.each([1.24, 3000, 0.35, 1e-7, 1.5e21, 0.1 + 0.2])("%d comes back unchanged from its field", (value) => {
+    expect(parseNumber(formatForInput(value, "fr"))).toBe(value);
+    expect(parseNumber(formatForInput(value, "en"))).toBe(value);
+  });
+
+  it("are shown with all their digits", () => {
+    expect(plain(formatExact(3100.5, "fr"))).toBe("3 100,5");
+    expect(formatExact(1.23456789, "en")).toBe("1.23456789");
   });
 });

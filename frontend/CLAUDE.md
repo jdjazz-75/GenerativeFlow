@@ -15,7 +15,8 @@
 - Action qui a besoin du moteur : `useEngineBlock` de `src/lib/engine` la grise et explique pourquoi. La vue 3D et les panneaux restent utilisables sans moteur.
 - Réglage à conserver : champ de `Preferences` côté serveur, puis `src/lib/preferences`. Pas de `localStorage` : il est lié au port, qui peut changer.
 - Action qui ne s'applique pas : la griser avec sa raison (`blocked` de `Button`, `ToolButton` et `ContextMenu`), ne pas la cacher.
-- Panneau latéral : `components/SidePanel`, qui gère largeur, repli et fermeture.
+- Panneau latéral : `components/SidePanel`, qui gère largeur, repli et fermeture. Entrée et Échap : `usePanelKeys`.
+- Saisie d'un nombre : `NumberField`, avec le texte tapé dans le formulaire et `parseNumber` pour le lire. Avant une perte : `Confirm`, à côté de ce qui est concerné.
 
 ## Vue 3D
 

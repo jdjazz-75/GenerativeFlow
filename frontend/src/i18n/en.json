@@ -159,7 +159,8 @@
     "close": "Close",
     "picture": "GenerativeFlow: a lightened part for 3D printing",
     "ok": "OK",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "not_a_number": "Write a number, such as 1.24."
   },
   "about": {
     "title": "About",
@@ -316,5 +317,74 @@
     "open_failed": "The project was not opened",
     "part_damaged": "The part kept in this project (model.step) cannot be read, or is not the same any more. Put the original STEP file back in its place, in the project folder, then try again.",
     "open_crashed": "Reading the part of this project stopped the computation engine, which was restarted. Its model.step file is probably damaged: put the original STEP file back in its place, in the project folder."
+  },
+  "materials": {
+    "open": "Materials…",
+    "title": "Materials",
+    "indicative": "The supplied values are indicative: replace them with those of the data sheet of your filament.",
+    "was_reset": "The file of the materials could not be read. It was put aside as materials.damaged.json, in the folder %LOCALAPPDATA%\\GenerativeFlow, and the list is back to PLA and PETG.",
+    "new": "New material",
+    "edit": "Edit {{name}}",
+    "actions": "Actions for {{name}}",
+    "modified": "modified",
+    "duplicate": "Duplicate",
+    "reset": "Restore the original values",
+    "reset_text": "Give “{{name}}” its original values again? Yours will be lost here, but kept in the projects that use them.",
+    "not_supplied": "Only PLA and PETG have original values.",
+    "not_modified": "This material already has its original values.",
+    "delete": "Delete",
+    "delete_text": "Delete “{{name}}”? The projects that use it keep it, with its values.",
+    "supplied": "PLA and PETG come with the application: they cannot be deleted.",
+    "name": "Name",
+    "name_missing": "Give this material a name.",
+    "name_fixed": "PLA and PETG keep their names. For another name, duplicate the material.",
+    "note": "Note",
+    "note_hint": "Optional: brand, temperature, source of the values…",
+    "value_missing": "Enter a value.",
+    "fields": {
+      "young_modulus_mpa": {
+        "label": "Elastic modulus",
+        "unit": "MPa",
+        "value": "{{value}} MPa",
+        "impossible": "The modulus must be greater than 0.",
+        "unlikely": "Check the unit: a modulus is usually between {{min}} and {{max}} MPa. If it is given in GPa, multiply it by 1000."
+      },
+      "poisson_ratio": {
+        "label": "Poisson's ratio",
+        "unit": "no unit",
+        "value": "{{value}}",
+        "impossible": "This ratio must be at least 0 and less than 0.5.",
+        "unlikely": "Check this value: this ratio is usually between {{min}} and {{max}}."
+      },
+      "tensile_strength_mpa": {
+        "label": "Tensile strength",
+        "unit": "MPa, in the plane of the layers",
+        "value": "{{value}} MPa",
+        "impossible": "The strength must be greater than 0.",
+        "unlikely": "Check the unit: this strength is usually between {{min}} and {{max}} MPa. 1 MPa equals 1 N/mm²."
+      },
+      "layer_strength_percent": {
+        "label": "Strength between layers",
+        "unit": "% of the previous one",
+        "value": "{{value}}%",
+        "impossible": "This percentage must be greater than 0, and at most 100.",
+        "unlikely": "Check the unit: this percentage is usually between {{min}} and {{max}}%. A fraction of 0.55 is written 55."
+      },
+      "density_g_cm3": {
+        "label": "Density",
+        "unit": "g/cm³",
+        "value": "{{value}} g/cm³",
+        "impossible": "The density must be greater than 0.",
+        "unlikely": "Check the unit: a density is usually between {{min}} and {{max}} g/cm³. If it is given in kg/m³, divide it by 1000."
+      }
+    },
+    "study": {
+      "title": "Material",
+      "choice": "Material of the project",
+      "absent": "{{name}} (not in the library)",
+      "differs": "This project keeps its values. In the library, “{{name}}” has others:",
+      "difference": "{{field}}: {{value}}",
+      "take": "Take the values of the library"
+    }
   }
 }
