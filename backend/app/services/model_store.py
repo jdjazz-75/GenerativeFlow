@@ -2,6 +2,9 @@
 
 Each import has its own folder in the session: the STEP file, then what the engine makes of it. The
 state only changes when an import succeeds, so a refused or cancelled one leaves the part as it was.
+
+A part always belongs to the open project. Whatever starts a reading (a new file, a chosen solid, a
+corrected unit, a project to open) says what becomes of the project once the part is ready.
 """
 
 import json
@@ -9,7 +12,7 @@ import logging
 import shutil
 import threading
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import suppress
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePath
@@ -25,6 +28,9 @@ from app.schemas.model import (
     Part,
     SolidChoice,
 )
+from app.schemas.project import ModelSource
+from app.services.project_folder import MODEL_FILE
+from app.services.workspace import Workspace
 
 logger = logging.getLogger(__name__)
 
@@ -42,14 +48,19 @@ DESCRIPTION_FILE = "description.json"
 class _Import:
     id: str
     file_name: str
+    settle: Callable[[ModelSource, Path, str], None]
+    """Create, open or change the project, just before its part becomes visible. Given: how to read the
+    part again, its file and its identifier."""
     solid_index: int | None = None
     unit: LengthUnit | None = None
+    kind: JobKind = JobKind.IMPORT_STEP
 
 
 class ModelStore:
-    def __init__(self, session_dir: Path, jobs: JobManager) -> None:
+    def __init__(self, session_dir: Path, jobs: JobManager, workspace: Workspace) -> None:
         self._session_dir = session_dir
         self._jobs = jobs
+        self._workspace = workspace
         self._lock = threading.Lock()
         self._state = ModelState(part=None, choice=None)
         self._part_origin: _Import | None = None
@@ -81,7 +92,7 @@ class ModelStore:
         A refused file is received to its end all the same: a browser that is still sending does not
         read the answer.
         """
-        source = _Import(uuid.uuid4().hex, PurePath(file_name).name)
+        source = _Import(uuid.uuid4().hex, PurePath(file_name).name, self._workspace.create)
         refusal = self._refusal(source.file_name)
         folder = self._folder(source.id)
         received = 0
@@ -109,7 +120,9 @@ class ModelStore:
             raise AppError(ErrorCode.MODEL_CHANGED, status=409)
         if index not in {solid.index for solid in choice.solids}:
             raise AppError(ErrorCode.INVALID_REQUEST, {"field": "index"}, status=422)
-        return self._import_again(_Import(choice.id, choice.file_name), solid_index=index)
+        return self._read_again(
+            _Import(choice.id, choice.file_name, self._workspace.create), solid_index=index
+        )
 
     def correct_unit(self, part_id: str, unit: LengthUnit) -> Job:
         with self._lock:
@@ -118,7 +131,61 @@ class ModelStore:
             raise AppError(ErrorCode.MODEL_CHANGED, status=409)
         if part.unit is None:
             raise AppError(ErrorCode.INVALID_REQUEST, {"field": "unit"}, status=422)
-        return self._import_again(origin, unit=unit)
+        project = self._workspace.state
+        if project is None:
+            raise AppError(ErrorCode.PROJECT_CHANGED, status=409)
+
+        def settle(model: ModelSource, _: Path, new_part_id: str) -> None:
+            self._workspace.change_model(project.id, model, new_part_id)
+
+        return self._read_again(origin, unit=unit, settle=settle, kind=JobKind.IMPORT_STEP)
+
+    def open_project(self, name: str) -> Job:
+        """Read the part of a project again. The current one stays open until this succeeds."""
+        self._refuse_if_busy()
+        project = self._workspace.find(name)
+        model = project.file.model
+        source = _Import(
+            uuid.uuid4().hex,
+            model.file_name,
+            lambda _, __, part_id: self._workspace.open(name, part_id),
+            model.solid_index,
+            model.unit,
+            JobKind.OPEN_PROJECT,
+        )
+        try:
+            return self._copy_and_start(project.path / MODEL_FILE, source)
+        except FileNotFoundError as error:
+            raise AppError(ErrorCode.PROJECT_DAMAGED, {"name": name}, status=409) from error
+
+    def close_project(self) -> None:
+        self._refuse_if_busy()
+        self._forget()
+        self._workspace.close()
+
+    def move_projects(self, folder: str | None) -> None:
+        """Look for the projects in another folder. The open one is closed: it is not among them."""
+        self._refuse_if_busy()
+        if self._workspace.move(folder):
+            self._forget()
+
+    def rename_project(self, name: str, new_name: str) -> None:
+        self._refuse_if_busy()  # a reading ends by opening a project under the name it had
+        self._workspace.rename(name, new_name)
+
+    def delete_project(self, name: str) -> None:
+        self._refuse_if_busy()
+        if self._workspace.delete(name):
+            self._forget()
+
+    def _forget(self) -> None:
+        with self._lock:
+            before = self._state
+            self._part_origin = None
+            self._change(ModelState(part=None, choice=None))
+        for shown in (before.part, before.choice):
+            if shown is not None:
+                self._remove(shown.id)
 
     def drop_choice(self) -> None:
         with self._lock:
@@ -133,21 +200,29 @@ class ModelStore:
         if extension not in STEP_EXTENSIONS:
             code = ErrorCode.MESH_FORMAT if extension in MESH_EXTENSIONS else ErrorCode.UNSUPPORTED_FORMAT
             return AppError(code, {"extension": extension}, status=415)
-        job = self._jobs.current
-        if job is not None and not job.is_final:
-            return AppError(ErrorCode.JOB_BUSY, status=409)
-        return None
+        return AppError(ErrorCode.JOB_BUSY, status=409) if self._is_busy() else None
 
-    def _import_again(self, previous: _Import, **changes: Any) -> Job:  # noqa: ANN401
+    def _is_busy(self) -> bool:
+        job = self._jobs.current
+        return job is not None and not job.is_final
+
+    def _refuse_if_busy(self) -> None:
+        if self._is_busy():
+            raise AppError(ErrorCode.JOB_BUSY, status=409)
+
+    def _read_again(self, previous: _Import, **changes: Any) -> Job:  # noqa: ANN401
         """Read the same file with other settings, in a new folder: the shown one is still in use."""
         source = replace(previous, id=uuid.uuid4().hex, **changes)
         try:
-            self._folder(source.id).mkdir(parents=True)
-            shutil.copyfile(self._folder(previous.id) / SOURCE_FILE, self._folder(source.id) / SOURCE_FILE)
-            return self._start(source)
+            return self._copy_and_start(self._folder(previous.id) / SOURCE_FILE, source)
         except FileNotFoundError as error:  # replaced in the meantime
-            self._remove(source.id)
             raise AppError(ErrorCode.MODEL_CHANGED, status=409) from error
+
+    def _copy_and_start(self, step: Path, source: _Import) -> Job:
+        try:
+            self._folder(source.id).mkdir(parents=True)
+            shutil.copyfile(step, self._folder(source.id) / SOURCE_FILE)
+            return self._start(source)
         except BaseException:
             self._remove(source.id)
             raise
@@ -158,7 +233,7 @@ class ModelStore:
             "solid_index": source.solid_index,
             "unit": None if source.unit is None else source.unit.value,
         }
-        return self._jobs.submit(JobKind.IMPORT_STEP, params, lambda job: self._finish(source, job))
+        return self._jobs.submit(source.kind, params, lambda job: self._finish(source, job))
 
     def _finish(self, source: _Import, job: Job) -> None:
         """Called by the job manager, just before the end of the job becomes visible."""
@@ -174,15 +249,19 @@ class ModelStore:
     def _install(self, source: _Import, is_choice: bool) -> None:
         text = (self._folder(source.id) / DESCRIPTION_FILE).read_text(encoding="utf-8")
         description = {"id": source.id, "file_name": source.file_name, **json.loads(text)}
+        if is_choice:
+            if source.kind is JobKind.OPEN_PROJECT:  # its file held only one solid when it was saved
+                raise AppError(ErrorCode.STEP_UNREADABLE)
+            choice, part = SolidChoice.model_validate(description), None
+        else:
+            choice, part = None, Part.model_validate(description)
+            model = ModelSource(file_name=source.file_name, solid_index=source.solid_index, unit=source.unit)
+            source.settle(model, self._folder(source.id) / SOURCE_FILE, source.id)
         with self._lock:
             before = self._state
-            if is_choice:
-                choice = SolidChoice.model_validate(description)
-                self._change(ModelState(part=before.part, choice=choice))
-            else:
-                part = Part.model_validate(description)
+            if part is not None:
                 self._part_origin = source
-                self._change(ModelState(part=part, choice=None))
+            self._change(ModelState(part=part or before.part, choice=choice))
         if before.part is not None and not is_choice:
             self._remove(before.part.id)
         if before.choice is not None:
@@ -191,6 +270,7 @@ class ModelStore:
     def _change(self, state: ModelState) -> None:
         self._state = state
         self._revision += 1
+        self._jobs.notify()
 
     def _folder(self, import_id: str) -> Path:
         return self._session_dir / import_id

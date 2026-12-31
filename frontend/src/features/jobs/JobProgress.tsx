@@ -7,7 +7,7 @@ import { Button, IconButton } from "@/components/Button";
 import type { Language } from "@/i18n";
 import { api, type Job } from "@/lib/api/client";
 import { describeError, describeUnknownError } from "@/lib/api/errors";
-import { isActive, useEngine } from "@/lib/engine/engineStore";
+import { isActive, isReading, useEngine } from "@/lib/engine/engineStore";
 import { useEngineBlock } from "@/lib/engine/useEngineBlock";
 import { formatPercent } from "@/lib/format";
 
@@ -28,7 +28,7 @@ export function JobProgress() {
   }
   if (!job || job.id === closedId) return null;
   if (isActive(job)) return <ActiveJob key={job.id} job={job} />;
-  if (job.kind === "import_step" && job.status === "succeeded") return null; // the part is there to see
+  if (isReading(job) && job.status === "succeeded") return null; // the part is there to see
   return <FinishedJob job={job} onClose={() => setClosedId(job.id)} />;
 }
 
@@ -86,8 +86,8 @@ function FinishedJob({ job, onClose }: { job: Job; onClose: () => void }) {
   return (
     <Ending urgent={job.status === "failed"} icon={<Icon size={14} aria-hidden />} onClose={onClose}>
       {t(`jobs.kinds.${job.kind}`)} · {t(`jobs.status.${job.status}`)}
-      {/* A failed import is explained over the 3D view, where there is room to say what to do. */}
-      {job.error && job.kind !== "import_step" && <> · {describeError(t, job.error.code, job.error.params)}</>}
+      {/* A file that could not be read is explained above, where there is room to say what to do. */}
+      {job.error && !isReading(job) && <> · {describeError(t, job.error.code, job.error.params)}</>}
     </Ending>
   );
 }

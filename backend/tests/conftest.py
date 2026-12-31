@@ -78,7 +78,7 @@ def start_server(settings: Settings) -> Iterator[Callable[..., LiveServer]]:
     ) -> LiveServer:
         registry = {"demo": f"tests.support.jobs:{job}"} if job else dict(JOBS)
         if import_job:
-            registry["import_step"] = f"tests.support.jobs:{import_job}"
+            registry |= dict.fromkeys(("import_step", "open_project"), f"tests.support.jobs:{import_job}")
         manager = run_server(custom_settings or settings, registry)
         stack.append(manager)
         return manager.__enter__()

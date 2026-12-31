@@ -50,11 +50,12 @@ pydantic_core==2.50.5
 pygltflib==1.16.5
 Pygments==2.21.1
 pyparsing==3.3.4
-pytest==9.2.0
 pytest-cov==7.1.0
+pytest==9.2.0
 requests==2.34.2
 ruff==0.17.8
 scipy==1.18.1
+Send2Trash==2.2.0
 stack-data==0.6.3
 starlette==1.11.2
 svgelements==1.9.6
@@ -64,6 +65,7 @@ threejs-materials==1.2.5
 traitlets==5.16.1
 trianglesolver==1.2
 types-psutil==7.2.2.20261223
+types-Send2Trash==2.2.0.20261216
 typing-inspect==0.9.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0

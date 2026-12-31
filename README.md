@@ -6,7 +6,7 @@ Generative design pour l'impression 3D FDM, à usage personnel, en complément d
 
 On dessine un volume de départ dans Fusion, on indique où la pièce est fixée et ce qu'elle porte. GenerativeFlow retire la matière inutile et rend une pièce prête à imprimer en PLA ou PETG.
 
-**État** : features 001 et 002 réalisées. On importe une pièce STEP, on l'examine en 3D, coupe comprise, et on sélectionne ses faces et ses perçages. La pièce n'est pas encore enregistrée d'une fois sur l'autre : c'est l'objet de la feature 003. Le calcul arrive avec la 005 ; sa faisabilité est démontrée par les [prototypes](prototypes/README.md).
+**État** : features 001 à 003 réalisées. On importe une pièce STEP, on l'examine en 3D, coupe comprise, et on sélectionne ses faces et ses perçages. Tout est enregistré dans un projet, avec sa matière. Placer les fixations et les efforts est l'objet de la feature 004. Le calcul arrive avec la 005 ; sa faisabilité est démontrée par les [prototypes](prototypes/README.md).
 
 ## Utiliser
 
@@ -24,13 +24,28 @@ Il faut Windows 11, Python 3.13, Node.js 22.13 ou plus, et Edge, Chrome ou Firef
 4. Cliquer sur une face ou un perçage pour lire son aire ou son diamètre. Ctrl + clic en ajoute, Échap enlève tout, le clic droit étend aux perçages semblables ou aux faces tangentes.
 5. « Plan de coupe » montre l'intérieur, selon X, Y ou Z.
 
-Tout reste sur ce PC. La langue, le thème, la taille des panneaux et le journal sont dans `%LOCALAPPDATA%\GenerativeFlow`. En cas de problème, le journal s'ouvre depuis « À propos ».
+### Retrouver son travail
+
+1. Chaque import crée un projet, qui porte le nom du fichier. Il n'y a rien à enregistrer : la barre du bas indique « Enregistré ».
+2. « Projet », puis « Revenir à l'accueil », montre tous les projets. Un clic en ouvre un.
+3. Le menu « ⋮ » d'un projet sert à le renommer, le dupliquer, ouvrir son dossier ou le supprimer. Un projet supprimé va dans la corbeille de Windows.
+4. Ctrl + Z annule un changement de l'étude, Ctrl + Y le rétablit.
+
+Les projets sont dans `Documents\GenerativeFlow`, un dossier par projet. Copier un dossier suffit pour le sauvegarder ou l'emporter sur un autre PC. L'emplacement se change dans « Réglages », « Emplacement des projets… » : c'est utile si Windows empêche l'application d'écrire dans les Documents.
+
+### Régler sa matière
+
+La matière du projet se choisit dans le panneau de droite. « Réglages », « Matériaux… » contient le PLA, le PETG et ceux qu'on ajoute. Leurs valeurs de départ sont indicatives : recopier celles de la fiche technique du filament.
+
+Modifier une matière ne change pas les projets existants. Le projet ouvert signale la différence et propose de reprendre les nouvelles valeurs.
+
+Tout reste sur ce PC. La langue, le thème, la taille des panneaux, les matières et le journal sont dans `%LOCALAPPDATA%\GenerativeFlow`. En cas de problème, le journal s'ouvre depuis « À propos ».
 
 ## Poursuivre le développement
 
 1. Ouvrir ce dossier dans Visual Studio Code et lancer Claude Code
 2. Lire la [feuille de route](docs/feuille-de-route.md)
-3. Ouvrir le `speckit.md` de la prochaine feature, [003-projets-materiaux](features/003-projets-materiaux/speckit.md), et copier les commandes une à une
+3. Ouvrir le `speckit.md` de la prochaine feature, [004-definition-etude](features/004-definition-etude/speckit.md), et copier les commandes une à une
 
 Il faut en plus Git et Spec Kit 1.5. Les commandes de test et de développement sont dans [CLAUDE.md](CLAUDE.md).
 

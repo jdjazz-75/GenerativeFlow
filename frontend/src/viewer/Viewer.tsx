@@ -16,6 +16,7 @@ import { PartView } from "./PartView";
 import { usePick } from "./pickStore";
 import { type ThemeColors, useThemeColors } from "./themeColors";
 import { type ShownPart, useShownPart } from "./useShownPart";
+import { useThumbnail } from "./useThumbnail";
 import { ViewCube } from "./ViewCube";
 import { useViewer } from "./viewerStore";
 import { isWebGlAvailable } from "./webgl";
@@ -92,6 +93,7 @@ function Scene({ container, part }: SceneProps) {
   const [placement, setPlacement] = useState(() => gridPlacement(600, 0, 0));
   const showGrid = useViewer((state) => state.showGrid);
   const colors = useThemeColors();
+  useThumbnail(part, colors);
 
   useEffect(() => {
     const onChange = (view: CameraView) => {

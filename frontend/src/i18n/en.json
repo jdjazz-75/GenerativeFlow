@@ -1,6 +1,7 @@
 {
   "layout": {
     "app_bar": "Application",
+    "home": "Home",
     "steps": "Steps",
     "ribbon": "Tools",
     "browser": "Browser",
@@ -87,7 +88,8 @@
   "jobs": {
     "kinds": {
       "demo": "Engine test",
-      "import_step": "Import"
+      "import_step": "Import",
+      "open_project": "Opening"
     },
     "stages": {
       "counting": "Countdown",
@@ -129,6 +131,27 @@
     "step_unreadable": "This STEP file cannot be read: it is empty, damaged or incomplete. Export it again from Fusion.",
     "no_closed_solid": "This file holds no closed solid. If the part is made of surfaces, stitch or thicken them in Fusion; if it is a sketch, extrude it. Otherwise, the file is probably damaged: export it again.",
     "model_changed": "The part on display has changed in the meantime, maybe in another tab. Try again with this one.",
+    "project_not_found": "The project “{{name}}” is no longer in the projects folder. It may have been renamed, moved or deleted in the file explorer.",
+    "project_changed": "This project was closed or changed in the meantime, perhaps in another tab. Check what is shown, then try again.",
+    "project_damaged": "The project “{{name}}” is damaged: its project.json file cannot be read, or its part (model.step) is missing or is no longer the same. Put these files back in its folder, then try again.",
+    "project_too_recent": "The project “{{name}}” comes from a more recent version of GenerativeFlow. Update the application to open it.",
+    "project_in_use": "Another program is using the folder of the project “{{name}}”. Close the files and windows opened in this folder, then try again.",
+    "project_folder_missing": "The folder of the project “{{name}}” is gone: it was renamed, moved or deleted in the file explorer. Put it back so that your changes are saved.",
+    "project_not_saved": "Windows refuses to write in the folder of the project. Check that it is not protected and that no other program is using its files.",
+    "disk_full": "The disk is full. Free some space, then try again.",
+    "name_empty": "Give the project a name.",
+    "name_character": "The character “{{character}}” is not allowed in a folder name. Remove it.",
+    "name_reserved": "Windows reserves the name “{{name}}”. Choose another one.",
+    "name_ending": "A folder name cannot end with a dot or a space. Remove it.",
+    "name_too_long": "This name is too long: {{limit}} characters at most.",
+    "name_taken": "The name “{{name}}” is already taken in the projects folder. Choose another one.",
+    "projects_folder_unavailable": "The projects folder, {{folder}}, cannot be reached. Check that its disk is connected and that you are allowed to write in it.",
+    "projects_folder_protected": "Windows prevents projects from being saved in {{folder}}. This is controlled folder access, its protection against ransomware. Choose another location in the settings, or allow python.exe in Windows Security, among the recently blocked apps.",
+    "projects_folder_relative": "“{{folder}}” is not a complete path, such as D:\\3D projects. In File Explorer, right-click the folder, then choose “Copy as path”.",
+    "recycle_bin_unavailable": "The Windows recycle bin cannot take the project “{{name}}”: it is missing from this disk, turned off or too small. It would be lost for good. Delete its folder yourself in the file explorer.",
+    "material_not_found": "The material “{{name}}” is no longer in the library. It may have been renamed or deleted in another tab.",
+    "material_name_taken": "A material is already called “{{name}}”. Choose another name.",
+    "material_builtin": "The material “{{name}}” comes with the application: it can be neither renamed nor deleted. Duplicate it to make another one.",
     "file_unreadable": "Windows does not allow this file to be read. Check that it still exists and that no other program is using it, then try again.",
     "several_files": "Import one file at a time."
   },
@@ -136,7 +159,8 @@
     "close": "Close",
     "picture": "GenerativeFlow: a lightened part for 3D printing",
     "ok": "OK",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "not_a_number": "Write a number, such as 1.24."
   },
   "about": {
     "title": "About",
@@ -247,6 +271,142 @@
       "axis": "Axis",
       "position": "Position",
       "flip": "Flip side"
+    }
+  },
+  "projects": {
+    "title": "Projects",
+    "menu": "Project",
+    "home": "Back to home",
+    "open": "Open {{name}}",
+    "show_folder": "Open the project folder",
+    "show_all": "Open the projects folder",
+    "none": "No project yet",
+    "none_text": "Export a part from Fusion as STEP, then import it with this button, or drop the file on this page. A project with the same name is created, and everything is saved in it as you go.",
+    "states": {
+      "unreadable": "This project is damaged: its project.json file is empty, cut or edited.",
+      "part_missing": "This project is damaged: its part, the model.step file, is gone. Put it back in the project folder.",
+      "too_recent": "This project comes from a later version of GenerativeFlow. Update the application to open it."
+    },
+    "previous": "To go back to the previous save, replace it with project.previous.json, in the same folder.",
+    "no_previous": "To start again from its part, import the model.step file of its folder, if it is still there.",
+    "note": "Project note",
+    "note_hint": "Optional. It is also shown on the home screen.",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "not_saved": "Not saved: {{reason}}",
+    "failed": {
+      "close": "The project is still open",
+      "show_folder": "The folder was not opened",
+      "duplicate": "The project was not duplicated"
+    },
+    "location": {
+      "open": "Projects location…",
+      "title": "Projects location",
+      "is_default": "This is the default location.",
+      "default": "Back to the default location",
+      "change": "Change the location",
+      "stay": "Your current projects are neither moved nor changed: they stay in their folder. To find them on the home screen, copy them to the new location, or go back to the former one.",
+      "closes": "The open project will be saved, then closed.",
+      "field": "Another folder",
+      "example": "D:\\3D projects",
+      "help": "In File Explorer, right-click a folder, choose “Copy as path”, then paste it here. If it does not exist, it is created.",
+      "use": "Use this folder",
+      "empty": "Paste the path of a folder first.",
+      "changed": "Location changed."
+    },
+    "stay": "Stay in the project",
+    "close_unsaved": "Close without saving",
+    "open_failed": "The project was not opened",
+    "part_damaged": "The part kept in this project (model.step) cannot be read, or is not the same any more. Put the original STEP file back in its place, in the project folder, then try again.",
+    "open_crashed": "Reading the part of this project stopped the computation engine, which was restarted. Its model.step file is probably damaged: put the original STEP file back in its place, in the project folder.",
+    "undo": "Undo the change",
+    "undo_keys": "Ctrl + Z",
+    "nothing_to_undo": "No change of the study to undo.",
+    "redo": "Redo the change",
+    "redo_keys": "Ctrl + Y",
+    "nothing_to_redo": "No change of the study to redo.",
+    "rename": "Rename…",
+    "duplicate": "Duplicate",
+    "delete": "Delete…",
+    "actions": "Actions for {{name}}",
+    "not_readable": "This version cannot read this project: there is nothing safe to copy.",
+    "name": "Project name",
+    "name_hint": "It is also the name of its folder.",
+    "rename_title": "Rename “{{name}}”",
+    "delete_title": "Delete “{{name}}”?",
+    "delete_text": "Its folder will go to the Windows recycle bin, from which you can restore it.",
+    "delete_open": "It is open: it will be saved, then closed.",
+    "delete_action": "Delete",
+    "copied": "Copy created: {{name}}",
+    "copied_text": "It is on the home screen. You are still working on the original."
+  },
+  "materials": {
+    "open": "Materials…",
+    "title": "Materials",
+    "indicative": "The supplied values are indicative: replace them with those of the data sheet of your filament.",
+    "was_reset": "The file of the materials could not be read. It was put aside as materials.damaged.json, in the folder %LOCALAPPDATA%\\GenerativeFlow, and the list is back to PLA and PETG.",
+    "new": "New material",
+    "edit": "Edit {{name}}",
+    "actions": "Actions for {{name}}",
+    "modified": "modified",
+    "duplicate": "Duplicate",
+    "reset": "Restore the original values",
+    "reset_text": "Give “{{name}}” its original values again? Yours will be lost here, but kept in the projects that use them.",
+    "not_supplied": "Only PLA and PETG have original values.",
+    "not_modified": "This material already has its original values.",
+    "delete": "Delete",
+    "delete_text": "Delete “{{name}}”? The projects that use it keep it, with its values.",
+    "supplied": "PLA and PETG come with the application: they cannot be deleted.",
+    "name": "Name",
+    "name_missing": "Give this material a name.",
+    "name_fixed": "PLA and PETG keep their names. For another name, duplicate the material.",
+    "note": "Note",
+    "note_hint": "Optional: brand, temperature, source of the values…",
+    "value_missing": "Enter a value.",
+    "fields": {
+      "young_modulus_mpa": {
+        "label": "Elastic modulus",
+        "unit": "MPa",
+        "value": "{{value}} MPa",
+        "impossible": "The modulus must be greater than 0.",
+        "unlikely": "Check the unit: a modulus is usually between {{min}} and {{max}} MPa. If it is given in GPa, multiply it by 1000."
+      },
+      "poisson_ratio": {
+        "label": "Poisson's ratio",
+        "unit": "no unit",
+        "value": "{{value}}",
+        "impossible": "This ratio must be at least 0 and less than 0.5.",
+        "unlikely": "Check this value: this ratio is usually between {{min}} and {{max}}."
+      },
+      "tensile_strength_mpa": {
+        "label": "Tensile strength",
+        "unit": "MPa, in the plane of the layers",
+        "value": "{{value}} MPa",
+        "impossible": "The strength must be greater than 0.",
+        "unlikely": "Check the unit: this strength is usually between {{min}} and {{max}} MPa. 1 MPa equals 1 N/mm²."
+      },
+      "layer_strength_percent": {
+        "label": "Strength between layers",
+        "unit": "% of the previous one",
+        "value": "{{value}}%",
+        "impossible": "This percentage must be greater than 0, and at most 100.",
+        "unlikely": "Check the unit: this percentage is usually between {{min}} and {{max}}%. A fraction of 0.55 is written 55."
+      },
+      "density_g_cm3": {
+        "label": "Density",
+        "unit": "g/cm³",
+        "value": "{{value}} g/cm³",
+        "impossible": "The density must be greater than 0.",
+        "unlikely": "Check the unit: a density is usually between {{min}} and {{max}} g/cm³. If it is given in kg/m³, divide it by 1000."
+      }
+    },
+    "study": {
+      "title": "Material",
+      "choice": "Material of the project",
+      "absent": "{{name}} (not in the library)",
+      "differs": "This project keeps its values. In the library, “{{name}}” has others:",
+      "difference": "{{field}}: {{value}}",
+      "take": "Take the values of the library"
     }
   }
 }

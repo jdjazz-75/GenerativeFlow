@@ -1,6 +1,7 @@
 {
   "layout": {
     "app_bar": "Application",
+    "home": "Accueil",
     "steps": "Étapes",
     "ribbon": "Outils",
     "browser": "Navigateur",
@@ -87,7 +88,8 @@
   "jobs": {
     "kinds": {
       "demo": "Test du moteur",
-      "import_step": "Import"
+      "import_step": "Import",
+      "open_project": "Ouverture"
     },
     "stages": {
       "counting": "Compte à rebours",
@@ -129,6 +131,27 @@
     "step_unreadable": "Ce fichier STEP est illisible : il est vide, abîmé ou incomplet. Exportez-le de nouveau depuis Fusion.",
     "no_closed_solid": "Ce fichier ne contient aucun solide fermé. Si la pièce est faite de surfaces, cousez-les ou épaississez-les dans Fusion ; si c'est une esquisse, extrudez-la. Sinon, le fichier est sans doute abîmé : exportez-le de nouveau.",
     "model_changed": "La pièce affichée a changé entre-temps, peut-être dans un autre onglet. Recommencez avec celle-ci.",
+    "project_not_found": "Le projet « {{name}} » n'est plus dans le dossier des projets. Il a peut-être été renommé, déplacé ou supprimé dans l'explorateur.",
+    "project_changed": "Ce projet a été fermé ou modifié entre-temps, peut-être dans un autre onglet. Vérifiez ce qui est affiché, puis recommencez.",
+    "project_damaged": "Le projet « {{name}} » est endommagé : son fichier project.json est illisible, ou sa pièce (model.step) manque ou n'est plus la même. Remettez ces fichiers en place dans son dossier, puis recommencez.",
+    "project_too_recent": "Le projet « {{name}} » vient d'une version plus récente de GenerativeFlow. Mettez l'application à jour pour l'ouvrir.",
+    "project_in_use": "Un autre programme utilise le dossier du projet « {{name}} ». Fermez les fichiers et les fenêtres ouverts dans ce dossier, puis recommencez.",
+    "project_folder_missing": "Le dossier du projet « {{name}} » a disparu : il a été renommé, déplacé ou supprimé dans l'explorateur. Remettez-le en place pour que vos changements soient enregistrés.",
+    "project_not_saved": "Windows refuse d'écrire dans le dossier du projet. Vérifiez qu'il n'est pas protégé et qu'aucun autre programme n'utilise ses fichiers.",
+    "disk_full": "Le disque est plein. Libérez de la place, puis recommencez.",
+    "name_empty": "Donnez un nom au projet.",
+    "name_character": "Le caractère « {{character}} » est interdit dans un nom de dossier. Retirez-le.",
+    "name_reserved": "Windows réserve le nom « {{name}} ». Choisissez-en un autre.",
+    "name_ending": "Un nom de dossier ne peut pas finir par un point ni par un espace. Retirez-le.",
+    "name_too_long": "Ce nom est trop long : {{limit}} caractères au plus.",
+    "name_taken": "Le nom « {{name}} » est déjà pris dans le dossier des projets. Choisissez-en un autre.",
+    "projects_folder_unavailable": "Le dossier des projets, {{folder}}, est inaccessible. Vérifiez que son disque est branché et que vous avez le droit d'y écrire.",
+    "projects_folder_protected": "Windows empêche d'enregistrer un projet dans {{folder}}. C'est l'accès contrôlé aux dossiers, sa protection contre les rançongiciels. Choisissez un autre emplacement dans les réglages, ou autorisez python.exe dans Sécurité Windows, parmi les applications récemment bloquées.",
+    "projects_folder_relative": "« {{folder}} » n'est pas un chemin complet, comme D:\\Projets 3D. Dans l'explorateur, faites un clic droit sur le dossier, puis « Copier en tant que chemin d'accès ».",
+    "recycle_bin_unavailable": "La corbeille de Windows ne peut pas recevoir le projet « {{name}} » : elle est absente de ce disque, désactivée ou trop petite. Il serait perdu pour de bon. Supprimez son dossier vous-même dans l'explorateur.",
+    "material_not_found": "La matière « {{name}} » n'est plus dans la bibliothèque. Elle a peut-être été renommée ou supprimée dans un autre onglet.",
+    "material_name_taken": "Une matière s'appelle déjà « {{name}} ». Choisissez un autre nom.",
+    "material_builtin": "La matière « {{name}} » est fournie avec l'application : elle ne peut être ni renommée ni supprimée. Dupliquez-la pour en faire une autre.",
     "file_unreadable": "Windows ne permet pas de lire ce fichier. Vérifiez qu'il existe toujours et qu'aucun autre logiciel ne l'utilise, puis recommencez.",
     "several_files": "Importez un seul fichier à la fois."
   },
@@ -136,7 +159,8 @@
     "close": "Fermer",
     "picture": "GenerativeFlow : une pièce allégée pour l'impression 3D",
     "ok": "OK",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "not_a_number": "Écrivez un nombre, par exemple 1,24."
   },
   "about": {
     "title": "À propos",
@@ -247,6 +271,142 @@
       "axis": "Axe",
       "position": "Position",
       "flip": "Inverser le côté"
+    }
+  },
+  "projects": {
+    "title": "Projets",
+    "menu": "Projet",
+    "home": "Revenir à l'accueil",
+    "open": "Ouvrir {{name}}",
+    "show_folder": "Ouvrir le dossier du projet",
+    "show_all": "Ouvrir le dossier des projets",
+    "none": "Aucun projet pour l'instant",
+    "none_text": "Exportez une pièce de Fusion en STEP, puis importez-la avec ce bouton, ou déposez le fichier dans cette page. Un projet du même nom est créé, et tout y est enregistré au fur et à mesure.",
+    "states": {
+      "unreadable": "Ce projet est endommagé : son fichier project.json est vide, coupé ou modifié.",
+      "part_missing": "Ce projet est endommagé : sa pièce, le fichier model.step, a disparu. Remettez-la dans le dossier du projet.",
+      "too_recent": "Ce projet vient d'une version plus récente de GenerativeFlow. Mettez l'application à jour pour l'ouvrir."
+    },
+    "previous": "Pour revenir à l'enregistrement précédent, remplacez-le par project.previous.json, dans le même dossier.",
+    "no_previous": "Pour repartir de sa pièce, importez le fichier model.step de son dossier, s'il y est encore.",
+    "note": "Note du projet",
+    "note_hint": "Facultative. Elle s'affiche aussi dans l'accueil.",
+    "saved": "Enregistré",
+    "saving": "Enregistrement…",
+    "not_saved": "Non enregistré : {{reason}}",
+    "failed": {
+      "close": "Le projet est resté ouvert",
+      "show_folder": "Le dossier n'a pas été ouvert",
+      "duplicate": "Le projet n'a pas été dupliqué"
+    },
+    "location": {
+      "open": "Emplacement des projets…",
+      "title": "Emplacement des projets",
+      "is_default": "C'est l'emplacement par défaut.",
+      "default": "Revenir à l'emplacement par défaut",
+      "change": "Changer d'emplacement",
+      "stay": "Vos projets actuels ne sont ni déplacés ni modifiés : ils restent dans leur dossier. Pour les retrouver dans l'accueil, copiez-les dans le nouvel emplacement, ou revenez à l'ancien.",
+      "closes": "Le projet ouvert sera enregistré puis fermé.",
+      "field": "Autre dossier",
+      "example": "D:\\Projets 3D",
+      "help": "Dans l'explorateur, faites un clic droit sur un dossier, puis « Copier en tant que chemin d'accès », et collez-le ici. S'il n'existe pas, il est créé.",
+      "use": "Utiliser ce dossier",
+      "empty": "Collez d'abord le chemin d'un dossier.",
+      "changed": "Emplacement changé."
+    },
+    "stay": "Rester dans le projet",
+    "close_unsaved": "Fermer sans enregistrer",
+    "open_failed": "Le projet n'a pas été ouvert",
+    "part_damaged": "La pièce gardée dans ce projet (model.step) est illisible ou n'est plus la même. Remettez le fichier STEP d'origine à sa place, dans le dossier du projet, puis recommencez.",
+    "open_crashed": "La lecture de la pièce de ce projet a arrêté le moteur de calcul, qui a été relancé. Son fichier model.step est sans doute abîmé : remettez le fichier STEP d'origine à sa place, dans le dossier du projet.",
+    "undo": "Annuler la modification",
+    "undo_keys": "Ctrl + Z",
+    "nothing_to_undo": "Aucun changement de l'étude à annuler.",
+    "redo": "Rétablir la modification",
+    "redo_keys": "Ctrl + Y",
+    "nothing_to_redo": "Aucun changement de l'étude à rétablir.",
+    "rename": "Renommer…",
+    "duplicate": "Dupliquer",
+    "delete": "Supprimer…",
+    "actions": "Actions pour {{name}}",
+    "not_readable": "Ce projet est illisible par cette version : il n'y a rien de sûr à copier.",
+    "name": "Nom du projet",
+    "name_hint": "C'est aussi le nom de son dossier.",
+    "rename_title": "Renommer « {{name}} »",
+    "delete_title": "Supprimer « {{name}} » ?",
+    "delete_text": "Son dossier ira dans la corbeille de Windows, d'où vous pourrez le restaurer.",
+    "delete_open": "Il est ouvert : il sera enregistré, puis fermé.",
+    "delete_action": "Supprimer",
+    "copied": "Copie créée : {{name}}",
+    "copied_text": "Elle est dans l'accueil. Vous travaillez toujours sur l'original."
+  },
+  "materials": {
+    "open": "Matériaux…",
+    "title": "Matériaux",
+    "indicative": "Les valeurs fournies sont indicatives : remplacez-les par celles de la fiche technique de votre filament.",
+    "was_reset": "Le fichier des matières était illisible. Il a été mis de côté sous le nom materials.damaged.json, dans le dossier %LOCALAPPDATA%\\GenerativeFlow, et la liste est revenue à PLA et PETG.",
+    "new": "Nouvelle matière",
+    "edit": "Modifier {{name}}",
+    "actions": "Actions pour {{name}}",
+    "modified": "modifiée",
+    "duplicate": "Dupliquer",
+    "reset": "Revenir aux valeurs de départ",
+    "reset_text": "Rendre à « {{name}} » ses valeurs de départ ? Les vôtres seront perdues ici, mais gardées dans les projets qui les utilisent.",
+    "not_supplied": "Seuls PLA et PETG ont des valeurs de départ.",
+    "not_modified": "Cette matière a déjà ses valeurs de départ.",
+    "delete": "Supprimer",
+    "delete_text": "Supprimer « {{name}} » ? Les projets qui l'utilisent la gardent, avec ses valeurs.",
+    "supplied": "PLA et PETG sont fournis avec l'application : ils ne se suppriment pas.",
+    "name": "Nom",
+    "name_missing": "Donnez un nom à cette matière.",
+    "name_fixed": "PLA et PETG gardent leur nom. Pour un autre nom, dupliquez la matière.",
+    "note": "Note",
+    "note_hint": "Facultative : marque, température, source des valeurs…",
+    "value_missing": "Indiquez une valeur.",
+    "fields": {
+      "young_modulus_mpa": {
+        "label": "Module d'élasticité",
+        "unit": "MPa",
+        "value": "{{value}} MPa",
+        "impossible": "Le module doit être plus grand que 0.",
+        "unlikely": "Vérifiez l'unité : un module va d'habitude de {{min}} à {{max}} MPa. S'il est donné en GPa, multipliez-le par 1000."
+      },
+      "poisson_ratio": {
+        "label": "Coefficient de Poisson",
+        "unit": "sans unité",
+        "value": "{{value}}",
+        "impossible": "Ce coefficient doit être d'au moins 0 et de moins de 0,5.",
+        "unlikely": "Vérifiez cette valeur : ce coefficient va d'habitude de {{min}} à {{max}}."
+      },
+      "tensile_strength_mpa": {
+        "label": "Résistance à la traction",
+        "unit": "MPa, dans le plan des couches",
+        "value": "{{value}} MPa",
+        "impossible": "La résistance doit être plus grande que 0.",
+        "unlikely": "Vérifiez l'unité : cette résistance va d'habitude de {{min}} à {{max}} MPa. 1 MPa vaut 1 N/mm²."
+      },
+      "layer_strength_percent": {
+        "label": "Résistance entre couches",
+        "unit": "% de la précédente",
+        "value": "{{value}} %",
+        "impossible": "Ce pourcentage doit être plus grand que 0, et de 100 au plus.",
+        "unlikely": "Vérifiez l'unité : ce pourcentage va d'habitude de {{min}} à {{max}} %. Une fraction de 0,55 s'écrit 55."
+      },
+      "density_g_cm3": {
+        "label": "Masse volumique",
+        "unit": "g/cm³",
+        "value": "{{value}} g/cm³",
+        "impossible": "La masse volumique doit être plus grande que 0.",
+        "unlikely": "Vérifiez l'unité : une masse volumique va d'habitude de {{min}} à {{max}} g/cm³. Si elle est donnée en kg/m³, divisez-la par 1000."
+      }
+    },
+    "study": {
+      "title": "Matière",
+      "choice": "Matière du projet",
+      "absent": "{{name}} (absente de la bibliothèque)",
+      "differs": "Ce projet garde ses valeurs. Dans la bibliothèque, « {{name}} » en a d'autres :",
+      "difference": "{{field}} : {{value}}",
+      "take": "Reprendre les valeurs de la bibliothèque"
     }
   }
 }

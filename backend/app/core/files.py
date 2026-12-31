@@ -1,21 +1,30 @@
+import os
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 REPLACE_TIMEOUT_S = 2.0
 
 
-def write_atomically(path: Path, text: str) -> None:
-    """Replace a file at once: a crash in the middle leaves the previous content."""
-    path.parent.mkdir(parents=True, exist_ok=True)
+def write_atomically(path: Path, content: str | bytes, create_folder: bool = True) -> None:
+    """Replace a file at once: a crash in the middle, even of the PC, leaves the previous content."""
+    if create_folder:
+        path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
-    temporary.write_text(text, encoding="utf-8")
+    with temporary.open("wb") as file:
+        file.write(content.encode() if isinstance(content, str) else content)
+        file.flush()
+        os.fsync(file.fileno())  # otherwise a power cut could leave a file with the right name, but empty
+    when_free(lambda: temporary.replace(path))
+
+
+def when_free[T](action: Callable[[], T]) -> T:
+    """Do it as soon as no other program holds the file or folder: another launch, an antivirus, OneDrive."""
     deadline = time.monotonic() + REPLACE_TIMEOUT_S
     while True:
         try:
-            temporary.replace(path)
-            return
+            return action()
         except PermissionError:
-            # Windows refuses while another program reads the file: another launch, an antivirus.
             if time.monotonic() > deadline:
                 raise
             time.sleep(0.01)

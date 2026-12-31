@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 
-from app.api import events, health, jobs, model, preferences, system
+from app.api import events, health, jobs, materials, model, preferences, project, projects, system
 from app.api.frontend import InterfaceFiles
 from app.core.config import Settings, app_version
 from app.core.errors import AppError, install_error_handlers
@@ -16,12 +16,14 @@ from app.jobs.manager import JobManager
 from app.jobs.registry import JOBS
 from app.schemas.common import ErrorCode, ErrorInfo
 from app.services.model_store import ModelStore
+from app.services.workspace import Workspace
 
 
 def create_app(settings: Settings | None = None, registry: Mapping[str, str] = JOBS) -> FastAPI:
     settings = settings or Settings.from_env()
     manager = JobManager(registry, settings.compute_threads, settings.log_dir)
-    model_store = ModelStore(settings.session_dir, manager)
+    workspace = Workspace(settings, manager.notify)
+    model_store = ModelStore(settings.session_dir, manager, workspace)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -43,12 +45,13 @@ def create_app(settings: Settings | None = None, registry: Mapping[str, str] = J
     app.state.settings = settings
     app.state.jobs = manager
     app.state.model = model_store
+    app.state.workspace = workspace
     app.state.instance_id = uuid.uuid4().hex
     app.add_middleware(LocalOnlyMiddleware)
     install_error_handlers(app)
 
     api = APIRouter(prefix="/api")
-    for module in (health, system, preferences, jobs, model, events):
+    for module in (health, system, preferences, materials, jobs, projects, project, model, events):
         api.include_router(module.router)
 
     @api.api_route("/{path:path}", include_in_schema=False)

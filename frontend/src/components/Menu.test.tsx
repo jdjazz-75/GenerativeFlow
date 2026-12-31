@@ -8,6 +8,8 @@ import { Menu } from "./Menu";
 
 const onEscape = vi.fn<(event: KeyboardEvent) => void>();
 
+const onMore = vi.fn();
+
 function Example() {
   const [chosen, setChosen] = useState("b");
   const options = ["a", "b", "c"].map((name) => ({
@@ -17,7 +19,13 @@ function Example() {
   }));
   return (
     <>
-      <Menu icon={Settings} label="menu" title="title" options={options} />
+      <Menu
+        icon={Settings}
+        label="menu"
+        title="title"
+        options={options}
+        actions={[{ label: "more", onSelect: onMore }]}
+      />
       <button type="button">other</button>
     </>
   );
@@ -46,13 +54,20 @@ describe("menu", () => {
     button().focus();
     await userEvent.keyboard("{Enter}");
     expect(option("b")).toHaveFocus();
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
     expect(option("a")).toHaveFocus(); // after the last one, the first one
-    await userEvent.keyboard("{ArrowUp}{Home}{End}");
+    await userEvent.keyboard("{ArrowUp}{Home}{End}{ArrowUp}");
     expect(option("c")).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     expect(screen.queryByRole("menu")).toBeNull();
     expect(button()).toHaveFocus();
+  });
+
+  it("closes on an action, which is not one of the choices", async () => {
+    await userEvent.click(button());
+    await userEvent.click(screen.getByRole("menuitem", { name: "more" }));
+    expect(onMore).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 
   it("closes on Escape without any other effect", async () => {

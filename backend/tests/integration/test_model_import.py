@@ -1,75 +1,20 @@
 """Import of a STEP file through the API, with the real worker process and the real kernel."""
 
-import json
 import struct
 from dataclasses import replace
 
-import httpx
 import pytest
 
-from app.core.config import Settings
 from app.services import model_store
-from tests.conftest import run_server
+from tests.support.importer import error_of
 
 EMPTY = {"part": None, "choice": None}
 
 
-@pytest.fixture(scope="module")
-def shared(tmp_path_factory, parts):
-    """One server for the tests that only import: loading the kernel takes a second."""
-    folder = tmp_path_factory.mktemp("shared")
-    settings = Settings(data_dir=folder / "data", frontend_dir=folder / "dist", compute_threads=3)
-    with run_server(settings, {"import_step": "tests.support.jobs:scripted_import"}) as server:
-        yield Importer(server, parts)
-
-
 @pytest.fixture
-def importer(shared):
-    shared.drop_choice()
-    return shared
-
-
-class Importer:
-    def __init__(self, server, parts):
-        self.server, self.client, self.parts = server, server.client, parts
-
-    def send(self, content: bytes, file_name: str) -> httpx.Response:
-        return self.client.post("/api/model/import", params={"file_name": file_name}, content=content)
-
-    def wait(self, response: httpx.Response) -> dict:
-        assert response.status_code == 202, response.text
-        return self.server.wait_job(response.json()["id"], timeout=30)
-
-    def run(self, name: str) -> dict:
-        return self.wait(self.send((self.parts / name).read_bytes(), name))
-
-    def part(self, name: str) -> dict:
-        assert self.run(name)["status"] == "succeeded"
-        return self.state()["part"]
-
-    def choice(self, name: str = "two_solids.step") -> dict:
-        assert self.run(name)["status"] == "succeeded"
-        return self.state()["choice"]
-
-    def state(self) -> dict:
-        return self.client.get("/api/model").json()
-
-    def drop_choice(self) -> None:
-        assert self.client.delete("/api/model/choice").status_code == 204
-
-    def folders(self) -> set[str]:
-        return {path.name for path in self.server.settings.session_dir.iterdir()}
-
-    def revision(self) -> int:
-        with self.client.stream("GET", "/api/events") as events:
-            for line in events.iter_lines():
-                if line.startswith("data:"):
-                    return json.loads(line.removeprefix("data:"))["model_revision"]
-        raise AssertionError("no event")
-
-
-def _error(response: httpx.Response) -> tuple[int, str]:
-    return response.status_code, response.json()["code"]
+def importer(shared_importer):
+    shared_importer.drop_choice()
+    return shared_importer
 
 
 def test_a_part_is_imported_with_its_mesh(importer):
@@ -101,7 +46,7 @@ def test_a_new_part_replaces_the_previous_one(importer):
     second = importer.part("fillets.step")
     assert first["id"] != second["id"]
     assert importer.folders() == {second["id"]}
-    assert _error(importer.client.get(f"/api/model/meshes/{first['id']}")) == (404, "model_changed")
+    assert error_of(importer.client.get(f"/api/model/meshes/{first['id']}")) == (404, "model_changed")
 
 
 @pytest.mark.parametrize(
@@ -117,14 +62,14 @@ def test_a_new_part_replaces_the_previous_one(importer):
 )
 def test_other_formats_are_refused(importer, file_name, code):
     part = importer.part("bracket.step")
-    assert _error(importer.send(b"anything", file_name)) == (415, code)
+    assert error_of(importer.send(b"anything", file_name)) == (415, code)
     assert importer.state()["part"] == part
     assert importer.folders() == {part["id"]}
 
 
 def test_a_refused_file_is_received_to_its_end(importer):
     """Otherwise the browser reports a lost connection instead of the reason."""
-    assert _error(importer.send(bytes(30_000_000), "part.stl")) == (415, "mesh_format")
+    assert error_of(importer.send(bytes(30_000_000), "part.stl")) == (415, "mesh_format")
 
 
 def test_a_file_name_never_leads_out_of_the_session(importer):
@@ -137,7 +82,7 @@ def test_a_file_that_is_too_large_is_refused(importer, monkeypatch):
     monkeypatch.setattr(model_store, "MAX_FILE_MB", 1)
     before = importer.folders()
     response = importer.send(bytes(1_500_000), "part.step")
-    assert _error(response) == (413, "file_too_large")
+    assert error_of(response) == (413, "file_too_large")
     assert response.json()["params"] == {"limit_mb": 1}
     assert importer.folders() == before
 
@@ -166,9 +111,11 @@ def test_a_bad_file_is_explained_and_changes_nothing(importer, name, code):
 
 def test_a_crash_of_the_kernel_changes_nothing(importer):
     part = importer.part("bracket.step")
+    project, listed = importer.project(), importer.listed()
     job = importer.wait(importer.send(b"crashing", "part.step"))
     assert (job["status"], job["error"]["code"]) == ("failed", "worker_crashed")
     assert importer.state()["part"] == part
+    assert (importer.project(), importer.listed()) == (project, listed)
     assert importer.folders() == {part["id"]}
 
 
@@ -185,9 +132,9 @@ def test_a_cancelled_import_changes_nothing_and_blocks_the_others_meanwhile(impo
     job = importer.send(b"slow", "part.step").json()
     importer.server.wait_job(job["id"], "running")
     content = (importer.parts / "bracket.step").read_bytes()
-    assert _error(importer.send(content, "other.step")) == (409, "job_busy")
+    assert error_of(importer.send(content, "other.step")) == (409, "job_busy")
     correction = {"part_id": part["id"], "unit": "inch"}
-    assert _error(importer.client.post("/api/model/unit", json=correction)) == (409, "job_busy")
+    assert error_of(importer.client.post("/api/model/unit", json=correction)) == (409, "job_busy")
     assert importer.client.get(f"/api/model/meshes/{part['id']}").status_code == 200
     importer.client.post(f"/api/jobs/{job['id']}/cancel")
     assert importer.server.wait_job(job["id"])["status"] == "cancelled"
@@ -224,13 +171,13 @@ def test_giving_up_a_choice_keeps_the_part(importer):
     assert importer.folders() == {part["id"]}
     importer.drop_choice()
     selection = {"choice_id": choice["id"], "index": 0}
-    assert _error(importer.client.post("/api/model/solid", json=selection)) == (409, "model_changed")
+    assert error_of(importer.client.post("/api/model/solid", json=selection)) == (409, "model_changed")
 
 
 def test_an_unknown_solid_is_refused(importer):
     choice = importer.choice()
     selection = {"choice_id": choice["id"], "index": 7}
-    assert _error(importer.client.post("/api/model/solid", json=selection)) == (422, "invalid_request")
+    assert error_of(importer.client.post("/api/model/solid", json=selection)) == (422, "invalid_request")
     assert importer.state()["choice"] == choice
 
 
@@ -257,7 +204,7 @@ def test_the_unit_is_corrected_without_the_file(importer):
     assert corrected["is_size_doubtful"] is False
     assert corrected["size_mm"] == pytest.approx([25.4 * size for size in part["size_mm"]])
     assert corrected["file_name"] == part["file_name"]
-    assert _error(importer.client.post("/api/model/unit", json=correction)) == (409, "model_changed")
+    assert error_of(importer.client.post("/api/model/unit", json=correction)) == (409, "model_changed")
 
 
 def test_the_unit_correction_keeps_the_chosen_solid(importer):
@@ -274,12 +221,12 @@ def test_the_unit_correction_keeps_the_chosen_solid(importer):
 @pytest.mark.parametrize("unit", ["foot", "parsec"])
 def test_only_the_offered_units_are_accepted(importer, unit):
     correction = {"part_id": importer.part("bracket.step")["id"], "unit": unit}
-    assert _error(importer.client.post("/api/model/unit", json=correction)) == (422, "invalid_request")
+    assert error_of(importer.client.post("/api/model/unit", json=correction)) == (422, "invalid_request")
 
 
 def test_an_import_cannot_be_started_as_a_plain_job(importer):
     response = importer.client.post("/api/jobs", json={"kind": "import_step"})
-    assert _error(response) == (422, "invalid_request")
+    assert error_of(response) == (422, "invalid_request")
 
 
 def test_the_session_is_emptied_at_each_start(start_server, settings, parts):

@@ -1,26 +1,12 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { readFileSync } from "node:fs";
+import { basename } from "node:path";
 
 import type { Locator, Page } from "@playwright/test";
 
 import type { ModelState } from "../src/lib/api/client";
-import { BACKEND, expect, PYTHON, readCamera, test as base } from "./fixtures";
+import { expect, readCamera, settled } from "./fixtures";
 
-/** The STEP files of the engine tests, written once per worker. */
-export const test = base.extend<object, { parts: (name: string) => string }>({
-  parts: [
-    // eslint-disable-next-line no-empty-pattern
-    async ({}, use) => {
-      const folder = mkdtempSync(join(tmpdir(), "generativeflow-parts-"));
-      execFileSync(PYTHON, [join(BACKEND, "tests", "fixtures", "make_parts.py"), folder], { stdio: "ignore" });
-      await use((name) => join(folder, name));
-      rmSync(folder, { recursive: true, force: true });
-    },
-    { scope: "worker", timeout: 60_000 },
-  ],
-});
+export { settled };
 
 export const viewer = (page: Page) => page.getByTestId("viewer");
 export const properties = (page: Page) => page.getByRole("region", { name: "Propriétés", exact: true });
@@ -39,21 +25,6 @@ export async function importPart(page: Page, path: string) {
   await expect(viewer(page)).toHaveAttribute("data-part", /./, { timeout: 15_000 });
   if (previous !== null) await expect(viewer(page)).not.toHaveAttribute("data-part", previous, { timeout: 15_000 });
   await settled(page);
-}
-
-/** Wait until the camera stops moving. */
-export async function settled(page: Page) {
-  let last = "";
-  await expect
-    .poll(
-      async () => {
-        const [before, now] = [last, JSON.stringify(await readCamera(page))];
-        last = now;
-        return before === now;
-      },
-      { intervals: [150] },
-    )
-    .toBe(true);
 }
 
 /** Drop a file on an element, as the Windows explorer does. */

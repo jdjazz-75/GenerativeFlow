@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 
 import { serveBigPart } from "./bigPart";
-import { expect, open, readCamera, turnAndCountImages } from "./fixtures";
-import { importPart, onScreen, properties, settled, test, viewer } from "./parts";
+import { expect, open, readCamera, test, turnAndCountImages } from "./fixtures";
+import { importPart, onScreen, properties, settled, viewer } from "./parts";
 
 type Point = readonly [number, number, number];
 
@@ -148,7 +148,7 @@ test("the settings of the plane are always within reach, and another part starts
   await home.mouse.move(5, 5);
   await tool(home).hover();
   await expect(home.getByRole("tooltip")).toContainText("importer une pièce");
-  await home.getByRole("button", { name: "Annuler" }).click();
+  await home.getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(tool(home)).toHaveAttribute("aria-pressed", "true");
 
   await importPart(home, parts("bracket.step"));

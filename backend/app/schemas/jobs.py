@@ -9,6 +9,7 @@ from app.schemas.common import ErrorInfo
 class JobKind(StrEnum):
     DEMO = "demo"
     IMPORT_STEP = "import_step"
+    OPEN_PROJECT = "open_project"
 
 
 class JobStage(StrEnum):
@@ -58,3 +59,5 @@ class EngineEvent(BaseModel):
     job: Job | None
     model_revision: int
     """Changes with the part, or with the choice of a solid: time to read them again."""
+    project_revision: int
+    """Changes with the open project, or with the list of projects."""

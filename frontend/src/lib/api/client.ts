@@ -15,6 +15,14 @@ export type SolidCandidate = components["schemas"]["SolidCandidate"];
 export type Face = components["schemas"]["Face"];
 export type Hole = components["schemas"]["Hole"];
 export type MeshRange = components["schemas"]["MeshRange"];
+export type OpenProject = components["schemas"]["OpenProject"];
+export type ProjectContent = components["schemas"]["ProjectContent"];
+export type Study = components["schemas"]["Study"];
+export type ProjectList = components["schemas"]["ProjectList"];
+export type ProjectSummary = components["schemas"]["ProjectSummary"];
+export type Material = components["schemas"]["Material"];
+export type LibraryMaterial = components["schemas"]["LibraryMaterial"];
+export type MaterialLibrary = components["schemas"]["MaterialLibrary"];
 type UnitCorrection = components["schemas"]["UnitCorrection"];
 
 /** Codes sent by the engine, plus those the browser finds out by itself. */
@@ -31,6 +39,13 @@ export class ApiError extends Error {
 
 const http = createClient<paths>({ baseUrl: window.location.origin });
 
+/** A raw body: the generated types have no word for it, and it must be sent as it is. */
+const raw = (content: Blob, type: string) => ({
+  body: content as unknown as string,
+  bodySerializer: (body: string) => body,
+  headers: { "content-type": type },
+});
+
 /** Return the data of a call, or throw an ApiError the interface can translate. */
 async function call<T>(request: Promise<{ data?: T; error?: unknown }>): Promise<T> {
   let result;
@@ -44,6 +59,10 @@ async function call<T>(request: Promise<{ data?: T; error?: unknown }>): Promise
   // A development proxy answers without our error shape when the engine is stopped.
   throw info.code ? new ApiError(info.code, info.params) : new ApiError("engine_unreachable");
 }
+
+/** Address of the picture of a project, for an image of the page. */
+export const thumbnailUrl = (name: string, version: string) =>
+  `/api/projects/thumbnail?${new URLSearchParams({ name, version }).toString()}`;
 
 export const api = {
   startJob: (kind: components["schemas"]["JobRequest"]["kind"]) => call(http.POST("/api/jobs", { body: { kind } })),
@@ -66,9 +85,7 @@ export const api = {
     return call(
       http.POST("/api/model/import", {
         params: { query: { file_name: file.name } },
-        body: file as unknown as string, // the generated types have no word for a raw file
-        bodySerializer: (body) => body,
-        headers: { "content-type": "application/octet-stream" },
+        ...raw(file, "application/octet-stream"),
       }),
     );
   },
@@ -77,6 +94,32 @@ export const api = {
   dropChoice: () => call(http.DELETE("/api/model/choice")),
   correctUnit: (partId: string, unit: UnitCorrection["unit"]) =>
     call(http.POST("/api/model/unit", { body: { part_id: partId, unit } })),
+  listProjects: () => call(http.GET("/api/projects")),
+  openProject: (name: string) => call(http.POST("/api/projects/open", { body: { name } })),
+  renameProject: (name: string, newName: string) =>
+    call(http.POST("/api/projects/rename", { body: { name, new_name: newName } })),
+  /** The answer holds the name of the copy. */
+  duplicateProject: (name: string) => call(http.POST("/api/projects/duplicate", { body: { name } })),
+  /** To the recycle bin of Windows. */
+  deleteProject: (name: string) => call(http.POST("/api/projects/delete", { body: { name } })),
+  /** Without a name, the folder that holds all the projects. */
+  showProjectFolder: (name: string | null) => call(http.POST("/api/projects/show", { body: { name } })),
+  /** Null for the default folder. */
+  moveProjects: (folder: string | null) => call(http.PUT("/api/projects/location", { body: { folder } })),
+  readProject: () => call(http.GET("/api/project")),
+  saveContent: (change: components["schemas"]["ProjectContentChange"]) =>
+    call(http.PUT("/api/project/content", { body: change, keepalive: true })),
+  /** Refused if this part is no longer the one of the open project. */
+  saveThumbnail: (partId: string, picture: Blob) =>
+    call(http.PUT("/api/project/thumbnail", { params: { query: { part_id: partId } }, ...raw(picture, "image/png") })),
+  closeProject: () => call(http.DELETE("/api/project")),
+  listMaterials: () => call(http.GET("/api/materials")),
+  /** Without a previous name, the material is a new one. */
+  saveMaterial: (previousName: string | null, material: Material) =>
+    call(http.PUT("/api/materials", { body: { previous_name: previousName, material } })),
+  deleteMaterial: (name: string) => call(http.POST("/api/materials/delete", { body: { name } })),
+  /** Give a supplied material its first values again. */
+  resetMaterial: (name: string) => call(http.POST("/api/materials/reset", { body: { name } })),
   loadMesh: (id: string) =>
     call(
       http.GET("/api/model/meshes/{mesh_id}", { params: { path: { mesh_id: id } }, parseAs: "arrayBuffer" }),

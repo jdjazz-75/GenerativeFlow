@@ -7,6 +7,7 @@ import {
   createDoublePressDetector,
   type Direction,
   framingDistance,
+  HOME_DIRECTION,
   mouseButtonsFor,
   type NavigationMode,
   nearestAngle,
@@ -20,7 +21,6 @@ export interface CameraView {
   target: Vector3;
 }
 
-const HOME_DIRECTION: Direction = [1, -1, 0.9];
 const MOVE_DURATION_MS = 300;
 /** Framed while nothing is imported. */
 const EMPTY_SPACE = new Sphere(new Vector3(), 110);

@@ -11,7 +11,7 @@ from engine.geometry import tessellation
 from engine.geometry.importing import DESCRIPTION_FILE, MESH_FILE, SOURCE_FILE, import_step
 from engine.geometry.step_reader import read_step
 from engine.progress import Cancelled, EngineError, RunContext
-from tests.fixtures.make_parts import NOT_SOLID, SHAPES
+from tests.support.samples import SOUND_PARTS
 
 
 @pytest.fixture
@@ -46,6 +46,11 @@ def test_several_solids_are_a_choice_from_the_largest(imported):
     assert outcome == "part"
     assert part["volume_mm3"] == pytest.approx(largest["volume_mm3"])
     assert part["size_mm"] == pytest.approx([20, 12, 10])
+
+
+def test_a_solid_that_is_no_longer_in_the_file_is_refused(imported):
+    with pytest.raises(EngineError, match="step_unreadable"):
+        imported("bracket", solid_index=4)
 
 
 @pytest.mark.parametrize(("name", "doubtful"), [("tiny", True), ("huge", True), ("bracket", False)])
@@ -87,7 +92,7 @@ def test_a_part_shown_with_a_hole_in_it_is_refused(imported, parts, tmp_path):
     assert not (tmp_path / DESCRIPTION_FILE).exists()
 
 
-@pytest.mark.parametrize("name", sorted(SHAPES.keys() - NOT_SOLID))
+@pytest.mark.parametrize("name", SOUND_PARTS)
 def test_no_sound_part_is_refused(imported, name):
     outcome, description = imported(name)
     if outcome == "choice":

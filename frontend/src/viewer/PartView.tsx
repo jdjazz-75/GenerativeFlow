@@ -5,6 +5,7 @@ import { acceleratedRaycast } from "three-mesh-bvh";
 
 import { afterClick, type Faces, wholeItem } from "@/lib/model/selection";
 
+import { HEADLIGHT } from "./light";
 import { CLICK_TOLERANCE_PX } from "./navigation";
 import { useHovered, usePick, useSelected } from "./pickStore";
 import { rangeOfTriangle } from "./ranges";
@@ -120,18 +121,16 @@ function useFraming({ geometry, origin }: ShownPart) {
   }, [controller, geometry, origin]);
 }
 
-const LIGHT_FROM = new Vector3(-0.4, 0.5, 1);
-
-/** Light held next to the camera, so that no visible face is ever black. */
+/** It follows the camera. */
 function Headlight() {
   const light = useRef<DirectionalLight>(null);
   useFrame(({ camera }) => {
-    light.current?.position.copy(LIGHT_FROM).applyQuaternion(camera.quaternion);
+    light.current?.position.set(...HEADLIGHT.from).applyQuaternion(camera.quaternion);
   });
   return (
     <>
-      <ambientLight intensity={1.3} />
-      <directionalLight ref={light} intensity={2.4} />
+      <ambientLight intensity={HEADLIGHT.ambient} />
+      <directionalLight ref={light} intensity={HEADLIGHT.direct} />
     </>
   );
 }

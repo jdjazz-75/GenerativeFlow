@@ -11,6 +11,7 @@ dependencies = [
     "numpy==2.6.0",
     "psutil==7.2.2",
     "pydantic==2.14.4",
+    "Send2Trash==2.2.0",
     "uvicorn==0.58.0",
 ]
 
@@ -22,6 +23,7 @@ dev = [
     "pytest-cov==7.1.0",
     "ruff==0.17.8",
     "types-psutil==7.2.2.20261223",
+    "types-Send2Trash==2.2.0.20261216",
 ]
 
 [tool.pytest.ini_options]

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "app_version": "0.1.0",
+  "modified_at": "2026-12-30T17:05:12Z",
+  "note": "Support de la boîte aux lettres",
+  "model": {
+    "file_name": "Équerre.step",
+    "solid_index": 1,
+    "unit": "inch"
+  },
+  "study": {
+    "material": {
+      "name": "PLA",
+      "young_modulus_mpa": 3000.0,
+      "poisson_ratio": 0.35,
+      "tensile_strength_mpa": 45.0,
+      "layer_strength_percent": 55.0,
+      "density_g_cm3": 1.24,
+      "note": ""
+    }
+  }
+}

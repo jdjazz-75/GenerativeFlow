@@ -73,6 +73,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Materials */
+        get: operations["read_materials_api_materials_get"];
+        /** Save Material */
+        put: operations["save_material_api_materials_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/materials/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete Material */
+        post: operations["delete_material_api_materials_delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/materials/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset Material */
+        post: operations["reset_material_api_materials_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/jobs": {
         parameters: {
             query?: never;
@@ -118,6 +170,212 @@ export interface paths {
         put?: never;
         /** Cancel Job */
         post: operations["cancel_job_api_jobs__job_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Projects */
+        get: operations["read_projects_api_projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Thumbnail */
+        get: operations["read_thumbnail_api_projects_thumbnail_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Project */
+        post: operations["open_project_api_projects_open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/rename": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rename Project */
+        post: operations["rename_project_api_projects_rename_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Duplicate Project
+         * @description The answer is the name of the copy.
+         */
+        post: operations["duplicate_project_api_projects_duplicate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete Project
+         * @description Send it to the recycle bin of Windows.
+         */
+        post: operations["delete_project_api_projects_delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Location
+         * @description The projects themselves do not move.
+         */
+        put: operations["change_location_api_projects_location_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Show Folder
+         * @description Open the Windows explorer on a project, or on the folder that holds them all.
+         */
+        post: operations["show_folder_api_projects_show_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Project */
+        get: operations["read_project_api_project_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Close Project
+         * @description Nothing is deleted from the disk.
+         */
+        delete: operations["close_project_api_project_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Content */
+        put: operations["save_content_api_project_content_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Thumbnail
+         * @description The picture of a part, for the project it belongs to.
+         */
+        put: operations["save_thumbnail_api_project_thumbnail_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -263,13 +521,15 @@ export interface components {
             job: components["schemas"]["Job"] | null;
             /** Model Revision */
             model_revision: number;
+            /** Project Revision */
+            project_revision: number;
         };
         /**
          * ErrorCode
          * @description Closed list: the frontend must translate every value, or it does not compile.
          * @enum {string}
          */
-        ErrorCode: "job_busy" | "job_not_found" | "job_failed" | "worker_crashed" | "forbidden_origin" | "invalid_request" | "not_found" | "internal_error" | "unsupported_format" | "mesh_format" | "file_too_large" | "step_unreadable" | "no_closed_solid" | "model_changed";
+        ErrorCode: "job_busy" | "job_not_found" | "job_failed" | "worker_crashed" | "forbidden_origin" | "invalid_request" | "not_found" | "internal_error" | "unsupported_format" | "mesh_format" | "file_too_large" | "step_unreadable" | "no_closed_solid" | "model_changed" | "project_not_found" | "project_changed" | "project_damaged" | "project_too_recent" | "project_in_use" | "project_folder_missing" | "project_not_saved" | "disk_full" | "name_empty" | "name_character" | "name_reserved" | "name_ending" | "name_too_long" | "name_taken" | "projects_folder_unavailable" | "projects_folder_protected" | "projects_folder_relative" | "recycle_bin_unavailable" | "material_not_found" | "material_name_taken" | "material_builtin";
         /** ErrorInfo */
         ErrorInfo: {
             code: components["schemas"]["ErrorCode"];
@@ -341,7 +601,7 @@ export interface components {
          * JobKind
          * @enum {string}
          */
-        JobKind: "demo" | "import_step";
+        JobKind: "demo" | "import_step" | "open_project";
         /** JobRequest */
         JobRequest: {
             /**
@@ -371,6 +631,52 @@ export interface components {
          * @enum {string}
          */
         LengthUnit: "mm" | "cm" | "m" | "inch" | "foot" | "micrometre";
+        /** LibraryMaterial */
+        LibraryMaterial: {
+            material: components["schemas"]["Material"];
+            /** Is Builtin */
+            is_builtin: boolean;
+            /** Is Modified */
+            is_modified: boolean;
+        };
+        /**
+         * Material
+         * @description Impossible values are refused here. Unlikely ones only deserve a warning, given by the interface.
+         */
+        Material: {
+            /** Name */
+            name: string;
+            young_modulus_mpa: components["schemas"]["PositiveNumber"];
+            /** Poisson Ratio */
+            poisson_ratio: number;
+            tensile_strength_mpa: components["schemas"]["PositiveNumber"];
+            /** Layer Strength Percent */
+            layer_strength_percent: number;
+            density_g_cm3: components["schemas"]["PositiveNumber"];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** MaterialChange */
+        MaterialChange: {
+            /** Previous Name */
+            previous_name?: string | null;
+            material: components["schemas"]["Material"];
+        };
+        /** MaterialLibrary */
+        MaterialLibrary: {
+            /** Materials */
+            materials: components["schemas"]["LibraryMaterial"][];
+            /** Was Reset */
+            was_reset: boolean;
+        };
+        /** MaterialName */
+        MaterialName: {
+            /** Name */
+            name: string;
+        };
         /**
          * MeshRange
          * @description Where a face, or a solid, is in the mesh. Ranges follow each other without any gap.
@@ -389,6 +695,20 @@ export interface components {
         ModelState: {
             part: components["schemas"]["Part"] | null;
             choice: components["schemas"]["SolidChoice"] | null;
+        };
+        /** OpenProject */
+        OpenProject: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Revision */
+            revision: number;
+            content: components["schemas"]["ProjectContent"];
+            /** Part Id */
+            part_id: string;
+            /** Needs Thumbnail */
+            needs_thumbnail: boolean;
         };
         /** PanelLayout */
         PanelLayout: {
@@ -417,12 +737,90 @@ export interface components {
             /** Holes */
             holes: components["schemas"]["Hole"][];
         };
+        PositiveNumber: number;
         /** Preferences */
         Preferences: {
             language: components["schemas"]["Language"];
             theme: components["schemas"]["Theme"];
             left_panel: components["schemas"]["PanelLayout"];
             right_panel: components["schemas"]["PanelLayout"];
+        };
+        /**
+         * ProjectContent
+         * @description What the user edits, and the interface sends.
+         */
+        ProjectContent: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            study: components["schemas"]["Study"];
+        };
+        /** ProjectContentChange */
+        ProjectContentChange: {
+            /** Project Id */
+            project_id: string;
+            /** Revision */
+            revision: number;
+            content: components["schemas"]["ProjectContent"];
+        };
+        /** ProjectFolderRequest */
+        ProjectFolderRequest: {
+            /** Name */
+            name: string | null;
+        };
+        /** ProjectList */
+        ProjectList: {
+            /** Folder */
+            folder: string;
+            /** Is Default Folder */
+            is_default_folder: boolean;
+            problem: components["schemas"]["ErrorCode"] | null;
+            /** Projects */
+            projects: components["schemas"]["ProjectSummary"][];
+        };
+        /** ProjectName */
+        ProjectName: {
+            /** Name */
+            name: string;
+        };
+        /** ProjectRenaming */
+        ProjectRenaming: {
+            /** Name */
+            name: string;
+            /** New Name */
+            new_name: string;
+        };
+        /**
+         * ProjectState
+         * @enum {string}
+         */
+        ProjectState: "ready" | "unreadable" | "part_missing" | "too_recent";
+        /** ProjectSummary */
+        ProjectSummary: {
+            /** Name */
+            name: string;
+            state: components["schemas"]["ProjectState"];
+            /** Has Previous */
+            has_previous: boolean;
+            /**
+             * Modified At
+             * Format: date-time
+             */
+            modified_at: string;
+            /** Note */
+            note: string;
+            /** Thumbnail */
+            thumbnail: string | null;
+        };
+        /**
+         * ProjectsLocation
+         * @description `projects.json`, and the request that changes it.
+         */
+        ProjectsLocation: {
+            /** Folder */
+            folder?: string | null;
         };
         /** SolidCandidate */
         SolidCandidate: {
@@ -451,6 +849,10 @@ export interface components {
             choice_id: string;
             /** Index */
             index: number;
+        };
+        /** Study */
+        Study: {
+            material: components["schemas"]["Material"];
         };
         /** SystemInfo */
         SystemInfo: {
@@ -643,6 +1045,134 @@ export interface operations {
             };
         };
     };
+    read_materials_api_materials_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialLibrary"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    save_material_api_materials_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialLibrary"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    delete_material_api_materials_delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialLibrary"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    reset_material_api_materials_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialLibrary"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
     start_job_api_jobs_post: {
         parameters: {
             query?: never;
@@ -726,6 +1256,379 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Job"];
                 };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_projects_api_projects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectList"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_thumbnail_api_projects_thumbnail_get: {
+        parameters: {
+            query: {
+                name: string;
+                version: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    open_project_api_projects_open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    rename_project_api_projects_rename_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectRenaming"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    duplicate_project_api_projects_duplicate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectName"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    delete_project_api_projects_delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    change_location_api_projects_location_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectsLocation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    show_folder_api_projects_show_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectFolderRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_project_api_project_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenProject"] | null;
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    close_project_api_project_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    save_content_api_project_content_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectContentChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenProject"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    save_thumbnail_api_project_thumbnail_put: {
+        parameters: {
+            query: {
+                part_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/png": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Default Response */
             default: {

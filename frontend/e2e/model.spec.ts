@@ -1,17 +1,21 @@
-import { expect, open, readCamera } from "./fixtures";
-import { chooseFile, dropFile, importPart, message, onScreen, properties, settled, test, viewer } from "./parts";
+import { expect, open, readCamera, test } from "./fixtures";
+import { chooseFile, dropFile, importPart, message, onScreen, properties, settled, viewer } from "./parts";
 
 test("a part is imported with the button, framed and measured", async ({ home, parts }) => {
+  await viewer(home).hover();
+  await home.mouse.wheel(0, 1200); // whatever the view shows, the new part is framed
+  await settled(home);
   const before = await readCamera(home);
+  const shown = (await viewer(home).getAttribute("data-part")) ?? "";
   const [chooser] = await Promise.all([
     home.waitForEvent("filechooser"),
     home.getByRole("button", { name: "Importer un STEP" }).click(),
   ]);
   await chooser.setFiles(parts("drilled_block.step"));
-  await expect(viewer(home)).toHaveAttribute("data-part", /./);
+  await expect(properties(home)).toContainText("drilled_block.step");
+  await expect(viewer(home)).not.toHaveAttribute("data-part", shown); // the view gets the part after the panel
   await settled(home);
 
-  await expect(properties(home)).toContainText("drilled_block.step");
   await expect(properties(home)).toContainText("80 × 40 × 20 mm");
   await expect(properties(home)).toContainText(/Volume6\d,\d{3} cm³/);
   await expect(properties(home)).toContainText("Perçages6");
@@ -117,7 +121,7 @@ test("one solid among several is chosen in the list or in the view", async ({ ho
 test("a solid lost by a damaged file does not go unnoticed", async ({ home, parts }) => {
   await importPart(home, parts("two_solids.step"));
   await expect(home.getByRole("button", { name: "OK" })).toBeVisible();
-  await home.getByRole("button", { name: "Annuler" }).click();
+  await home.getByRole("button", { name: "Annuler", exact: true }).click();
 
   // The same file without one of its lines: there is nothing left to choose from.
   await importPart(home, parts("lost_solid.step"));
@@ -188,7 +192,7 @@ test("an import is followed and cancelled in the status bar", async ({ app, home
   await chooseFile(home, parts("plate_500.step"));
   await expect(home.getByRole("progressbar", { name: "Import" })).toBeVisible();
   const start = Date.now();
-  await status.getByRole("button", { name: "Annuler" }).click();
+  await status.getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(status).toContainText("Annulé");
   expect(Date.now() - start).toBeLessThan(2000);
   await expect(properties(home)).toContainText("bracket.step");
@@ -218,9 +222,10 @@ test("the part stays visible while the engine is stopped", async ({ app, home, p
   await dropFile(viewer(home), parts("fillets.step"));
   await expect(message(home)).toContainText("Le moteur ne répond pas");
   await app.restart();
-  await expect(button).toHaveAttribute("aria-disabled", "false", { timeout: 10_000 });
-  await expect(home.getByRole("region", { name: "Navigateur" })).toContainText("Aucun modèle");
-  await expect(viewer(home)).not.toHaveAttribute("data-part", /./);
+  // The engine that starts has nothing open: the project is on the home screen, with the others.
+  await expect(home.getByRole("region", { name: "Accueil" })).toBeVisible({ timeout: 10_000 });
+  await expect(viewer(home)).toHaveCount(0);
+  await expect(button).toHaveAttribute("aria-disabled", "false");
 });
 
 test("nothing stays in French once the interface is in English", async ({ home, parts }) => {

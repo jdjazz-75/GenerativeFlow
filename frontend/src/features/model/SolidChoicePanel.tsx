@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/Button";
 import { SidePanel } from "@/components/SidePanel";
+import { usePanelKeys } from "@/components/usePanelKeys";
 import type { Language } from "@/i18n";
 import { api, type SolidCandidate, type SolidChoice } from "@/lib/api/client";
 import { describeUnknownError } from "@/lib/api/errors";
@@ -32,16 +33,7 @@ export function SolidChoicePanel({ choice }: { choice: SolidChoice }) {
       void useImports.getState().run(() => api.chooseSolid(choice.id, solid.index));
     }
   };
-  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (event.defaultPrevented) return;
-    if (event.key === "Escape") cancel();
-    // On a button, Enter presses this button.
-    else if (event.key === "Enter" && !(event.target as Element).closest("button")) confirm();
-  });
-  useEffect(() => {
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  usePanelKeys({ onConfirm: confirm, onCancel: cancel });
 
   return (
     <SidePanel side="right" title={t("model.choice.title")} onClose={cancel}>

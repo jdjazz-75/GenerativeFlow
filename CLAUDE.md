@@ -27,10 +27,10 @@ backend/
   tests/      unit/, integration/, validation/ (cas de référence), fixtures/
 frontend/src/
   app/        disposition, étapes
-  features/   un dossier par domaine (system, jobs, preferences, model ; puis study, solve, result, export)
+  features/   un dossier par domaine (system, jobs, preferences, model, projects, materials ; puis study, solve, result, export)
   viewer/     vue 3D, sélection, plan de coupe
   components/ composants d'interface réutilisables
-  lib/        api/ (client et types générés), engine/ (état du moteur), model/ (pièce, sélection), preferences/, format/
+  lib/        api/ (client et types générés), engine/ (état du moteur), model/ (pièce, sélection), project/, material/, preferences/, format/
   i18n/       fr.json, en.json
 frontend/e2e/ parcours Playwright dans Edge
 prototypes/   preuves de faisabilité, à lire mais jamais à importer
@@ -58,7 +58,7 @@ npm run gen:api | check:api                                # types de l'API : le
 npm run build ; npm run e2e                                # parcours dans Edge, sur la version construite
 ```
 
-Pour ne pas toucher aux données de l'utilisateur pendant un essai : `GENERATIVEFLOW_DATA_DIR` (autre dossier) et
+Pour ne pas toucher aux données ni à la corbeille de l'utilisateur pendant un essai : `GENERATIVEFLOW_DATA_DIR` (autre dossier) et
 `GENERATIVEFLOW_NO_BROWSER=1` (pas d'onglet).
 
 Avant de déclarer une tâche terminée : tests rapides, qualité Python et `npm run typecheck` au vert.
@@ -82,6 +82,8 @@ Développement :
 - **Après une fusion ou un changement de branche** : les dates des fichiers changent, et `start.bat` peut demander `install.bat`. C'est normal.
 - **Port occupé** : Windows laisse ouvrir `127.0.0.1:port` même si un autre logiciel écoute sur `0.0.0.0:port`. Passer par `app/launcher/ports.py`.
 - **Remplacer un fichier** : Windows refuse tant qu'un autre programme le lit (second lancement, antivirus). Passer par `write_atomically`, qui réessaie.
+- **Écrire dans les Documents** : l'accès contrôlé aux dossiers de Windows peut bloquer `python.exe`, avec « fichier introuvable » pour seule erreur. Lire le journal de Windows Defender (événement 1123), et choisir un autre emplacement dans les réglages.
+- **Copier un dossier dans un parcours e2e** : `cpSync` de Node 22.17 abîme les accents (`coupé` devient `coupÃ©`). Copier fichier par fichier vers un nom accentué.
 - **Couverture** : le code exécuté dans le processus de calcul n'est pas mesuré. Tester `engine/` directement.
 - **TypeScript** : rester en 5.9. `openapi-typescript` 7 et `typescript-eslint` 8 refusent la version 7.
 - **jsdom** : rester en 29. Les versions 30 et 31 refusent Node 22.17.

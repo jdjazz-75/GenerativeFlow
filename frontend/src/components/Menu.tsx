@@ -10,14 +10,19 @@ interface MenuProps {
   /** What the options are about. */
   title: string;
   options: { label: string; checked: boolean; onSelect: () => void }[];
+  /** What else can be done, below the options. */
+  actions?: { label: string; onSelect: () => void }[];
 }
 
+const ITEM =
+  "flex w-full items-center gap-2 rounded px-2 py-1.5 text-left whitespace-nowrap outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent";
+
 /** Button that opens a list of options, one of which is chosen. */
-export function Menu({ icon, label, title, options }: MenuProps) {
+export function Menu({ icon, label, title, options, actions = [] }: MenuProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const items = () => [...(root.current?.querySelectorAll<HTMLElement>("[role=menuitemradio]") ?? [])];
+  const items = () => [...(root.current?.querySelectorAll<HTMLElement>("[role^=menuitem]") ?? [])];
 
   useEffect(() => {
     if (open) items().find((item) => item.ariaChecked === "true")?.focus();
@@ -53,13 +58,29 @@ export function Menu({ icon, label, title, options }: MenuProps) {
               role="menuitemradio"
               aria-checked={checked}
               tabIndex={-1}
-              className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent"
+              className={ITEM}
               onClick={() => {
                 onSelect();
                 close();
               }}
             >
               <Check size={14} aria-hidden className={checked ? "text-accent" : "invisible"} />
+              {name}
+            </button>
+          ))}
+          {actions.length > 0 && <div role="separator" className="my-1 border-t border-line" />}
+          {actions.map(({ label: name, onSelect }) => (
+            <button
+              key={name}
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              className={ITEM}
+              onClick={() => {
+                close();
+                onSelect();
+              }}
+            >
               {name}
             </button>
           ))}

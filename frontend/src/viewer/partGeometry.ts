@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, type Color, Sphere } from "three";
+import { Box3, BufferAttribute, BufferGeometry, type Color, Sphere } from "three";
 import { MeshBVH } from "three-mesh-bvh";
 
 import type { MeshRange } from "@/lib/api/client";
@@ -51,6 +51,10 @@ export class PartGeometry {
     this.surface.computeBoundingSphere();
     this.sphere = this.surface.boundingSphere ?? new Sphere();
     this.edges.setAttribute("position", new BufferAttribute(edges, 3));
+  }
+
+  box(): Box3 {
+    return this.surface.boundsTree?.getBoundingBox(new Box3()) ?? new Box3();
   }
 
   /** Give each range its colour. Only those that change are sent to the graphics card. */
