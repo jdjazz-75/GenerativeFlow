@@ -1,7 +1,6 @@
 """One mesh for the 3D view, with the triangles of each face side by side."""
 
 import logging
-import struct
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -24,12 +23,12 @@ from nanocct.TopoDS import TopoDS_Shape
 
 from engine.geometry.faces import faces_around_edges, is_same_surface, revolution_surface
 from engine.geometry.kernel import limit_kernel_threads
+from engine.geometry.mesh_file import Mesh, encode_mesh
 
 logger = logging.getLogger(__name__)
 
 TOLERANCE_MM = 0.05
 ANGLE_TOLERANCE = 0.2
-SIGNATURE = b"GFM1"
 FACES_PER_CHECKPOINT = 50
 MANY_EDGES = 50
 PLANE_AREA_TOLERANCE = 0.01
@@ -46,14 +45,7 @@ class MeshRange:
 
 
 @dataclass(frozen=True, slots=True)
-class DisplayMesh:
-    """Positions are relative to an origin close to the part, to stay sharp in single precision."""
-
-    positions: np.ndarray
-    normals: np.ndarray
-    triangles: np.ndarray
-    edges: np.ndarray
-    """Two points per segment."""
+class DisplayMesh(Mesh):
     ranges: list[MeshRange]
 
     def areas(self) -> list[float]:
@@ -82,16 +74,7 @@ class DisplayMesh:
         return int(np.count_nonzero(uses % 2))
 
     def write(self, path: Path) -> None:
-        with path.open("wb") as file:
-            sizes = (len(self.positions), len(self.triangles), len(self.edges))
-            file.write(struct.pack("<4s3I", SIGNATURE, *sizes))
-            for values, kind in (
-                (self.positions, "<f4"),
-                (self.normals, "<f4"),
-                (self.triangles, "<u4"),
-                (self.edges, "<f4"),
-            ):
-                file.write(values.astype(kind, copy=False).tobytes())
+        path.write_bytes(encode_mesh(self))
 
 
 def _ignore(fraction: float) -> None:

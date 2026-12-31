@@ -1,4 +1,5 @@
 import { expect, readCamera, settled, test } from "./fixtures";
+import { openStep } from "./parts";
 
 test("shows every zone of the common layout", async ({ home }) => {
   for (const zone of ["Application", "Étapes", "Outils", "Navigateur", "Vue 3D", "Propriétés", "État"]) {
@@ -7,9 +8,11 @@ test("shows every zone of the common layout", async ({ home }) => {
   await expect(home.getByRole("region", { name: "État", exact: true })).toContainText("Moteur prêt");
 });
 
-test("only the model step is open, and the others say what is missing", async ({ home }) => {
+test("the model and the study are open, and the other steps say what is missing", async ({ home }) => {
   await expect(home.getByRole("button", { name: "Modèle", exact: true })).toHaveAttribute("aria-current", "step");
-  const missing = { Étude: "prochaine version", Calcul: "étude", Résultat: "calcul", Export: "résultat" };
+  await openStep(home, "Étude");
+  await openStep(home, "Modèle");
+  const missing = { Calcul: "Aucune fixation", Résultat: "calcul", Export: "résultat" };
   for (const [step, reason] of Object.entries(missing)) {
     const button = home.getByRole("button", { name: step, exact: true });
     await expect(button).toHaveAttribute("aria-disabled", "true");

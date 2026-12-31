@@ -13,11 +13,13 @@ import pytest
 from app.core import files
 from app.core.errors import AppError
 from app.core.windows import RecycleBinUnavailableError
-from app.schemas.project import ModelSource, ProjectFile, Study
+from app.schemas.project import ModelSource, ProjectFile
 from app.services import project_folder, project_versions
 from app.services.materials import PLA
 from app.services.project_folder import ProjectFolder, save_project, upgrade_project
+from app.services.studies import first_study
 
+STUDY = first_study(PLA)
 VERSION_1 = (Path(__file__).parents[1] / "fixtures" / "project_v1.json").read_bytes()
 
 
@@ -27,7 +29,8 @@ def project_file(note: str = "", day: int = 1) -> ProjectFile:
         modified_at=datetime(2026, 1, day, tzinfo=UTC),
         note=note,
         model=ModelSource(file_name="part.step"),
-        study=Study(material=PLA),
+        studies=[STUDY],
+        active_study_id=STUDY.id,
     )
 
 
@@ -257,13 +260,10 @@ def test_a_file_damaged_since_never_replaces_the_good_copy(folder, step):
 
 
 @pytest.fixture
-def older(folder, step, monkeypatch) -> Path:
+def older(folder, step) -> Path:
     """A project written by the previous version of the application."""
     path = folder.create("part", project_file(), step)
     (path / "project.json").write_bytes(VERSION_1)
-    for module in (project_versions, project_folder):
-        monkeypatch.setattr(module, "CURRENT_VERSION", 2)
-    monkeypatch.setattr(project_versions, "UPGRADES", {1: lambda data: data | {"note": "upgraded"}})
     return path
 
 
@@ -273,7 +273,7 @@ def test_an_upgraded_project_keeps_its_older_file(folder, older):
     upgrade_project(older, project)
     assert (older / "project.v1.json").read_bytes() == VERSION_1
     assert folder.read("part") == project
-    assert (project.schema_version, project.note) == (2, "upgraded")
+    assert (project.schema_version, len(project.studies)) == (2, 1)
 
     written = (older / "project.json").stat().st_mtime_ns
     upgrade_project(older, project)

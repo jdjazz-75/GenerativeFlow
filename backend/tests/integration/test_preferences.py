@@ -8,18 +8,29 @@ DEFAULTS = {
     "theme": "light",
     "left_panel": {"width": 260, "collapsed": False},
     "right_panel": {"width": 300, "collapsed": False},
+    "force_unit": "kg",
 }
 CHOSEN = {
     "language": "en",
     "theme": "system",
     "left_panel": {"width": 200, "collapsed": True},
     "right_panel": {"width": 480, "collapsed": False},
+    "force_unit": "N",
 }
 
 
 @pytest.fixture
-def file(server):
-    return server.settings.data_dir / "preferences.json"
+def file(shared_importer):
+    """As before the first launch, on the server of the other tests: each start takes a third of a second."""
+    path = shared_importer.server.settings.data_dir / "preferences.json"
+    path.unlink(missing_ok=True)
+    yield path
+    path.unlink(missing_ok=True)
+
+
+@pytest.fixture
+def server(shared_importer, file):
+    return shared_importer.server
 
 
 def test_first_launch_is_in_french_with_the_light_theme(server):
@@ -64,6 +75,7 @@ def test_a_file_of_an_older_version_keeps_its_choices(server, file):
     [
         ({"language": "de"}, "language"),
         ({"theme": "blue"}, "theme"),
+        ({"force_unit": "lb"}, "force_unit"),
         ({"left_panel": {"width": 199, "collapsed": False}}, "left_panel.width"),
         ({"right_panel": {"width": 481, "collapsed": False}}, "right_panel.width"),
         ({"right_panel": {"width": 300}}, "right_panel.collapsed"),

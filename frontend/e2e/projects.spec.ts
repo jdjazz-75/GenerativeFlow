@@ -159,7 +159,7 @@ test("damaged projects are explained, and do not disturb the others", async ({ a
   writeFileSync(projectFile(app, "vide"), "");
   writeFileSync(projectFile(app, "coupé"), content.slice(0, 200));
   rmSync(join(app.projectsDir, "sans pièce", "model.step"));
-  writeFileSync(projectFile(app, "futur"), content.replace('"schema_version": 1', '"schema_version": 99'));
+  writeFileSync(projectFile(app, "futur"), content.replace('"schema_version": 2', '"schema_version": 99'));
   writeFileSync(join(app.projectsDir, "remplacé", "model.step"), "ISO-10303-21;");
   await comeBack(start);
 

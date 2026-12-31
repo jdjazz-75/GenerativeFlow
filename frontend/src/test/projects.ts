@@ -1,4 +1,19 @@
-import type { OpenProject, ProjectList, ProjectSummary } from "@/lib/api/client";
+import type { OpenProject, ProjectList, ProjectSummary, Study } from "@/lib/api/client";
+
+import { PLA } from "./materials";
+
+/** As it is when a part has just been imported. */
+export const emptyStudy: Study = {
+  id: "study",
+  number: 1,
+  name: null,
+  material: PLA,
+  target_mass_percent: 30,
+  supports: [],
+  load_cases: [{ id: "case", number: 1, name: null, weight: 1, loads: [] }],
+  preserved: [],
+  obstacles: [],
+};
 
 export const openedProject: OpenProject = {
   id: "opening",
@@ -6,21 +21,18 @@ export const openedProject: OpenProject = {
   revision: 0,
   content: {
     note: "",
-    study: {
-      material: {
-        name: "PLA",
-        young_modulus_mpa: 3000,
-        poisson_ratio: 0.35,
-        tensile_strength_mpa: 45,
-        layer_strength_percent: 55,
-        density_g_cm3: 1.24,
-        note: "",
-      },
-    },
+    studies: [emptyStudy],
+    active_study_id: "study",
   },
   part_id: "part",
   needs_thumbnail: false,
 };
+
+/** The same project, with another study. */
+export const projectWith = (study: Partial<Study>): OpenProject => ({
+  ...openedProject,
+  content: { ...openedProject.content, studies: [{ ...emptyStudy, ...study }] },
+});
 
 export const summary = (name: string, changes: Partial<ProjectSummary> = {}): ProjectSummary => ({
   name,

@@ -58,7 +58,7 @@ describe("the note of the project", () => {
     render(<NoteField />);
     await userEvent.type(field(), "Support du garage");
     expect(useProject.getState()).toMatchObject({
-      opened: { content: { note: "Support du garage", study: openedProject.content.study } },
+      opened: { content: { note: "Support du garage", studies: openedProject.content.studies } },
       unsaved: true,
     });
   });

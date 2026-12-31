@@ -22,7 +22,7 @@ const nothingSelected = (page: Page) => expect(properties(page)).toContainText("
 
 const similar = (page: Page) => properties(page).getByRole("button", { name: "Sélectionner les semblables" });
 const tangent = (page: Page) => properties(page).getByRole("button", { name: "Étendre aux faces tangentes" });
-const menu = (page: Page) => page.getByRole("menu", { name: "Étendre la sélection" });
+const menu = (page: Page) => page.getByRole("menu", { name: "Actions sur la sélection" });
 const menuItem = (page: Page, name: RegExp) => menu(page).getByRole("menuitem", { name });
 
 async function rightClickAt(page: Page, point: Point) {

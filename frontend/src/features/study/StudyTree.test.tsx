@@ -1,0 +1,107 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import "@/i18n";
+import { useEngine } from "@/lib/engine/engineStore";
+import { usePreferences } from "@/lib/preferences/preferencesStore";
+import { useProject } from "@/lib/project/projectStore";
+import { useStudyStore } from "@/lib/study/studyStore";
+import { examplePart as part } from "@/test/parts";
+import { chosen, currentStudy, openStudy, simpleStudy } from "@/test/studies";
+import { usePick } from "@/viewer/pickStore";
+
+import { StudyTree } from "./StudyTree";
+
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const support = () => button("Fixation 1 Fixe · 1 perçage");
+const load = () => button("Effort 1 10 kg · 1 face");
+const store = () => useStudyStore.getState();
+
+beforeEach(() => {
+  usePreferences.setState(usePreferences.getInitialState(), true);
+  openStudy(simpleStudy);
+  render(<StudyTree part={part} />);
+});
+
+describe("the tree of the study", () => {
+  it("shows everything the study is made of", () => {
+    expect(screen.getByRole("region", { name: "Étude 1" })).toBeVisible();
+    expect(button("Matière PLA")).toBeVisible();
+    expect(button(/^Masse visée 30/)).toBeVisible();
+    expect(within(screen.getByRole("list", { name: "Fixations" })).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(screen.getByRole("list", { name: "Cas 1" })).getAllByRole("listitem")).toHaveLength(1);
+    expect(load()).toBeVisible();
+  });
+
+  it("says what is not there yet", () => {
+    act(() => openStudy());
+    expect(screen.getByText("Aucune fixation")).toBeVisible();
+    expect(screen.getByText("Aucun effort")).toBeVisible();
+  });
+
+  it("writes the forces in the chosen unit", () => {
+    act(() => usePreferences.getState().change({ force_unit: "N" }));
+    expect(button("Effort 1 98,1 N · 1 face")).toBeVisible();
+  });
+
+  it("chooses an element with a click, and opens it with a double-click", async () => {
+    await userEvent.hover(support());
+    expect(usePick.getState().hovered).toEqual([4, 5]);
+    await userEvent.click(support());
+    expect(support()).toHaveAttribute("aria-pressed", "true");
+    expect(load()).toHaveAttribute("aria-pressed", "false");
+    expect(chosen()).toEqual([4, 5]);
+    await userEvent.dblClick(load());
+    expect(store().tool).toMatchObject({ kind: "load", id: "weight" });
+    expect(chosen()).toEqual([0]);
+  });
+
+  it("hides an element and shows it again, which is not a change of the study", async () => {
+    await userEvent.click(button("Masquer Fixation 1"));
+    expect([...store().hidden]).toEqual(["wall"]);
+    await userEvent.click(button("Montrer Fixation 1"));
+    expect([...store().hidden]).toEqual([]);
+    expect(useProject.getState().unsaved).toBe(false);
+  });
+
+  it("deletes an element with its button or its key, and can undo it", async () => {
+    await userEvent.click(button("Supprimer Effort 1"));
+    expect(currentStudy().load_cases[0]?.loads).toEqual([]);
+    act(() => support().focus());
+    await userEvent.keyboard("{Delete}");
+    expect(currentStudy().supports).toEqual([]);
+    act(() => useProject.getState().undo());
+    act(() => useProject.getState().undo());
+    expect(currentStudy()).toEqual(simpleStudy);
+  });
+
+  it("offers the same actions with the right button", async () => {
+    await userEvent.pointer({ keys: "[MouseRight]", target: support() });
+    const names = within(screen.getByRole("menu", { name: "Fixation 1" })).getAllByRole("menuitem");
+    expect(names.map((item) => item.textContent)).toEqual([
+      "Modifier Fixation 1",
+      "Masquer Fixation 1",
+      "Supprimer Fixation 1",
+    ]);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Modifier Fixation 1" }));
+    expect(store().tool).toMatchObject({ kind: "support", id: "wall" });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("leads to the fields of the material and of the mass", async () => {
+    await userEvent.click(button("Matière PLA"));
+    expect(store().wanted).toBe("material");
+    act(() => store().openTool(part, "support"));
+    await userEvent.click(button(/^Masse visée/));
+    expect(store()).toMatchObject({ wanted: "target_mass", tool: null });
+  });
+
+  it("deletes nothing while the engine is stopped", async () => {
+    act(() => useEngine.setState({ status: "lost" }));
+    expect(button("Supprimer Fixation 1")).toHaveAttribute("aria-disabled", "true");
+    act(() => support().focus());
+    await userEvent.keyboard("{Delete}");
+    expect(currentStudy()).toEqual(simpleStudy);
+  });
+});

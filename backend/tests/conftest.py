@@ -23,6 +23,7 @@ from tests.fixtures.make_parts import make_parts
 class LiveServer:
     client: httpx.Client
     jobs: JobManager
+    checks: JobManager
     settings: Settings
 
     def wait_job(self, job_id: str, *statuses: str, timeout: float = 10) -> dict:
@@ -50,7 +51,7 @@ def run_server(settings: Settings, registry: Mapping[str, str]) -> Iterator[Live
         time.sleep(0.01)
     try:
         with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=10) as client:
-            yield LiveServer(client, app.state.jobs, settings)
+            yield LiveServer(client, app.state.jobs, app.state.checks.jobs, settings)
     finally:
         server.should_exit = True
         thread.join(10)

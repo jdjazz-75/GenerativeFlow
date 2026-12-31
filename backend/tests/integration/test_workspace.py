@@ -3,11 +3,16 @@
 import json
 import shutil
 import struct
+from pathlib import Path
 
 import pytest
 
-from app.services import project_folder, project_versions
+from app.services import project_folder
 from tests.support.importer import error_of
+
+FIXTURES = Path(__file__).parents[1] / "fixtures"
+VERSION_1 = (FIXTURES / "project_v1.json").read_bytes()
+VERSION_2 = (FIXTURES / "project_v2.json").read_bytes()
 
 
 def _created(importer, name="bracket.step") -> dict:
@@ -41,7 +46,10 @@ def test_an_import_creates_a_project_and_opens_it(importer):
     assert importer.revision("project_revision") > before
     assert (project["name"], project["revision"]) == ("bracket", 0)
     assert project["content"]["note"] == ""
-    assert project["content"]["study"]["material"]["name"] == "PLA"
+    [study] = project["content"]["studies"]
+    assert project["content"]["active_study_id"] == study["id"]
+    assert (study["name"], study["material"]["name"], study["target_mass_percent"]) == (None, "PLA", 30)
+    assert [case["loads"] for case in study["load_cases"]] == [[]]
 
     folder = importer.projects_dir / "bracket"
     assert (folder / "model.step").read_bytes() == (importer.parts / "bracket.step").read_bytes()
@@ -225,15 +233,16 @@ def test_the_project_stays_open_during_a_job(importer):
 
 def test_the_content_is_saved_with_its_revision(importer):
     project = _created(importer)
-    material = project["content"]["study"]["material"]
-    study = {"material": material | {"name": "PLA carbone", "young_modulus_mpa": 5000}}
+    content = json.loads(VERSION_2)
+    studies = {"studies": content["studies"], "active_study_id": content["active_study_id"]}
     before = importer.revision("project_revision")
-    saved = importer.save(project, note="Équerre du garage", study=study).json()
+    saved = importer.save(project, note="Équerre du garage", **studies).json()
     assert importer.revision("project_revision") > before
     assert (saved["id"], saved["revision"]) == (project["id"], 1)
     assert importer.project() == saved
     written = _file(importer, "bracket")
-    assert (written["note"], written["study"]) == ("Équerre du garage", study)
+    assert written["note"] == "Équerre du garage"
+    assert {name: written[name] for name in studies} == studies
     assert importer.listed()["bracket"]["note"] == "Équerre du garage"
 
     assert error_of(importer.save(project, note="from a late page")) == (409, "project_changed")
@@ -317,21 +326,48 @@ def test_a_projects_folder_that_cannot_be_used_is_explained(importer):
         importer.projects_dir.unlink()
 
 
-def test_an_older_project_is_upgraded_once_it_is_open(importer, monkeypatch):
-    _created(importer)
-    older = (importer.projects_dir / "bracket" / "project.json").read_bytes()
+def test_a_project_of_version_1_is_upgraded_once_it_is_open(importer):
+    _created(importer, "inches.step")
     importer.close()
-    for module in (project_versions, project_folder):
-        monkeypatch.setattr(module, "CURRENT_VERSION", 2)
-    monkeypatch.setattr(project_versions, "UPGRADES", {1: lambda data: data | {"note": "upgraded"}})
+    older = json.loads(VERSION_1)
+    older["model"] = _file(importer, "inches")["model"]
+    older["study"]["material"]["name"] = "PLA carbone"
+    content = json.dumps(older).encode()
+    (importer.projects_dir / "inches" / "project.json").write_bytes(content)
     before = _files(importer)
-    assert importer.listed()["bracket"]["note"] == "upgraded"
+    assert importer.listed()["inches"]["note"] == older["note"]
     assert _files(importer) == before  # only listed
 
+    assert importer.open("inches")["status"] == "succeeded"
+    [study] = importer.project()["content"]["studies"]
+    assert (study["material"], study["supports"]) == (older["study"]["material"], [])
+    assert _file(importer, "inches")["schema_version"] == 2
+    assert (importer.projects_dir / "inches" / "project.v1.json").read_bytes() == content
+
+
+def test_obstacles_keep_their_place_when_the_unit_changes(importer):
+    """Faces, thicknesses and forces do not change: only what is placed by its coordinates."""
+    study, active = json.loads(VERSION_2)["studies"]
+    studies = {"studies": [study, active], "active_study_id": active["id"]}
+    project = importer.save(_created(importer), **studies).json()
+    correction = {"part_id": project["part_id"], "unit": "inch"}
+    assert importer.wait(importer.client.post("/api/model/unit", json=correction))["status"] == "succeeded"
+
+    changed = importer.project()
+    cylinder, box = changed["content"]["studies"][0]["obstacles"]
+    assert (cylinder["offset_mm"], cylinder["diameter_mm"], cylinder["length_mm"]) == pytest.approx(
+        (-1.5 * 25.4, 254, 60 * 25.4)
+    )
+    assert box["center_mm"] == pytest.approx([30 * 25.4, 0, 20 * 25.4])
+    assert box["size_mm"] == pytest.approx([254, 40 * 25.4, 5 * 25.4])
+    assert changed["content"]["studies"][0] | {"obstacles": study["obstacles"]} == study
+    assert changed["content"]["studies"][1] == active
+    assert changed["revision"] == project["revision"] + 1  # the pages must take the new places
+    assert error_of(importer.save(project, note="late")) == (409, "project_changed")
+
+    importer.close()
     assert importer.open("bracket")["status"] == "succeeded"
-    assert importer.project()["content"]["note"] == "upgraded"
-    assert _file(importer, "bracket")["schema_version"] == 2
-    assert (importer.projects_dir / "bracket" / "project.v1.json").read_bytes() == older
+    assert importer.project()["content"] == changed["content"]
 
 
 def test_the_folder_of_a_project_is_shown(importer, monkeypatch):

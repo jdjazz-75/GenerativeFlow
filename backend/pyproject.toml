@@ -7,6 +7,7 @@ requires-python = "==3.13.*"
 dependencies = [
     "build123d==0.15.0",
     "fastapi==0.170.2",
+    "manifold3d==4.0.0",
     "nanocct==8.0.2.2",
     "numpy==2.6.0",
     "psutil==7.2.2",
@@ -40,6 +41,10 @@ parallel = true
 [tool.mypy]
 strict = true
 files = ["app", "engine"]
+
+[[tool.mypy.overrides]]
+module = "manifold3d"  # one compiled file, which cannot say that its types are complete
+ignore_missing_imports = true
 
 [tool.ruff]
 line-length = 110

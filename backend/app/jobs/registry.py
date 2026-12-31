@@ -1,6 +1,6 @@
 """Which engine function runs each kind of job.
 
-Targets are strings, imported only by the worker: the API process never loads the engine.
+Targets are strings, imported only by the worker: the API process never loads what computes.
 """
 
 from collections.abc import Mapping
@@ -12,3 +12,9 @@ JOBS: Mapping[str, str] = {
     JobKind.IMPORT_STEP: "engine.geometry.importing:import_step",
     JobKind.OPEN_PROJECT: "engine.geometry.importing:import_step",
 }
+
+CHECKS: Mapping[str, str] = {
+    JobKind.CHECK_STUDY: "engine.validation.checking:check_study",
+    JobKind.PRESERVED_MESH: "engine.validation.checking:preserved_mesh",
+}
+"""Short ones, run in a process of their own: a long job must not keep the study waiting."""

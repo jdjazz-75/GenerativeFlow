@@ -5,18 +5,18 @@ import type { Page } from "@playwright/test";
 
 import type { OpenProject } from "../src/lib/api/client";
 import { expect, type RunningApp, test } from "./fixtures";
-import { properties, viewer } from "./parts";
+import { openStep, properties, viewer } from "./parts";
 
 const bar = (page: Page) => page.getByRole("region", { name: "Application", exact: true });
 const undo = (page: Page) => bar(page).getByRole("button", { name: "Annuler la modification" });
 const redo = (page: Page) => bar(page).getByRole("button", { name: "Rétablir la modification" });
-const material = (page: Page) => properties(page).getByRole("combobox", { name: "Matière du projet" });
+const material = (page: Page) => properties(page).getByRole("combobox", { name: "Matière de l'étude" });
 const note = (page: Page) => page.getByRole("textbox", { name: "Note du projet" });
 const usable = (button: ReturnType<typeof undo>, yes: boolean) =>
   expect(button).toHaveAttribute("aria-disabled", String(!yes));
 const written = (app: RunningApp) =>
-  (JSON.parse(readFileSync(join(app.projectsDir, "bracket", "project.json"), "utf-8")) as OpenProject["content"]).study
-    .material.name;
+  (JSON.parse(readFileSync(join(app.projectsDir, "bracket", "project.json"), "utf-8")) as OpenProject["content"])
+    .studies[0]?.material.name;
 
 test("the changes of the study are undone and done again, and the result is saved", async ({ app, start, parts }) => {
   test.setTimeout(40_000);
@@ -27,6 +27,7 @@ test("the changes of the study are undone and done again, and the result is save
   await undo(start).hover();
   await expect(start.getByRole("tooltip")).toContainText("Aucun changement de l'étude à annuler");
 
+  await openStep(start, "Étude");
   await material(start).selectOption("PETG");
   await undo(start).click();
   await expect(material(start)).toHaveValue("PLA");
@@ -54,6 +55,7 @@ test("the changes of the study are undone and done again, and the result is save
 
   await app.restart();
   await start.getByRole("button", { name: "Ouvrir bracket", exact: true }).click({ timeout: 10_000 });
+  await openStep(start, "Étude");
   await expect(material(start)).toHaveValue("PLA", { timeout: 15_000 });
   await usable(undo(start), false);
   await usable(redo(start), false);
@@ -61,39 +63,46 @@ test("the changes of the study are undone and done again, and the result is save
 
 test("the note and the study are never undone together", async ({ app, start, parts }) => {
   await app.createProject(parts("bracket.step"));
+  await openStep(start, "Étude");
   await material(start).selectOption("PETG");
+  await openStep(start, "Modèle");
   await note(start).click();
   await start.keyboard.type("garage");
   await start.keyboard.press("Control+z");
   await expect(note(start)).not.toHaveValue("garage");
-  await expect(material(start)).toHaveValue("PETG");
+  await usable(redo(start), false); // the material did not move
   await start.keyboard.press("Control+y");
   await expect(note(start)).toHaveValue("garage");
 
   await viewer(start).click({ position: { x: 5, y: 200 } });
   await expect(note(start)).not.toBeFocused();
   await start.keyboard.press("Control+z");
-  await expect(material(start)).toHaveValue("PLA");
+  await expect.poll(() => written(app)).toBe("PLA");
   await expect(note(start)).toHaveValue("garage");
   await start.keyboard.press("Control+z"); // nothing left: the browser must not take over
   await start.waitForTimeout(300);
   await expect(note(start)).toHaveValue("garage");
   await start.keyboard.press("Control+y");
-  await expect(material(start)).toHaveValue("PETG");
   await expect(note(start)).toHaveValue("garage");
+  await openStep(start, "Étude");
+  await expect(material(start)).toHaveValue("PETG");
 });
 
 test("another tab that changes the study ends the history of this one", async ({ app, start, parts }) => {
   await app.createProject(parts("bracket.step"));
+  await openStep(start, "Étude");
   await material(start).selectOption("PETG");
   await expect.poll(() => written(app)).toBe("PETG");
   const other = await start.context().newPage();
   await other.goto(app.url);
-  await expect(material(other)).toHaveValue("PETG", { timeout: 15_000 });
+  await note(other).fill("depuis l'autre onglet", { timeout: 15_000 });
+  await openStep(other, "Étude");
+  await expect(material(other)).toHaveValue("PETG");
   await usable(undo(other), false);
-  await note(other).fill("depuis l'autre onglet");
+  await openStep(start, "Modèle");
   await expect(note(start)).toHaveValue("depuis l'autre onglet");
   await usable(undo(start), true);
+  await openStep(start, "Étude");
 
   await material(other).selectOption("PLA");
   await expect(material(start)).toHaveValue("PLA");
@@ -112,7 +121,8 @@ test("the arrows and their help are in English too", async ({ app, start, parts 
   await expect(tooltip).toContainText("No change of the study to undo.");
   await redoIt.hover();
   await expect(tooltip).toContainText("No change of the study to redo.");
-  await start.getByRole("combobox", { name: "Material of the project" }).selectOption("PETG");
+  await openStep(start, "Study");
+  await start.getByRole("combobox", { name: "Material of the study" }).selectOption("PETG");
   await undoIt.hover();
   await expect(tooltip).toHaveText("Undo the changeCtrl + Z");
   await undoIt.click();

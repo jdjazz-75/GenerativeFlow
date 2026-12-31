@@ -11,6 +11,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   theme: "light",
   left_panel: { width: 260, collapsed: false },
   right_panel: { width: 300, collapsed: false },
+  force_unit: "kg",
 };
 
 interface PreferencesState {

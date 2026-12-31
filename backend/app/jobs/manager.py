@@ -49,15 +49,15 @@ def _known[T: StrEnum](values: type[T], value: str) -> T | None:
 class _Worker:
     """One worker process with its own channels: a killed process may leave them unusable."""
 
-    def __init__(self, compute_threads: int, log_dir: Path, targets: Sequence[str]) -> None:
+    def __init__(self, compute_threads: int, log_dir: Path, name: str, targets: Sequence[str]) -> None:
         context = multiprocessing.get_context("spawn")
         self.connection, child_connection = context.Pipe()
         self.cancel = context.Event()
         self.ready = False
         self.process = context.Process(
             target=worker_main,
-            args=(child_connection, self.cancel, compute_threads, log_dir, targets),
-            name="generativeflow-worker",
+            args=(child_connection, self.cancel, compute_threads, log_dir, name, targets),
+            name=f"generativeflow-{name}",
             daemon=True,
         )
         self.process.start()
@@ -70,14 +70,18 @@ class _Worker:
 
 
 class JobManager:
-    def __init__(self, registry: Mapping[str, str], compute_threads: int, log_dir: Path) -> None:
+    def __init__(
+        self, registry: Mapping[str, str], compute_threads: int, log_dir: Path, name: str = "worker"
+    ) -> None:
+        """Two managers have two processes, with a name each: it is also the one of their log."""
         self._registry = registry
         self._compute_threads = compute_threads
         self._log_dir = log_dir
+        self._name = name
         self._lock = threading.Lock()
         self._job: Job | None = None
         self._request: RunJob | None = None
-        self._on_finish: Callable[[Job], None] | None = None
+        self._on_finish: Callable[[Job], object] | None = None
         self._cancel_deadline = 0.0
         self._listeners: set[Callable[[], None]] = set()
         self._stopping = False
@@ -103,7 +107,7 @@ class JobManager:
         self,
         kind: JobKind,
         params: Mapping[str, Any] | None = None,
-        on_finish: Callable[[Job], None] | None = None,
+        on_finish: Callable[[Job], object] | None = None,
     ) -> Job:
         """Start a job. `on_finish` receives it once, whatever its end, just before anyone else sees it.
 
@@ -208,7 +212,7 @@ class JobManager:
 
     def _supervise(self) -> None:
         while not self._stopping:
-            worker = _Worker(self._compute_threads, self._log_dir, tuple(self._registry.values()))
+            worker = _Worker(self._compute_threads, self._log_dir, self._name, tuple(self._registry.values()))
             try:
                 self._run_worker(worker)
             finally:

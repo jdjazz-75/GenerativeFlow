@@ -15,6 +15,8 @@ const NAMES = [
   "matter-hover",
   "cut",
   "edge",
+  "support",
+  "load",
 ] as const;
 
 export type ThemeColors = Record<(typeof NAMES)[number], string>;

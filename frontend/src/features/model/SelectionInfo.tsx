@@ -2,17 +2,23 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/Button";
+import type { MenuAction } from "@/components/ContextMenu";
 import { Facts } from "@/components/Facts";
 import type { Language } from "@/i18n";
 import type { Part } from "@/lib/api/client";
 import { formatLength, formatNumber } from "@/lib/format";
 import { type Faces, itemsOf, totalArea } from "@/lib/model/selection";
 import { useSelected } from "@/viewer/pickStore";
+import { useSelectionActions } from "@/viewer/useSelectionActions";
 
-import { useSelectionActions } from "./useSelectionActions";
+interface SelectionInfoProps {
+  part: Part;
+  /** What the current step can do with the selection. */
+  stepActions?: readonly MenuAction[];
+}
 
-/** What is selected in the part: the measures of one item or the total of several, and how to add more. */
-export function SelectionInfo({ part }: { part: Part }) {
+/** What is selected in the part: the measures of one item or the total of several, and what can be done with it. */
+export function SelectionInfo({ part, stepActions = [] }: SelectionInfoProps) {
   const { t, i18n } = useTranslation();
   const selected = useSelected(part.id);
   const actions = useSelectionActions(part);
@@ -23,8 +29,8 @@ export function SelectionInfo({ part }: { part: Part }) {
       ) : (
         <Facts facts={describe(part, selected, t, i18n.language as Language)} />
       )}
-      <div className="mt-3 flex flex-col items-start gap-1.5">
-        {actions.map(({ label, blocked, onSelect }) => (
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {[...stepActions, ...actions].map(({ label, blocked, onSelect }) => (
           <Button key={label} blocked={blocked} onClick={onSelect}>
             {label}
           </Button>

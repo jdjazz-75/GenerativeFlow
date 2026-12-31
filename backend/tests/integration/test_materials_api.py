@@ -71,17 +71,18 @@ def test_a_project_keeps_its_own_values(client, importer):
     client.put("/api/materials", json={"previous_name": "PLA", "material": better})
     importer.part("bracket.step")
     project = importer.project()
-    assert project["content"]["study"]["material"] == better  # the PLA of the user, not the first one
+    [study] = project["content"]["studies"]
+    assert study["material"] == better  # the PLA of the user, not the first one
 
     client.put("/api/materials", json={"previous_name": None, "material": ASA})
-    chosen = importer.save(project, study={"material": ASA})
+    chosen = importer.save(project, studies=[study | {"material": ASA}])
     assert chosen.status_code == 200
     client.post("/api/materials/reset", json={"name": "PLA"})
     client.put("/api/materials", json={"previous_name": "ASA", "material": ASA | {"density_g_cm3": 2}})
     client.post("/api/materials/delete", json={"name": "ASA"})
     assert importer.project() == chosen.json()
     file = json.loads((importer.projects_dir / "bracket" / "project.json").read_text(encoding="utf-8"))
-    assert file["study"]["material"] == ASA
+    assert file["studies"][0]["material"] == ASA
     importer.close()
     assert importer.open("bracket")["status"] == "succeeded"
-    assert importer.project()["content"]["study"]["material"] == ASA
+    assert importer.project()["content"]["studies"][0]["material"] == ASA

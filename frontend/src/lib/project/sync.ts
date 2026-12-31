@@ -1,7 +1,7 @@
 import { api, ApiError, type OpenProject } from "@/lib/api/client";
 import { useEngine } from "@/lib/engine/engineStore";
 
-import { isSameStudy, NO_HISTORY, useProject } from "./projectStore";
+import { areSameStudies, NO_HISTORY, useProject } from "./projectStore";
 
 /** Counted from the first change, not from the last one: someone may write for minutes. */
 export const SAVE_DELAY_MS = 1000;
@@ -63,15 +63,17 @@ export async function readProject(): Promise<void> {
 
 function adopt(answer: OpenProject | null) {
   const { opened } = state();
+  // Undoing over the work of another tab would erase it. And on a part whose unit was corrected, the
+  // previous studies have obstacles of the wrong size.
+  const isSamePart = answer !== null && opened?.id === answer.id && opened.part_id === answer.part_id;
   // The echo of our own changes: what was written since stays.
   if (answer && opened?.id === answer.id && answer.revision <= opened.revision) {
     // The revision is the one of the content: the rest, such as the name, may have changed.
     const { content, revision } = opened;
-    useProject.setState({ opened: { ...answer, content, revision } });
+    useProject.setState({ opened: { ...answer, content, revision }, ...(isSamePart ? {} : NO_HISTORY) });
     return;
   }
-  // Undoing over the work of another tab would erase it.
-  const goesOn = answer && opened?.id === answer.id && isSameStudy(answer.content.study, opened.content.study);
+  const goesOn = isSamePart && areSameStudies(answer.content, opened.content);
   useProject.setState({ opened: answer, unsaved: false, saveError: null, ...(goesOn ? {} : NO_HISTORY) });
 }
 

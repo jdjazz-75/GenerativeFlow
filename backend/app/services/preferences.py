@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.files import write_atomically
-from app.schemas.preferences import Language, PanelLayout, Preferences, Theme
+from app.schemas.preferences import ForceUnit, Language, PanelLayout, Preferences, Theme
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +18,7 @@ DEFAULTS = Preferences(
     theme=Theme.LIGHT,
     left_panel=PanelLayout(width=260, collapsed=False),
     right_panel=PanelLayout(width=300, collapsed=False),
+    force_unit=ForceUnit.KILOGRAM,  # a mistake then gives a part that is too strong, not too weak
 )
 
 # Windows refuses to replace a file while another request reads it.

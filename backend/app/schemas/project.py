@@ -6,10 +6,10 @@ from enum import StrEnum
 from pydantic import AwareDatetime, BaseModel, Field, NonNegativeInt
 
 from app.schemas.common import ErrorCode
-from app.schemas.material import Material
 from app.schemas.model import LengthUnit
+from app.schemas.study import Study
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 """Only changes when an older file can no longer be read as it is. See project_versions.py."""
 
 
@@ -22,16 +22,13 @@ class ModelSource(BaseModel, frozen=True):
     """Set by the user in place of the one of the file."""
 
 
-class Study(BaseModel, frozen=True):
-    material: Material
-    """A copy: the library may change without changing the study."""
-
-
 class ProjectContent(BaseModel, frozen=True):
     """What the user edits, and the interface sends."""
 
     note: str = Field(default="", max_length=2000)
-    study: Study
+    studies: list[Study] = Field(min_length=1)
+    active_study_id: str
+    """The one on the screen. The first one stands in for an unknown one."""
 
 
 class ProjectFile(ProjectContent, frozen=True):

@@ -11,6 +11,7 @@ import build123d as bd
 
 from engine.geometry.faces import Face, cylinder_patches, describe_faces, outline_length
 from engine.geometry.holes import find_holes
+from engine.geometry.part import DESCRIPTION_FILE, MESH_FILE
 from engine.geometry.step_reader import NamedSolid, StepContent, read_step
 from engine.geometry.tessellation import TOLERANCE_MM, DisplayMesh, tessellate_part, tessellate_solids
 from engine.progress import EngineError, RunContext
@@ -18,8 +19,6 @@ from engine.progress import EngineError, RunContext
 logger = logging.getLogger(__name__)
 
 SOURCE_FILE = "source.step"
-MESH_FILE = "mesh.bin"
-DESCRIPTION_FILE = "description.json"
 USUAL_SIZE_MM = (1.0, 1000.0)
 WRONG_AREA = 0.1
 """Sound faces are within 3 % of what their triangles cover. `_check_closed` finds what this misses."""

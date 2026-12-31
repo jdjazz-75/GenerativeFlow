@@ -18,8 +18,15 @@ import { useViewer } from "./viewerStore";
 /** Compared with the part. Ten times less is lost in single precision; ten times more opens a hole that is only touched. */
 const SECTION_MARGIN = 1e-5;
 
+interface PartViewProps {
+  part: ShownPart;
+  colors: ThemeColors;
+  /** Colours of some faces, instead of the one of the matter. */
+  tints?: ReadonlyMap<number, "support"> | undefined;
+}
+
 /** The imported part, or the solids to choose from. */
-export function PartView({ part, colors }: { part: ShownPart; colors: ThemeColors }) {
+export function PartView({ part, colors, tints }: PartViewProps) {
   const { id, geometry, origin, isChoice, holes } = part;
   const invalidate = useThree((state) => state.invalidate);
   const displayMode = useViewer((state) => state.displayMode);
@@ -28,7 +35,9 @@ export function PartView({ part, colors }: { part: ShownPart; colors: ThemeColor
   const palette = useMemo(() => {
     const under = new Color(colors["matter-hover"]);
     const chosen = new Color(colors.accent);
-    return { matter: new Color(colors.matter), under, chosen, both: chosen.clone().lerp(under, 0.4) };
+    const tinted = { support: new Color(colors.support) };
+    const tintedUnder = { support: tinted.support.clone().lerp(under, 0.5) };
+    return { matter: new Color(colors.matter), under, chosen, both: chosen.clone().lerp(under, 0.4), tinted, tintedUnder };
   }, [colors]);
   const section = useSectionOf(id);
   const plane = useMemo(
@@ -43,10 +52,12 @@ export function PartView({ part, colors }: { part: ShownPart; colors: ThemeColor
     const [under, chosen] = [new Set(hovered), new Set(selected)];
     geometry.paint((range) => {
       if (chosen.has(range)) return under.has(range) ? palette.both : palette.chosen;
+      const tint = tints?.get(range);
+      if (tint) return under.has(range) ? palette.tintedUnder[tint] : palette.tinted[tint];
       return under.has(range) ? palette.under : palette.matter;
     });
     invalidate();
-  }, [geometry, palette, hovered, selected, invalidate]);
+  }, [geometry, palette, hovered, selected, tints, invalidate]);
 
   /** The face, hole or solid under the mouse. Nothing on the matter cut by the section plane. */
   const itemUnderMouse = ({ faceIndex }: ThreeEvent<MouseEvent>): Faces => {

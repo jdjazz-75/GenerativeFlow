@@ -3,14 +3,11 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import FileResponse
 
-from app.api.dependencies import Model
+from app.api.dependencies import BINARY, BINARY_CONTENT, Model
 from app.schemas.jobs import Job
 from app.schemas.model import ModelState, SolidSelection, UnitCorrection
 
 router = APIRouter(prefix="/model", tags=["model"])
-
-BINARY = "application/octet-stream"
-BINARY_CONTENT = {BINARY: {"schema": {"type": "string", "format": "binary"}}}
 
 
 @router.get("")

@@ -12,7 +12,27 @@ from typing import Any
 from app.schemas.project import SCHEMA_VERSION, ProjectFile
 
 CURRENT_VERSION = SCHEMA_VERSION
-UPGRADES: Mapping[int, Callable[[dict[str, Any]], dict[str, Any]]] = {}
+
+
+def _to_version_2(data: dict[str, Any]) -> dict[str, Any]:
+    """The study was only a material. Written in full: the defaults of the application may change."""
+    others = {key: value for key, value in data.items() if key != "study"}
+    case = {"id": "case-1", "number": 1, "name": None, "weight": 1.0, "loads": []}
+    study = {
+        "id": "study-1",
+        "number": 1,
+        "name": None,
+        "material": data["study"]["material"],
+        "target_mass_percent": 30.0,
+        "supports": [],
+        "load_cases": [case],
+        "preserved": [],
+        "obstacles": [],
+    }
+    return others | {"studies": [study], "active_study_id": "study-1"}
+
+
+UPGRADES: Mapping[int, Callable[[dict[str, Any]], dict[str, Any]]] = {1: _to_version_2}
 
 
 class UnreadableProject(Exception):

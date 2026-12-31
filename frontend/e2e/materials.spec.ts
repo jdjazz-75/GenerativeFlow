@@ -3,14 +3,14 @@ import { join } from "node:path";
 
 import type { Page } from "@playwright/test";
 
-import type { Material } from "../src/lib/api/client";
+import type { OpenProject } from "../src/lib/api/client";
 import { expect, type RunningApp, test } from "./fixtures";
-import { properties } from "./parts";
+import { openStep, properties } from "./parts";
 
 const panel = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const library = (page: Page) => panel(page, "Matériaux");
 const field = (page: Page, name: string) => page.getByRole("textbox", { name, exact: true });
-const choice = (page: Page) => properties(page).getByRole("combobox", { name: "Matière du projet" });
+const choice = (page: Page) => properties(page).getByRole("combobox", { name: "Matière de l'étude" });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const saved = (page: Page) => expect(panel(page, "État")).toContainText("Enregistré");
 const openLibrary = async (page: Page) => {
@@ -24,12 +24,15 @@ const act = async (page: Page, name: string, action: string) => {
 };
 const usedMaterial = (app: RunningApp, project: string) => {
   const content = readFileSync(join(app.projectsDir, project, "project.json"), "utf-8");
-  return (JSON.parse(content) as { study: { material: Material } }).study.material;
+  const [study] = (JSON.parse(content) as OpenProject["content"]).studies;
+  if (!study) throw new Error("no study");
+  return study.material;
 };
 
 test("the PLA takes the values of a data sheet, and a project keeps its own until asked", async ({ app, start, parts }) => {
   test.setTimeout(40_000);
   await app.createProject(parts("bracket.step"));
+  await openStep(start, "Étude");
   await expect(choice(start)).toHaveValue("PLA");
   await expect(properties(start)).toContainText("3 000 MPa");
 
@@ -59,6 +62,7 @@ test("the PLA takes the values of a data sheet, and a project keeps its own unti
   await app.restart();
 
   await button(start, "Ouvrir bracket").click({ timeout: 10_000 });
+  await openStep(start, "Étude");
   await expect(difference).toContainText("3 100,5 MPa", { timeout: 15_000 });
   await button(start, "Reprendre les valeurs de la bibliothèque").click();
   await expect(difference).toHaveCount(0);
@@ -110,6 +114,7 @@ test("own materials are created, copied, renamed and deleted, and a project keep
   await library(start).getByRole("button", { name: "Fermer" }).click();
 
   await app.createProject(parts("bracket.step"));
+  await openStep(start, "Étude");
   await choice(start).selectOption("ASA");
   await expect(properties(start)).toContainText("1,07 g/cm³");
   await saved(start);
@@ -129,6 +134,7 @@ test("own materials are created, copied, renamed and deleted, and a project keep
 
   await app.call("DELETE", "project");
   await button(start, "Ouvrir bracket").click();
+  await openStep(start, "Étude");
   await expect(choice(start)).toContainText("ASA (absente de la bibliothèque)", { timeout: 15_000 });
   await expect(choice(start)).toHaveValue("");
   await expect(properties(start)).toContainText("1,07 g/cm³");
@@ -162,8 +168,9 @@ test("nothing stays in French about the materials in English", async ({ app, sta
   await start.getByRole("menuitem", { name: "Delete" }).click();
   await isEnglish();
   await app.createProject(parts("bracket.step"));
+  await openStep(start, "Study");
   await panel(start, "Materials").getByRole("button", { name: "Close" }).click();
-  const chosen = start.getByRole("combobox", { name: "Material of the project" });
+  const chosen = start.getByRole("combobox", { name: "Material of the study" });
   await chosen.selectOption("PLA (2)");
   await expect(panel(start, "Status")).toContainText("Saved");
   app.forgetMaterials();

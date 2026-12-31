@@ -20,7 +20,9 @@
       "solve": "A study is needed first.",
       "result": "Run a computation first.",
       "export": "A result is needed first.",
-      "coming": "This step is coming in a future version."
+      "coming": "This step is coming in a future version.",
+      "checking": "The study is being checked.",
+      "unchecked": "The study could not be checked."
     }
   },
   "ribbon": {
@@ -89,7 +91,9 @@
     "kinds": {
       "demo": "Engine test",
       "import_step": "Import",
-      "open_project": "Opening"
+      "open_project": "Opening",
+      "check_study": "Check of the study",
+      "preserved_mesh": "Preserved regions"
     },
     "stages": {
       "counting": "Countdown",
@@ -245,7 +249,7 @@
       "area": "Area",
       "count": "Items",
       "total_area": "Total area",
-      "actions": "Extend the selection",
+      "actions": "Actions on the selection",
       "similar": "Select similar holes",
       "tangent": "Extend to tangent faces",
       "blocked": {
@@ -402,11 +406,172 @@
     },
     "study": {
       "title": "Material",
-      "choice": "Material of the project",
+      "choice": "Material of the study",
       "absent": "{{name}} (not in the library)",
-      "differs": "This project keeps its values. In the library, “{{name}}” has others:",
+      "differs": "This study keeps its values. In the library, “{{name}}” has others:",
       "difference": "{{field}}: {{value}}",
       "take": "Take the values of the library"
+    }
+  },
+  "study": {
+    "names": {
+      "study": "Study {{number}}",
+      "case": "Case {{number}}",
+      "support": "Support {{number}}",
+      "load": "Load {{number}}",
+      "preserved": "Preserved region {{number}}",
+      "obstacle": "Obstacle region {{number}}"
+    },
+    "tools": {
+      "title": "Study",
+      "support": "Support",
+      "support_hint": "Faces that do not move: screwed, glued or resting",
+      "load": "Load",
+      "load_hint": "Force applied on faces",
+      "new_support": "New support",
+      "new_load": "New load"
+    },
+    "actions": {
+      "support": "Fix",
+      "load": "Apply a load",
+      "edit": "Edit {{name}}",
+      "delete": "Delete {{name}}",
+      "show": "Show {{name}}",
+      "hide": "Hide {{name}}"
+    },
+    "tree": {
+      "material": "Material",
+      "target_mass": "Target mass",
+      "supports": "Supports",
+      "cases": "Load cases",
+      "no_support": "No support",
+      "no_load": "No load",
+      "expand": "Expand {{name}}",
+      "collapse": "Collapse {{name}}"
+    },
+    "faces": {
+      "title": "Faces",
+      "none": "No face chosen.",
+      "hint": "Click in the view or in the list of holes. Ctrl + click to add or remove one.",
+      "holes_one": "{{count}} hole",
+      "holes_other": "{{count}} holes",
+      "faces_one": "{{count}} face",
+      "faces_other": "{{count}} faces",
+      "both": "{{holes}} and {{faces}}",
+      "clear": "Remove all"
+    },
+    "thickness": {
+      "label": "Matter kept around",
+      "hint": "Thickness always preserved under these faces, whatever shape is found."
+    },
+    "support": {
+      "kind": "Type",
+      "kinds": {
+        "fixed": "Fixed",
+        "sliding": "Sliding support"
+      },
+      "helps": {
+        "fixed": "Screwed or glued: these faces do not move at all.",
+        "sliding": "Each point is held perpendicular to the surface, both ways."
+      },
+      "free": {
+        "plane": "Still free: sliding along the flat face.",
+        "hole": "Still free: turning around the axis of the hole, and sliding along it.",
+        "other": "Still free: sliding along the surface."
+      }
+    },
+    "load": {
+      "force": "Total force",
+      "unit": "Unit",
+      "total": "It is shared between all the chosen faces, according to their area.",
+      "kg_help": "In kg: the weight of a mass that stands on the part. 1 kg = {{newtons}} N.",
+      "newtons": "{{value}} N",
+      "kilograms": "{{value}} kg",
+      "in_total": "{{force}} in total",
+      "direction": "Direction",
+      "directions": {
+        "face": "Perpendicular to the face",
+        "hole": "Along the axis of the hole",
+        "x": "Along X",
+        "y": "Along Y",
+        "z": "Along Z",
+        "vector": "Free vector"
+      },
+      "no_direction": {
+        "mixed": "These faces do not look the same way. Choose X, Y, Z or a vector, or make one load for each face.",
+        "curved": "Neither flat nor a hole: choose X, Y, Z or a vector."
+      },
+      "component": "Component {{axis}}",
+      "reverse": "Reverse",
+      "way": {
+        "onto": "The load pushes on the face.",
+        "away": "The load pulls on the face.",
+        "along": "The load goes towards {{axis}}."
+      },
+      "advice": "Think of accidental loads: a part optimised for a single direction is weak in the others."
+    },
+    "problems": {
+      "no_face": "Choose at least one face.",
+      "already_fixed": "One of these faces is already in {{name}}. Remove it, or edit {{name}}.",
+      "no_force": "Give a force.",
+      "force_sign": "The force must be greater than 0. Use “Reverse” to turn it around.",
+      "force_large": "The force cannot exceed {{max}}.",
+      "no_direction": "Choose a direction that suits these faces.",
+      "vector": "Give the three components of the vector.",
+      "vector_null": "This vector is zero: it points nowhere.",
+      "thickness": "The thickness must be greater than 0, and at most {{max}} mm."
+    },
+    "target": {
+      "title": "Target mass",
+      "label": "Share of the design space",
+      "unit": "%",
+      "limits": "From {{min}} to {{max}}%.",
+      "estimated": "Estimated mass",
+      "full": "Solid part",
+      "included": "Preserved regions are part of it.",
+      "grams": "{{mass}} g"
+    },
+    "movements": {
+      "slide": "slide along {{axes}}",
+      "turn": "turn around {{axes}}",
+      "any": "it is free to move in every way",
+      "some": "it can still {{movements}}",
+      "vector": "({{x}}; {{y}}; {{z}})"
+    },
+    "checks": {
+      "title": "Check before solving",
+      "lines": {
+        "supports": "Supports",
+        "loads": "Loads",
+        "target_mass": "Target mass",
+        "zones": "Regions"
+      },
+      "states": {
+        "ready": "ready",
+        "warning": "to review",
+        "blocked": "to correct"
+      },
+      "ready": "The study is ready.",
+      "blocked_one": "{{count}} point to correct",
+      "blocked_other": "{{count}} points to correct",
+      "pending": "Checking…",
+      "stale": "The engine is stopped: this list dates from before.",
+      "unknown": "The study will be checked when the engine answers.",
+      "failed": "The study could not be checked.",
+      "retry": "Check again",
+      "codes": {
+        "no_support": "No support. Fix the faces that are screwed, glued or resting.",
+        "load_case_empty": "{{name}} has no load. Apply one.",
+        "part_free": "The part is not held: {{movements}}. Make a support “Fixed”, or add one.",
+        "obstacle_on_preserved": "{{name}} overlaps the matter kept by {{other}}. Move it or make it smaller.",
+        "preserved_too_heavy": "The preserved regions weigh {{preserved}}, more than the target mass of {{target}}. Raise the target mass, or reduce the thicknesses.",
+        "obstacles_too_large": "The obstacle regions only leave {{available}} of matter, less than the target mass of {{target}}. Make them smaller, or lower the target mass.",
+        "face_missing": "{{name}} names a face that the part does not have. Choose its faces again.",
+        "load_without_direction": "{{name}} has no direction: its faces do not look the same way. Choose X, Y, Z or a vector.",
+        "single_load_case": "Only one load case. Think of accidental loads: a part optimised for a single direction is weak in the others.",
+        "load_on_support": "{{name}} acts on a face of {{other}}: it will have almost no effect. Choose another face.",
+        "preserved_thin": "{{name}} only keeps {{thickness}} mm of matter: that is weak once printed. Keep at least 2 mm."
+      }
     }
   }
 }

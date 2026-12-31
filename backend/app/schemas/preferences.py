@@ -14,6 +14,13 @@ class Theme(StrEnum):
     SYSTEM = "system"
 
 
+class ForceUnit(StrEnum):
+    """Only for the screen: a study is always in N."""
+
+    NEWTON = "N"
+    KILOGRAM = "kg"
+
+
 class PanelLayout(BaseModel):
     width: int = Field(ge=200, le=480)
     """In pixels. Kept while the panel is collapsed, to open it again as it was."""
@@ -25,3 +32,4 @@ class Preferences(BaseModel):
     theme: Theme
     left_panel: PanelLayout
     right_panel: PanelLayout
+    force_unit: ForceUnit

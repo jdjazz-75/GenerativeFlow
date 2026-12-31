@@ -24,6 +24,11 @@
   --app-matter-hover: #8cc0ee;
   --app-cut: #c99a5b;
   --app-edge: #2b323a;
+  /* Zones: the same on both themes, and used for nothing else. */
+  --app-preserved: #3fa34d;
+  --app-obstacle: #d64545;
+  --app-support: #7a5cc7;
+  --app-load: #e08a1e;
 }
 
 :root[data-theme="dark"] {
@@ -61,10 +66,10 @@
   --color-muted: var(--app-muted);
   --color-accent: var(--app-accent);
   --color-accent-soft: var(--app-accent-soft);
-  --color-preserved: #3fa34d;
-  --color-obstacle: #d64545;
-  --color-support: #7a5cc7;
-  --color-load: #e08a1e;
+  --color-preserved: var(--app-preserved);
+  --color-obstacle: var(--app-obstacle);
+  --color-support: var(--app-support);
+  --color-load: var(--app-load);
 }
 
 html,

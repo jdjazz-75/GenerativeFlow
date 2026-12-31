@@ -1,0 +1,99 @@
+{
+  "schema_version": 2,
+  "app_version": "0.1.0",
+  "modified_at": "2026-12-31T16:20:00Z",
+  "note": "Équerre du garage",
+  "model": {
+    "file_name": "Équerre.step",
+    "solid_index": null,
+    "unit": null
+  },
+  "studies": [
+    {
+      "id": "3f0c",
+      "number": 1,
+      "name": null,
+      "material": {
+        "name": "PLA",
+        "young_modulus_mpa": 3000.0,
+        "poisson_ratio": 0.35,
+        "tensile_strength_mpa": 45.0,
+        "layer_strength_percent": 55.0,
+        "density_g_cm3": 1.24,
+        "note": ""
+      },
+      "target_mass_percent": 35.0,
+      "supports": [
+        {"id": "a1", "number": 1, "faces": [6, 7], "kind": "fixed", "preserved_thickness_mm": 3.0},
+        {"id": "a2", "number": 3, "faces": [1], "kind": "sliding", "preserved_thickness_mm": 2.5}
+      ],
+      "load_cases": [
+        {
+          "id": "b1",
+          "number": 1,
+          "name": "Poids",
+          "weight": 1.0,
+          "loads": [
+            {
+              "id": "c1",
+              "number": 1,
+              "faces": [3],
+              "force_n": 98.1,
+              "direction": {"kind": "face", "vector": null, "is_reversed": false},
+              "preserved_thickness_mm": 3.0
+            },
+            {
+              "id": "c2",
+              "number": 2,
+              "faces": [8],
+              "force_n": 12.0,
+              "direction": {"kind": "vector", "vector": [1.0, 0.0, -1.0], "is_reversed": true},
+              "preserved_thickness_mm": 3.0
+            }
+          ]
+        },
+        {"id": "b2", "number": 2, "name": null, "weight": 0.5, "loads": []}
+      ],
+      "preserved": [{"id": "d1", "number": 1, "faces": [8, 9], "thickness_mm": 4.0}],
+      "obstacles": [
+        {
+          "id": "e1",
+          "number": 1,
+          "shape": "cylinder",
+          "hole_faces": [6],
+          "is_other_side": true,
+          "offset_mm": -1.5,
+          "diameter_mm": 10.0,
+          "length_mm": 60.0
+        },
+        {
+          "id": "e2",
+          "number": 2,
+          "shape": "box",
+          "center_mm": [30.0, 0.0, 20.0],
+          "size_mm": [10.0, 40.0, 5.0]
+        }
+      ]
+    },
+    {
+      "id": "77aa",
+      "number": 2,
+      "name": "En PETG",
+      "material": {
+        "name": "PETG",
+        "young_modulus_mpa": 1900.0,
+        "poisson_ratio": 0.38,
+        "tensile_strength_mpa": 40.0,
+        "layer_strength_percent": 60.0,
+        "density_g_cm3": 1.27,
+        "note": ""
+      },
+      "target_mass_percent": 30.0,
+      "supports": [],
+      "load_cases": [{"id": "b3", "number": 1, "name": null, "weight": 1.0, "loads": []}],
+      "preserved": [],
+      "obstacles": []
+    }
+  ],
+  "active_study_id": "77aa"
+}

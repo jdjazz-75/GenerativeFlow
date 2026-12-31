@@ -1,0 +1,7 @@
+[
+  {"name": "from the edge of the hole, on the side of its axis", "hole": {"axis": [0, 0, 1], "center": [10, 0, 4], "length_mm": 8}, "obstacle": {"is_other_side": false, "offset_mm": 0, "diameter_mm": 10, "length_mm": 30}, "start": [10, 0, 8], "end": [10, 0, 38]},
+  {"name": "on the other side", "hole": {"axis": [0, 0, 1], "center": [10, 0, 4], "length_mm": 8}, "obstacle": {"is_other_side": true, "offset_mm": 0, "diameter_mm": 10, "length_mm": 30}, "start": [10, 0, 0], "end": [10, 0, -30]},
+  {"name": "further out", "hole": {"axis": [1, 0, 0], "center": [4, 12, 35], "length_mm": 8}, "obstacle": {"is_other_side": false, "offset_mm": 2.5, "diameter_mm": 6, "length_mm": 10}, "start": [10.5, 12, 35], "end": [20.5, 12, 35]},
+  {"name": "into the hole, on the other side", "hole": {"axis": [1, 0, 0], "center": [4, 12, 35], "length_mm": 8}, "obstacle": {"is_other_side": true, "offset_mm": -3, "diameter_mm": 6, "length_mm": 10}, "start": [3, 12, 35], "end": [-7, 12, 35]},
+  {"name": "along a slanted hole", "hole": {"axis": [0.6, 0, 0.8], "center": [0, 0, 0], "length_mm": 10}, "obstacle": {"is_other_side": false, "offset_mm": 0, "diameter_mm": 4, "length_mm": 5}, "start": [3, 0, 4], "end": [6, 0, 8]}
+]

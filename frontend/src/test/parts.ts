@@ -4,7 +4,7 @@ const face = (kind: Face["kind"], area_mm2: number, smooth_neighbours: number[] 
   kind,
   area_mm2,
   center: [0, 0, 0],
-  direction: null,
+  direction: kind === "plane" ? [0, 0, 1] : null,
   radius_mm: null,
   smooth_neighbours,
   mesh: { first_triangle: 0, triangle_count: 1, first_vertex: 0, vertex_count: 3 },

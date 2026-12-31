@@ -22,12 +22,12 @@ from app.schemas.project import (
     ProjectContentChange,
     ProjectFile,
     ProjectList,
-    Study,
 )
 from app.services.materials import default_material
 from app.services.project_folder import ProjectFolder, save_project, save_thumbnail, upgrade_project
 from app.services.project_names import name_from_file
 from app.services.projects_location import complete_path, read_location, save_location
+from app.services.studies import first_study, rescaled
 from app.services.thumbnails import (
     MAX_THUMBNAIL_BYTES,
     forget_thumbnail,
@@ -50,6 +50,10 @@ class _Opened:
     part_id: str
     has_thumbnail: bool = False
     revision: int = 0
+
+
+def _content(file: ProjectFile) -> ProjectContent:
+    return ProjectContent(**{name: getattr(file, name) for name in ProjectContent.model_fields})
 
 
 class Workspace:
@@ -77,7 +81,7 @@ class Workspace:
             id=opened.id,
             name=opened.stored.path.name,
             revision=opened.revision,
-            content=ProjectContent(note=file.note, study=file.study),
+            content=_content(file),
             part_id=opened.part_id,
             needs_thumbnail=not opened.has_thumbnail,
         )
@@ -115,8 +119,14 @@ class Workspace:
     # The part has just been read: called just before it becomes visible
 
     def create(self, model: ModelSource, step: Path, part_id: str) -> None:
-        study = Study(material=default_material(self._settings))
-        file = ProjectFile(app_version=app_version(), modified_at=datetime.now(UTC), model=model, study=study)
+        study = first_study(default_material(self._settings))
+        file = ProjectFile(
+            app_version=app_version(),
+            modified_at=datetime.now(UTC),
+            model=model,
+            studies=[study],
+            active_study_id=study.id,
+        )
         path = self._folder.create(name_from_file(model.file_name), file, step)
         with self._lock:
             self._opened = _Opened(uuid.uuid4().hex, StoredProject(path, file), part_id)
@@ -130,10 +140,16 @@ class Workspace:
             self._opened = _Opened(uuid.uuid4().hex, project, part_id, has_thumbnail)
         self._changed()
 
-    def change_model(self, project_id: str, model: ModelSource, part_id: str) -> None:
+    def change_model(self, project_id: str, model: ModelSource, part_id: str, scale: float) -> None:
+        """The same part, with another size: `scale` is how much larger it is than before."""
         with self._lock:
             opened = self._expect(project_id)
-            self._save(replace(opened, part_id=part_id, has_thumbnail=False), model=model)
+            before = opened.stored.file.studies
+            studies = [rescaled(study, scale) for study in before]
+            # A page must not write its old places over the new ones.
+            revision = opened.revision + (studies != before)
+            later = replace(opened, part_id=part_id, has_thumbnail=False, revision=revision)
+            self._save(later, model=model, studies=studies)
             forget_thumbnail(opened.stored.path)
 
     # Requests of the interface
@@ -143,10 +159,10 @@ class Workspace:
             opened = self._expect(change.project_id)
             if opened.revision != change.revision:
                 raise AppError(ErrorCode.PROJECT_CHANGED, status=409)
-            content, before = change.content, opened.stored.file
-            if (content.note, content.study) != (before.note, before.study):
-                later = replace(opened, revision=opened.revision + 1)
-                self._save(later, note=content.note, study=content.study)
+            content = change.content
+            if content != _content(opened.stored.file):
+                fields = {name: getattr(content, name) for name in ProjectContent.model_fields}
+                self._save(replace(opened, revision=opened.revision + 1), **fields)
             state = self.state
         assert state is not None
         return state

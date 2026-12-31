@@ -12,6 +12,13 @@ export const viewer = (page: Page) => page.getByTestId("viewer");
 export const properties = (page: Page) => page.getByRole("region", { name: "Propriétés", exact: true });
 export const message = (page: Page) => page.getByRole("region", { name: "Vue 3D" }).getByRole("alert");
 
+/** Open a step of the workspace, by its name in the current language. */
+export async function openStep(page: Page, name: string) {
+  const step = page.getByRole("button", { name, exact: true });
+  await step.click({ timeout: 15_000 }); // greyed until the part is there
+  await expect(step).toHaveAttribute("aria-current", "step");
+}
+
 export const chooseFile = (page: Page, path: string) => page.getByTestId("step-file").setInputFiles(path);
 
 /** Import a file with the button, and wait until the view shows something new. */
