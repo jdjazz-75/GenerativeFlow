@@ -1,16 +1,16 @@
 /** What is being written in an open tool, until it becomes an element of the study. */
 import type { TFunction } from "i18next";
 
-import type { Language } from "@/i18n";
 import type { DirectionKind, Load, LoadCase, LoadDirection, Part, Study, Support } from "@/lib/api/client";
-import { formatForInput, parseNumber } from "@/lib/format";
 import type { Faces } from "@/lib/model/selection";
 
 import { forceDirection, surfacesOf } from "./direction";
-import { withCase, withLoad, withoutElement, withPreserved, withSupport } from "./edit";
+import { withCase, withLoad, withObstacle, withoutElement, withPreserved, withSupport } from "./edit";
 import type { ForceInput } from "./force";
-import { allLoads, findCase, nextNumber, type StudyElement } from "./model";
+import { allLoads, type FaceElement, findCase, nextNumber } from "./model";
 import { caseName, findCaseNamed } from "./names";
+import { given, type NumberInput, type VectorInput } from "./numberInput";
+import { type ObstacleInput, obstacleOf, type ObstacleProblem, obstacleProblem } from "./obstacles";
 import { thicknessOf } from "./preserved";
 
 /** Limits of the engine, which refuses other values. */
@@ -19,19 +19,6 @@ export const MAX_FORCE_N = 1_000_000;
 export const USUAL_THICKNESS_MM = 3;
 /** How much a load case counts in the search of the shape. */
 export const WEIGHT = { min: 0.1, max: 10, usual: 1 };
-
-/** The text is only there once something was typed: it then follows neither the language nor the study. */
-export interface NumberInput {
-  typed: string | null;
-  value: number | null;
-}
-
-export const given = (value: number): NumberInput => ({ typed: null, value });
-
-export const typed = (text: string): NumberInput => ({ typed: text, value: parseNumber(text) });
-
-export const textOf = ({ typed: text, value }: NumberInput, language: Language) =>
-  text ?? (value === null ? "" : formatForInput(value, language));
 
 interface CommonInput {
   /** The element that is changed. Null for a new one. */
@@ -48,7 +35,7 @@ export interface LoadInput extends CommonInput {
   kind: "load";
   force: ForceInput;
   direction: DirectionKind;
-  components: [NumberInput, NumberInput, NumberInput];
+  components: VectorInput;
   isReversed: boolean;
 }
 
@@ -66,10 +53,10 @@ export interface LoadCaseInput {
   weight: NumberInput;
 }
 
-/** A tool whose faces are the selection. */
+/** A tool for faces, which are the selection. */
 export type FaceInput = SupportInput | LoadInput | PreservedInput;
 
-export type ToolInput = FaceInput | LoadCaseInput;
+export type ToolInput = FaceInput | LoadCaseInput | ObstacleInput;
 
 const ZERO: LoadInput["components"] = [given(0), given(0), given(0)];
 
@@ -97,7 +84,7 @@ export const caseInputOf = ({ id, number, name = null, weight }: LoadCase): Load
   weight: given(weight),
 });
 
-export function inputOf(item: StudyElement): FaceInput {
+export function inputOf(item: FaceElement): FaceInput {
   const { kind, element } = item;
   const common = { id: element.id, thickness: given(thicknessOf(item)) };
   if (kind === "preserved") return { ...common, kind };
@@ -115,6 +102,7 @@ export function directionOf({ direction: kind, components, isReversed }: LoadInp
 
 /** Why an input cannot become an element yet. */
 export type Problem =
+  | ObstacleProblem
   | { code: "already_fixed"; other: Support }
   | { code: "name_taken"; name: string }
   | {
@@ -166,6 +154,7 @@ export const weightProblem = ({ value }: NumberInput): Problem | null =>
 /** The first reason to refuse the input, from the top of the tool to the bottom. */
 export function problemOf(t: TFunction, input: ToolInput, faces: Faces, part: Part, study: Study): Problem | null {
   if (input.kind === "load_case") return nameProblem(t, input, study) ?? weightProblem(input.weight);
+  if (input.kind === "obstacle") return obstacleProblem(input, part, faces);
   const about = facesProblem(input, faces, study);
   if (about) return about;
   if (input.kind === "load") {
@@ -176,28 +165,40 @@ export function problemOf(t: TFunction, input: ToolInput, faces: Faces, part: Pa
   return thicknessProblem(input.thickness);
 }
 
+interface Written {
+  part: Part;
+  /** The selection. */
+  faces: Faces;
+  newElementId: string;
+  /** The load case that a new load joins. */
+  caseId: string;
+}
+
 /**
  * The study with the element that is being written, to draw it or to keep it. A number that cannot be
- * read yet is replaced by a harmless one, which `problemOf` never lets into the project. A new load
- * joins the case `caseId`.
+ * read yet is replaced by a harmless one, which `problemOf` never lets into the project.
  */
-export function withInput(study: Study, input: ToolInput, faces: Faces, newElementId: string, caseId: string): Study {
+export function withInput(study: Study, input: ToolInput, { part, faces, newElementId, caseId }: Written): Study {
   if (input.kind === "load_case") {
     const { number, name, weight } = input;
     const id = input.id ?? newElementId;
     const loads = findCase(study, id)?.loads ?? [];
     return withCase(study, { id, number, name: name?.trim() ?? null, weight: weight.value ?? WEIGHT.usual, loads });
   }
-  if (faces.length === 0) return input.id === null ? study : withoutElement(study, input.id);
   const id = input.id ?? newElementId;
+  const numberIn = (others: readonly { id: string; number: number }[]) =>
+    others.find((other) => other.id === id)?.number ?? nextNumber(others);
+  if (input.kind === "obstacle") {
+    const obstacle = obstacleOf(input, part, faces, { id, number: numberIn(study.obstacles) });
+    return obstacle ? withObstacle(study, obstacle) : withoutElement(study, id);
+  }
+  if (faces.length === 0) return withoutElement(study, id);
   const { value: written } = input.thickness;
   const thickness = written === null || thicknessProblem(input.thickness) ? USUAL_THICKNESS_MM : written;
   const common = {
     id,
     faces: [...faces].sort((a, b) => a - b), // chosen in another order, they are the same faces
   };
-  const numberIn = (others: readonly { id: string; number: number }[]) =>
-    others.find((other) => other.id === id)?.number ?? nextNumber(others);
   if (input.kind === "preserved") {
     return withPreserved(study, { ...common, number: numberIn(study.preserved), thickness_mm: thickness });
   }

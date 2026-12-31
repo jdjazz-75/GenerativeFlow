@@ -1,4 +1,4 @@
-import type { Check, Load, LoadCase, Part, PreservedRegion, Study, Support } from "@/lib/api/client";
+import type { BoxObstacle, Check, CylinderObstacle, Load, LoadCase, Part, PreservedRegion, Study, Support } from "@/lib/api/client";
 import { useEngine } from "@/lib/engine/engineStore";
 import { useProject } from "@/lib/project/projectStore";
 import { activeStudy } from "@/lib/study/model";
@@ -30,6 +30,20 @@ export const simpleStudy: Study = { ...emptyStudy, supports: [support], ...withL
 
 /** On the hole of the support, and on another one. */
 export const region: PreservedRegion = { id: "zone", number: 1, faces: [4, 5, 6], thickness_mm: 5 };
+
+/** In front of the hole made of faces 4 and 5. */
+export const cylinder: CylinderObstacle = {
+  id: "screw",
+  number: 1,
+  shape: "cylinder",
+  hole_faces: [4, 5],
+  is_other_side: false,
+  offset_mm: 0,
+  diameter_mm: 12,
+  length_mm: 30,
+};
+
+export const box: BoxObstacle = { id: "tool", number: 1, shape: "box", center_mm: [50, 0, 5], size_mm: [20, 10, 10] };
 
 /** A push of 50 N along X, on a hole. */
 export const push: Load = {

@@ -8,9 +8,10 @@ import { emptyStudy } from "@/test/projects";
 import { choose, chosen, currentStudy, load, openStudy, shock, simpleStudy, twoCases } from "@/test/studies";
 
 import { typedForce } from "./force";
-import { problemOf, typed, WEIGHT } from "./input";
+import { problemOf, WEIGHT } from "./input";
 import { shownCase } from "./model";
 import { caseName } from "./names";
+import { typed } from "./numberInput";
 import { useStudyStore } from "./studyStore";
 
 const { t } = i18next;

@@ -8,7 +8,7 @@ import { usePreferences } from "@/lib/preferences/preferencesStore";
 import { useProject } from "@/lib/project/projectStore";
 import { useStudyStore } from "@/lib/study/studyStore";
 import { examplePart as part } from "@/test/parts";
-import { chosen, currentStudy, openStudy, region, simpleStudy, twoCases } from "@/test/studies";
+import { box, chosen, currentStudy, cylinder, openStudy, region, simpleStudy, twoCases } from "@/test/studies";
 import { usePick } from "@/viewer/pickStore";
 
 import { StudyTree } from "./StudyTree";
@@ -194,5 +194,34 @@ describe("the preserved regions of the tree", () => {
     expect(zones().getAllByRole("listitem")).toHaveLength(1);
     await userEvent.click(button("Supprimer Zone conservée 1"));
     expect(zones().getByText("Aucune zone conservée")).toBeVisible();
+  });
+});
+
+describe("the spaces to keep empty", () => {
+  const list = () => within(screen.getByRole("list", { name: "Zones interdites" }));
+
+  it("are listed with their size, or said to be missing", () => {
+    expect(list().getByText("Aucune zone interdite")).toBeVisible();
+    act(() => openStudy({ ...simpleStudy, obstacles: [cylinder, { ...box, number: 2 }] }));
+    expect(button("Zone interdite 1 Ø 12 × 30 mm")).toBeVisible();
+    expect(button("Zone interdite 2 20 × 10 × 10 mm")).toBeVisible();
+    // They keep no matter.
+    expect(within(screen.getByRole("list", { name: "Zones conservées" })).queryByText(/interdite/)).toBeNull();
+  });
+
+  it("are chosen, hidden, opened and deleted like the others", async () => {
+    act(() => openStudy({ ...simpleStudy, obstacles: [cylinder, { ...box, number: 2 }] }));
+    await userEvent.click(button(/^Zone interdite 1 Ø/));
+    expect(chosen()).toEqual([4, 5]);
+    await userEvent.click(button(/^Zone interdite 2 20/));
+    expect(button(/^Zone interdite 2 20/)).toHaveAttribute("aria-pressed", "true");
+    expect(chosen()).toEqual([]);
+    await userEvent.click(button("Masquer Zone interdite 2"));
+    expect(store().hidden).toEqual(new Set(["tool"]));
+    await userEvent.dblClick(button(/^Zone interdite 2 20/));
+    expect(store().tool).toMatchObject({ kind: "obstacle", id: "tool", shape: "box" });
+    await userEvent.click(button("Supprimer Zone interdite 2"));
+    expect(currentStudy().obstacles).toEqual([cylinder]);
+    expect(store().tool).toBeNull();
   });
 });

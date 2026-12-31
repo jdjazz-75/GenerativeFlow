@@ -13,6 +13,14 @@ export interface Surface {
   direction: Vector | null;
 }
 
+export const dot = (a: Vector, b: Vector) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+export const moved = (from: Vector, along: Vector, distance: number): Vector => [
+  from[0] + along[0] * distance,
+  from[1] + along[1] * distance,
+  from[2] + along[2] * distance,
+];
+
 const SAME_WAY = Math.cos(Math.PI / 180);
 const AXES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] } as const;
 
@@ -44,7 +52,7 @@ function sharedDirection([first, ...others]: readonly Surface[]): Vector | null 
   const [x, y, z] = first.direction;
   for (const { kind, direction } of others) {
     if (kind !== first.kind || !direction) return null;
-    const cosine = x * direction[0] + y * direction[1] + z * direction[2];
+    const cosine = dot([x, y, z], direction);
     // The axis of a hole can be written both ways, but a plane has only one outside.
     if ((kind === "hole" ? Math.abs(cosine) : cosine) < SAME_WAY) return null;
   }

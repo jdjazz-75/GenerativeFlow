@@ -1,4 +1,5 @@
-import { ArrowDownToLine, ListPlus, Lock, Shield, ShieldPlus } from "lucide-react";
+import { ArrowDownToLine, Ban, ListPlus, Lock, Shield, ShieldPlus } from "lucide-react";
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ToolButton } from "@/components/Button";
@@ -13,6 +14,7 @@ const TOOLS = [
   { kind: "load", icon: ArrowDownToLine },
   { kind: "load_case", icon: ListPlus },
   { kind: "preserved", icon: Shield },
+  { kind: "obstacle", icon: Ban },
 ] as const;
 
 /** The tools of the study, in the ribbon. A second click gives up what was started. */
@@ -23,16 +25,17 @@ export function StudyTools({ part }: { part: Part }) {
   return (
     <>
       {TOOLS.map(({ kind, icon }) => (
-        <ToolButton
-          key={kind}
-          icon={icon}
-          label={t(`study.tools.${kind}`)}
-          hint={t(`study.tools.${kind}_hint`)}
-          pressed={open === kind}
-          onClick={() => (open === kind ? cancel() : openTool(part, kind))}
-        />
+        <Fragment key={kind}>
+          <ToolButton
+            icon={icon}
+            label={t(`study.tools.${kind}`)}
+            hint={t(`study.tools.${kind}_hint`)}
+            pressed={open === kind}
+            onClick={() => (open === kind ? cancel() : openTool(part, kind))}
+          />
+          {kind === "preserved" && <AllHoles part={part} />}
+        </Fragment>
       ))}
-      <AllHoles part={part} />
     </>
   );
 }

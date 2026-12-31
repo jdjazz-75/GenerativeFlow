@@ -14,11 +14,14 @@ interface ViewerState {
   displayMode: DisplayMode;
   showGrid: boolean;
   gridSpacing: number;
+  /** The mouse is on a handle, which is always in front of the part. */
+  isOnHandle: boolean;
   setController: (controller: CameraController | null) => void;
   setMode: (mode: NavigationMode) => void;
   setDisplayMode: (displayMode: DisplayMode) => void;
   toggleGrid: () => void;
   setGridSpacing: (gridSpacing: number) => void;
+  setOnHandle: (isOnHandle: boolean) => void;
 }
 
 export const useViewer = create<ViewerState>()((set, get) => ({
@@ -27,6 +30,7 @@ export const useViewer = create<ViewerState>()((set, get) => ({
   displayMode: "shaded_edges",
   showGrid: true,
   gridSpacing: 10,
+  isOnHandle: false,
   setController: (controller) => {
     controller?.setMode(get().mode);
     set({ controller });
@@ -38,4 +42,11 @@ export const useViewer = create<ViewerState>()((set, get) => ({
   setDisplayMode: (displayMode) => set({ displayMode }),
   toggleGrid: () => set((state) => ({ showGrid: !state.showGrid })),
   setGridSpacing: (gridSpacing) => set({ gridSpacing }),
+  setOnHandle: (isOnHandle) => set((state) => (state.isOnHandle === isOnHandle ? state : { isOnHandle })),
 }));
+
+/** What the mouse does in the view is about the part: neither a navigation, nor a handle. */
+export function isPicking() {
+  const { mode, isOnHandle } = useViewer.getState();
+  return mode === "select" && !isOnHandle;
+}

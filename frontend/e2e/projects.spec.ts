@@ -360,8 +360,8 @@ test("the projects are kept in the folder chosen in the settings", async ({ app,
   await expect(cards(start)).toHaveCount(1);
   await expect(card(start, "fillets")).toBeVisible();
 
-  // An unplugged disk, or a folder renamed by hand.
-  renameSync(chosen, `${chosen} - absent`);
+  // An unplugged disk, or a folder renamed by hand. Windows refuses while a picture is still read in it.
+  await expect(() => renameSync(chosen, `${chosen} - absent`)).toPass({ timeout: 5000 });
   await comeBack(start);
   await expect(homeScreen(start).getByRole("alert")).toContainText("est inaccessible");
   await panel.getByRole("button", { name: "Fermer" }).click();

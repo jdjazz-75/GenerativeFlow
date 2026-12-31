@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import i18next from "@/i18n";
 import type { CheckCode, Movement } from "@/lib/api/client";
 import openapi from "@/lib/api/openapi.json";
-import { check, simpleStudy, twoCases } from "@/test/studies";
+import { box, check, simpleStudy, twoCases } from "@/test/studies";
 
 import { describeAxis, describeCheck, destinationOf, LINES, lineOf } from "./checks";
 
@@ -21,9 +21,6 @@ const example = (code: CheckCode) => {
     preserved_thin: ["wall"],
     obstacle_on_preserved: ["tool", "wall"],
   };
-  const obstacle = { id: "tool", number: 1, shape: "box" as const, center_mm: [0, 0, 0] as const, size_mm: [1, 1, 1] as const };
-  const { center_mm, size_mm, ...others } = obstacle;
-  const box = { ...others, center_mm: [...center_mm] as [number, number, number], size_mm: [...size_mm] as [number, number, number] };
   return { found: check(code, { elements: elements[code] ?? [] }), study: { ...simpleStudy, obstacles: [box] } };
 };
 
@@ -43,12 +40,16 @@ describe("what the engine says", () => {
     expect(LINES).toContain(lineOf(found, study));
   });
 
-  it("each correction is one click away, as far as the application already has a tool for it", () => {
-    const without = CODES.filter((code) => {
-      const { found, study } = example(code);
-      return destinationOf(found, study) === null;
-    });
-    expect(without).toEqual(["obstacle_on_preserved"]); // comes with the obstacle regions
+  it.each(CODES)("%s is corrected one click away", (code) => {
+    const { found, study } = example(code);
+    expect(destinationOf(found, study)).not.toBeNull();
+  });
+
+  it("an obstacle that overlaps something is the one to move", () => {
+    const { found, study } = example("obstacle_on_preserved");
+    expect(describeCheck(t, found, study, "fr")).toContain("Zone interdite 1 recouvre la matière gardée par Fixation 1");
+    expect(destinationOf(found, study)).toEqual({ edit: "tool" });
+    expect(lineOf(found, study)).toBe("zones");
   });
 
   it("a case without any load is the one that receives the next one", () => {

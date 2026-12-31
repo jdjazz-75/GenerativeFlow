@@ -1,4 +1,4 @@
-import type { Vector } from "@/lib/study/direction";
+import { dot, moved, type Vector } from "@/lib/study/direction";
 
 /** Of the radius of the part: visible without hiding it. */
 const LONGEST = 0.4;
@@ -51,11 +51,3 @@ export function outOfHole(hole: HoleShape, direction: Vector): Vector {
   const isOut = along * hole.diameter_mm > across * hole.length_mm;
   return isOut ? moved(hole.center, direction, hole.length_mm / 2 / along) : hole.center;
 }
-
-const dot = (a: Vector, b: Vector) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-
-const moved = (from: Vector, along: Vector, distance: number): Vector => [
-  from[0] + along[0] * distance,
-  from[1] + along[1] * distance,
-  from[2] + along[2] * distance,
-];

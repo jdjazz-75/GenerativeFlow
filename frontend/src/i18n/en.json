@@ -436,6 +436,9 @@
       "preserved": "Preserved region",
       "preserved_hint": "Matter always kept around chosen faces",
       "new_preserved": "New preserved region",
+      "obstacle": "Obstacle region",
+      "obstacle_hint": "Space where no matter is allowed: screw head, tool, neighbouring part",
+      "new_obstacle": "New obstacle region",
       "all_holes": "Preserve all holes",
       "all_holes_hint": "3 mm of matter kept around each one",
       "all_holes_blocked": {
@@ -453,7 +456,8 @@
       "display": "Show {{name}} in the view",
       "duplicate": "Duplicate {{name}}",
       "last_case": "A study keeps at least one load case.",
-      "preserved": "Preserve"
+      "preserved": "Preserve",
+      "obstacle": "Keep the space in front empty"
     },
     "tree": {
       "material": "Material",
@@ -468,6 +472,10 @@
       "weight_hint": "Importance: {{weight}}",
       "preserved": "Preserved regions",
       "no_preserved": "No preserved region",
+      "obstacles": "Obstacle regions",
+      "no_obstacle": "No obstacle region",
+      "cylinder": "Ø {{diameter}} × {{length}} mm",
+      "box": "{{size}} mm",
       "automatic": "Automatic: {{name}}",
       "thickness": "{{thickness}} mm"
     },
@@ -535,6 +543,10 @@
     },
     "problems": {
       "no_face": "Choose at least one face.",
+      "no_hole": "Choose a hole.",
+      "one_hole": "Choose a single hole, and no other face.",
+      "place": "A position must be less than {{max}} mm away from the origin.",
+      "length": "A dimension must be greater than 0, and at most {{max}} mm.",
       "already_fixed": "One of these faces is already in {{name}}. Remove it, or edit {{name}}.",
       "no_force": "Give a force.",
       "force_sign": "The force must be greater than 0. Use “Reverse” to turn it around.",
@@ -609,6 +621,36 @@
     "preserved": {
       "help": "The faces of supports and loads are preserved automatically: there is no need to add them.",
       "already": "Already kept by {{names}}: the greatest thickness wins."
+    },
+    "obstacle": {
+      "help": "A hole always stays empty: there is no need to forbid it. Keep room here for the head of a screw, a tool or a neighbouring part.",
+      "shape": "Shape",
+      "shapes": {
+        "cylinder": "Cylinder",
+        "box": "Box"
+      },
+      "helps": {
+        "cylinder": "On the axis of a hole, from its edge.",
+        "box": "Aligned with X, Y and Z."
+      },
+      "no_hole": "This part has no hole.",
+      "hole": "Hole",
+      "hole_name": "Hole {{number}}, Ø {{diameter}} mm",
+      "no_hole_yet": "No hole chosen.",
+      "hole_hint": "Click a hole, in the view or in the list.",
+      "flip": "Put on the other side",
+      "diameter": "Diameter",
+      "length": "Length",
+      "offset": "Distance from the edge of the hole",
+      "offset_hint": "Negative to start inside.",
+      "center": "Position of the centre (mm)",
+      "size": "Dimensions (mm)",
+      "handles": "Handles",
+      "handles_hint": "Drag them in the view.",
+      "handle_kinds": {
+        "move": "Move",
+        "resize": "Resize"
+      }
     }
   }
 }

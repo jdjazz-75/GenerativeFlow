@@ -1,5 +1,5 @@
 import { type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Color, type DirectionalLight, DoubleSide, FrontSide, Sphere, Vector3 } from "three";
 import { acceleratedRaycast } from "three-mesh-bvh";
 
@@ -13,7 +13,7 @@ import { sectionRaycast, useClippingPlane } from "./section";
 import { SectionPlane } from "./SectionPlane";
 import type { ThemeColors } from "./themeColors";
 import type { ShownPart } from "./useShownPart";
-import { useViewer } from "./viewerStore";
+import { isPicking, useViewer } from "./viewerStore";
 
 interface PartViewProps {
   part: ShownPart;
@@ -23,7 +23,7 @@ interface PartViewProps {
 }
 
 /** The imported part, or the solids to choose from. */
-export function PartView({ part, colors, tints }: PartViewProps) {
+export const PartView = memo(function PartView({ part, colors, tints }: PartViewProps) {
   const { id, geometry, origin, isChoice, holes } = part;
   const invalidate = useThree((state) => state.invalidate);
   const displayMode = useViewer((state) => state.displayMode);
@@ -67,14 +67,13 @@ export function PartView({ part, colors, tints }: PartViewProps) {
     const range = typeof faceIndex === "number" ? rangeOfTriangle(geometry.ranges, faceIndex) : null;
     return range === null ? [] : wholeItem(holes, range);
   };
-  const isSelecting = () => useViewer.getState().mode === "select";
   /** Nothing either when the mouse has moved: it was not a click. */
   const clickedItem = (event: ThreeEvent<MouseEvent>): Faces =>
-    event.delta <= CLICK_TOLERANCE_PX && isSelecting() ? itemUnderMouse(event) : [];
+    event.delta <= CLICK_TOLERANCE_PX && isPicking() ? itemUnderMouse(event) : [];
   const picking = {
     onPointerMove: (event: ThreeEvent<PointerEvent>) => {
       // During a navigation gesture, the part passes under the mouse.
-      usePick.getState().hover(id, event.buttons === 0 && isSelecting() ? itemUnderMouse(event) : []);
+      usePick.getState().hover(id, event.buttons === 0 && isPicking() ? itemUnderMouse(event) : []);
     },
     onPointerOut: () => usePick.getState().hover(id, []),
     onClick: (event: ThreeEvent<MouseEvent>) => {
@@ -145,7 +144,7 @@ export function PartView({ part, colors, tints }: PartViewProps) {
       <Headlight />
     </>
   );
-}
+});
 
 /** Frame each new content, without changing the orientation. */
 function useFraming({ geometry, origin }: ShownPart) {

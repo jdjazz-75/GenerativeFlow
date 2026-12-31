@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { NumberField } from "@/components/NumberField";
 import type { Language } from "@/i18n";
 import { usePreferences } from "@/lib/preferences/preferencesStore";
-import { type NumberInput, textOf, thicknessProblem, typed } from "@/lib/study/input";
+import { thicknessProblem } from "@/lib/study/input";
+import { type NumberInput, textOf, typed } from "@/lib/study/numberInput";
 
 import { describeProblem } from "./describeProblem";
 

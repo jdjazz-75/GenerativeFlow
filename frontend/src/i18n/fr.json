@@ -436,6 +436,9 @@
       "preserved": "Zone conservée",
       "preserved_hint": "Matière toujours gardée autour de faces choisies",
       "new_preserved": "Nouvelle zone conservée",
+      "obstacle": "Zone interdite",
+      "obstacle_hint": "Espace où aucune matière n'est permise : tête de vis, outil, pièce voisine",
+      "new_obstacle": "Nouvelle zone interdite",
       "all_holes": "Conserver tous les perçages",
       "all_holes_hint": "3 mm de matière gardée autour de chacun",
       "all_holes_blocked": {
@@ -453,7 +456,8 @@
       "display": "Afficher {{name}}",
       "duplicate": "Dupliquer {{name}}",
       "last_case": "Une étude garde au moins un cas de charge.",
-      "preserved": "Conserver"
+      "preserved": "Conserver",
+      "obstacle": "Interdire l'espace devant"
     },
     "tree": {
       "material": "Matière",
@@ -468,6 +472,10 @@
       "weight_hint": "Importance : {{weight}}",
       "preserved": "Zones conservées",
       "no_preserved": "Aucune zone conservée",
+      "obstacles": "Zones interdites",
+      "no_obstacle": "Aucune zone interdite",
+      "cylinder": "Ø {{diameter}} × {{length}} mm",
+      "box": "{{size}} mm",
       "automatic": "D'office : {{name}}",
       "thickness": "{{thickness}} mm"
     },
@@ -535,6 +543,10 @@
     },
     "problems": {
       "no_face": "Choisissez au moins une face.",
+      "no_hole": "Choisissez un perçage.",
+      "one_hole": "Choisissez un seul perçage, sans autre face.",
+      "place": "Une position se donne à moins de {{max}} mm de l'origine.",
+      "length": "Une dimension doit être plus grande que 0, et de {{max}} mm au plus.",
       "already_fixed": "Une de ces faces est déjà dans {{name}}. Retirez-la, ou modifiez {{name}}.",
       "no_force": "Indiquez une force.",
       "force_sign": "La force doit être plus grande que 0. Le sens se change avec « Inverser ».",
@@ -609,6 +621,36 @@
     "preserved": {
       "help": "Les faces des fixations et des efforts sont conservées d'office : inutile de les ajouter.",
       "already": "Déjà gardées par {{names}} : l'épaisseur la plus grande l'emporte."
+    },
+    "obstacle": {
+      "help": "Un perçage reste toujours vide : inutile de l'interdire. Réservez ici la place d'une tête de vis, d'un outil ou d'une pièce voisine.",
+      "shape": "Forme",
+      "shapes": {
+        "cylinder": "Cylindre",
+        "box": "Boîte"
+      },
+      "helps": {
+        "cylinder": "Dans l'axe d'un perçage, à partir de son bord.",
+        "box": "Alignée sur X, Y et Z."
+      },
+      "no_hole": "Cette pièce n'a aucun perçage.",
+      "hole": "Perçage",
+      "hole_name": "Perçage {{number}}, Ø {{diameter}} mm",
+      "no_hole_yet": "Aucun perçage choisi.",
+      "hole_hint": "Cliquez sur un perçage, dans la vue ou dans la liste.",
+      "flip": "Mettre de l'autre côté",
+      "diameter": "Diamètre",
+      "length": "Longueur",
+      "offset": "Distance du bord du perçage",
+      "offset_hint": "Négative pour commencer à l'intérieur.",
+      "center": "Position du centre (mm)",
+      "size": "Dimensions (mm)",
+      "handles": "Poignées",
+      "handles_hint": "Tirez-les dans la vue.",
+      "handle_kinds": {
+        "move": "Déplacer",
+        "resize": "Redimensionner"
+      }
     }
   }
 }

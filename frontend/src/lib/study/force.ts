@@ -2,7 +2,7 @@ import type { ForceUnit } from "@/lib/api/client";
 import type { Language } from "@/i18n";
 import { formatForInput, parseNumber } from "@/lib/format";
 
-import type { NumberInput } from "./input";
+import type { NumberInput } from "./numberInput";
 
 /** The weight, in N, of a mass of 1 kg. */
 export const NEWTONS_PER_KG = 9.81;

@@ -16,6 +16,7 @@ const NAMES = [
   "cut",
   "edge",
   "preserved",
+  "obstacle",
   "support",
   "load",
 ] as const;

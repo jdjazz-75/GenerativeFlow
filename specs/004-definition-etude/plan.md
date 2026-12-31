@@ -121,16 +121,18 @@ backend/
 frontend/src/
 ├── app/                     étape active, ruban et panneaux selon l'étape
 ├── lib/study/               model (étude active, noms, numéros), edit (changements), force, direction,
-│                            input (saisie d'un outil), studyStore (outil, affichage), names, mass,
+│                            input (saisie d'un outil), numberInput, studyStore (outil, affichage), names, mass,
 │                            useStudyReport, checks (code → texte et outil), useWantedField,
-│                            preserved (ce qui est conservé, choisi ou d'office), usePreservedMesh, useStillness
+│                            preserved (ce qui est conservé, choisi ou d'office), usePreservedMesh, useStillness,
+│                            obstacles (place, départ et poignées des zones interdites)
 ├── lib/format/naming.ts     nom déjà pris, premier nom libre : matières et cas de charge
 ├── features/study/          StudyTree, StudyTools (ruban), ToolPanel, SupportTool, LoadTool, LoadCaseTool,
-│                            PreservedTool, ObstacleTool, StudyNameTool, FacesField, ThicknessField, TargetMass,
+│                            PreservedTool, ObstacleTool, StudyNameTool, FacesField, ThicknessField,
+│                            VectorField, TargetMass,
 │                            CheckList, scene/
 ├── components/              Tree, ChoiceField
-└── viewer/                  Viewer accepte un contenu et des teintes de faces ; useSelectionActions
-frontend/e2e/                study.spec.ts, study-cases.spec.ts, study-zones.spec.ts ; studies.ts (aides communes)
+└── viewer/                  Viewer accepte un contenu et des teintes de faces ; useSelectionActions ; probe
+frontend/e2e/                study.spec.ts, study-cases.spec.ts, study-zones.spec.ts, study-obstacles.spec.ts ; studies.ts (aides communes)
 ```
 
 **Structure Decision**: structure de `CLAUDE.md`. Un domaine `study` côté interface, déjà prévu. Côté moteur, `validation/` ne contient que des règles ; la géométrie qu'elles utilisent est dans `geometry/`, pour les features suivantes.

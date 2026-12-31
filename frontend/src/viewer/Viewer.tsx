@@ -1,7 +1,7 @@
 import { Hud, OrthographicCamera } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { House } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { memo, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Group, PerspectiveCamera } from "three";
 
@@ -18,7 +18,7 @@ import { type ThemeColors, useThemeColors } from "./themeColors";
 import { type ShownPart, useShownPart } from "./useShownPart";
 import { useThumbnail } from "./useThumbnail";
 import { ViewCube } from "./ViewCube";
-import { useViewer } from "./viewerStore";
+import { isPicking, useViewer } from "./viewerStore";
 import { isWebGlAvailable } from "./webgl";
 
 const CUBE_MARGIN = 64;
@@ -49,7 +49,7 @@ export function Viewer({ overlay = null }: { overlay?: Overlay | null }) {
   const onMissed = (event: MouseEvent) => {
     // Also called for the right button. With Ctrl, the user aims at something to add.
     const isPlainClick = event.type === "click" && !event.ctrlKey;
-    if (isPlainClick && mode === "select" && !part?.isChoice) usePick.getState().clear();
+    if (isPlainClick && isPicking() && !part?.isChoice) usePick.getState().clear();
   };
 
   if (!available) {
@@ -161,8 +161,13 @@ function ContextWatch({ onChange }: { onChange: (lost: boolean) => void }) {
   return null;
 }
 
+interface CornersProps {
+  camera: PerspectiveCamera;
+  colors: ThemeColors;
+}
+
 /** View cube and axes, drawn over the scene with the same orientation. */
-function Corners({ camera, colors }: { camera: PerspectiveCamera; colors: ThemeColors }) {
+const Corners = memo(function Corners({ camera, colors }: CornersProps) {
   const size = useThree((state) => state.size);
   const cube = useRef<Group>(null);
   const triad = useRef<Group>(null);
@@ -184,4 +189,4 @@ function Corners({ camera, colors }: { camera: PerspectiveCamera; colors: ThemeC
       </group>
     </>
   );
-}
+});

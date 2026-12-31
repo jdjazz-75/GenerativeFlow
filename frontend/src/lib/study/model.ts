@@ -1,4 +1,4 @@
-import type { Load, LoadCase, PreservedRegion, ProjectContent, Study, Support } from "@/lib/api/client";
+import type { Load, LoadCase, Obstacle, PreservedRegion, ProjectContent, Study, Support } from "@/lib/api/client";
 import type { Faces } from "@/lib/model/selection";
 import { useProject } from "@/lib/project/projectStore";
 
@@ -18,17 +18,31 @@ export const nextNumber = (numbered: readonly { number: number }[]) =>
 
 export const newId = () => crypto.randomUUID();
 
-/** Something that can be shown, chosen, changed and deleted. */
-export type StudyElement =
+/** On faces of the part, whose matter it keeps. */
+export type FaceElement =
   | { kind: "support"; element: Support }
   | { kind: "load"; element: Load }
   | { kind: "preserved"; element: PreservedRegion };
 
-export const elementsOf = (study: Study): StudyElement[] => [
+/** Something that can be shown, chosen, changed and deleted. */
+export type StudyElement = FaceElement | { kind: "obstacle"; element: Obstacle };
+
+export const faceElementsOf = (study: Study): FaceElement[] => [
   ...study.supports.map((element) => ({ kind: "support" as const, element })),
   ...allLoads(study).map((element) => ({ kind: "load" as const, element })),
   ...study.preserved.map((element) => ({ kind: "preserved" as const, element })),
 ];
+
+export const elementsOf = (study: Study): StudyElement[] => [
+  ...faceElementsOf(study),
+  ...study.obstacles.map((element) => ({ kind: "obstacle" as const, element })),
+];
+
+/** The faces it is about: those of its hole for a cylinder to keep empty, and none for a box. */
+export function facesOf(item: StudyElement): Faces {
+  if (item.kind !== "obstacle") return item.element.faces;
+  return item.element.shape === "cylinder" ? item.element.hole_faces : [];
+}
 
 export const allLoads = (study: Study): Load[] => study.load_cases.flatMap(({ loads }) => loads);
 
@@ -48,4 +62,4 @@ export function shownCase(study: Study, wantedId: string | null): LoadCase {
 
 /** What the right button is on: the elements that hold every one of these faces. */
 export const elementsOn = (study: Study, faces: Faces) =>
-  faces.length === 0 ? [] : elementsOf(study).filter(({ element }) => faces.every((face) => element.faces.includes(face)));
+  faces.length === 0 ? [] : elementsOf(study).filter((item) => faces.every((face) => facesOf(item).includes(face)));

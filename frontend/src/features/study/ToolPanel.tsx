@@ -16,6 +16,7 @@ import { useSelected } from "@/viewer/pickStore";
 import { describeProblem } from "./describeProblem";
 import { LoadCaseTool } from "./LoadCaseTool";
 import { LoadTool } from "./LoadTool";
+import { ObstacleTool } from "./ObstacleTool";
 import { PreservedTool } from "./PreservedTool";
 import { SupportTool } from "./SupportTool";
 
@@ -58,6 +59,7 @@ export function ToolPanel({ part }: { part: Part }) {
         {tool.kind === "support" && <SupportTool input={tool} part={part} study={study} />}
         {tool.kind === "load" && <LoadTool input={tool} part={part} study={study} />}
         {tool.kind === "preserved" && <PreservedTool input={tool} part={part} study={study} />}
+        {tool.kind === "obstacle" && <ObstacleTool input={tool} part={part} />}
         {tool.kind === "load_case" && <LoadCaseTool input={tool} study={study} />}
       </div>
     </SidePanel>

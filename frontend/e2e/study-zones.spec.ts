@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
-import { onScreen, viewer } from "./parts";
+import { viewer } from "./parts";
 import {
   browser,
   button,
@@ -15,6 +15,7 @@ import {
   type Point,
   press10kg,
   ready,
+  shareAround,
   studyOf,
   tree,
   WALL,
@@ -28,25 +29,7 @@ const thickness = (page: Page) => page.getByRole("textbox", { name: "Matière ga
 const zones = (page: Page) => tree(page).getByRole("list", { name: "Zones conservées" });
 const allHoles = (page: Page) => button(page, "Conserver tous les perçages");
 
-/** Share of the pixels around a point of the part that are green. Nothing else is, in the light theme. */
-async function greenAround(page: Page, point: Point, width = 6) {
-  const { x, y } = await onScreen(page, point);
-  await page.mouse.move(5, 5);
-  const image = await page.screenshot({ clip: { x: x - width / 2, y: y - width / 2, width, height: width } });
-  return page.evaluate(async (data) => {
-    const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
-    const canvas = new OffscreenCanvas(picture.width, picture.height).getContext("2d");
-    if (!canvas) throw new Error("no canvas");
-    canvas.drawImage(picture, 0, 0);
-    const { data: pixels } = canvas.getImageData(0, 0, picture.width, picture.height);
-    let green = 0;
-    for (let at = 0; at < pixels.length; at += 4) {
-      const [red = 0, value = 0, blue = 0] = pixels.subarray(at, at + 3);
-      if (value > red + 15 && value > blue + 15) green++;
-    }
-    return green / (pixels.length / 4);
-  }, image.toString("base64"));
-}
+const greenAround = (page: Page, point: Point) => shareAround(page, point, "green");
 
 test("what is fixed or loaded is kept, and every hole is in one click", async ({ app, start, parts }) => {
   test.setTimeout(60_000);

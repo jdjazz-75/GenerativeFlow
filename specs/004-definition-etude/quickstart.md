@@ -57,3 +57,7 @@ Les commandes sont celles de la [feature 001](../001-socle-application/quickstar
 
 - **Liste de contrôle, les 484 perçages de `plate_500` conservés d'un coup** : 2,1 s après le clic, attente de 0,15 s comprise, et autant quand leur épaisseur change. Au-dessus de la limite, et gardé ainsi (voir R3 de `research.md`). Une modification qui ne touche pas aux zones reste sous 0,5 s, et l'application répond pendant ce temps.
 - **Images par seconde**, avec ces 484 zones : 60, y compris en transparence et avec le plan de coupe.
+
+### Relevé après la user story 4, le 31/12/2026
+
+- **Images par seconde**, `plate_500` avec 20 éléments (4 fixations, 6 efforts, 4 zones conservées, 6 interdites) : 60 en tournant la vue, 56 en tirant une poignée, et 53 pendant que deux autres parcours occupent le PC. Avant correction : 46 et 16, car chaque mouvement redessinait toute la vue. Mesuré par un parcours de `study-obstacles.spec.ts`, à chaque lancement.

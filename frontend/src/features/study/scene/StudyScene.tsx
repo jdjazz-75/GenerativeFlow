@@ -1,6 +1,5 @@
-import { Html } from "@react-three/drei";
 import { Lock, MoveHorizontal } from "lucide-react";
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Quaternion, Vector3 } from "three";
 
@@ -13,6 +12,8 @@ import { describeForce } from "@/lib/study/names";
 import { useThemeColors } from "@/viewer/themeColors";
 
 import { type Arrow, arrowAt, arrowLength, beyond, outOfHole } from "./arrow";
+import { Mark } from "./Mark";
+import { Obstacles } from "./Obstacles";
 
 /** Above this, one symbol stands for all: hundreds of holes may be chosen at once. */
 const MAX_SYMBOLS = 8;
@@ -29,7 +30,10 @@ interface StudySceneProps {
   writtenId: string | null;
 }
 
-/** Supports and loads, drawn on the part. */
+/**
+ * Supports, loads and spaces to keep empty, drawn on the part. Each of them is only drawn again when it
+ * changes: the others stay as they are while a handle is dragged.
+ */
 export function StudyScene({ part, study, largest_n, shownCaseId, writtenId }: StudySceneProps) {
   return (
     <>
@@ -47,6 +51,7 @@ export function StudyScene({ part, study, largest_n, shownCaseId, writtenId }: S
           />
         )),
       )}
+      <Obstacles part={part} obstacles={study.obstacles} writtenId={writtenId} />
     </>
   );
 }
@@ -64,7 +69,12 @@ const LOOKS = {
   sliding: { icon: MoveHorizontal, shape: "rounded-sm" },
 };
 
-function SupportSymbols({ part, support }: { part: Part; support: Support }) {
+interface SupportSymbolsProps {
+  part: Part;
+  support: Support;
+}
+
+const SupportSymbols = memo(function SupportSymbols({ part, support }: SupportSymbolsProps) {
   const { t } = useTranslation();
   const places = useMemo(() => placesOf(part, support.faces), [part, support.faces]);
   const { icon: Icon, shape } = LOOKS[support.kind];
@@ -80,7 +90,7 @@ function SupportSymbols({ part, support }: { part: Part; support: Support }) {
       </span>
     </Mark>
   ));
-}
+});
 
 interface LoadArrowsProps {
   part: Part;
@@ -89,7 +99,7 @@ interface LoadArrowsProps {
   isFaint: boolean;
 }
 
-function LoadArrows({ part, load, largest_n, isFaint }: LoadArrowsProps) {
+const LoadArrows = memo(function LoadArrows({ part, load, largest_n, isFaint }: LoadArrowsProps) {
   const { t, i18n } = useTranslation();
   const unit = usePreferences((state) => state.preferences.force_unit);
   const { faces, direction, force_n } = load;
@@ -118,16 +128,7 @@ function LoadArrows({ part, load, largest_n, isFaint }: LoadArrowsProps) {
       </group>
     );
   });
-}
-
-/** Something of the page, laid on a point of the 3D view. It lets the mouse through. */
-function Mark({ at, children }: { at: Vector; children: React.ReactNode }) {
-  return (
-    <Html center position={[...at]} zIndexRange={[0, 0]} pointerEvents="none" className="pointer-events-none">
-      {children}
-    </Html>
-  );
-}
+});
 
 const UP = new Vector3(0, 1, 0);
 
@@ -138,7 +139,7 @@ const HEAD = { radius: 0.028, length: 0.09 };
 
 /**
  * The part hides the clear arrow, and the ghost is then seen through it. A faint one is its own ghost.
- * All of them are transparent, to come after the matter to preserve, which would cover them.
+ * All of them are transparent, to come after the matter to preserve and the obstacles, which would cover them.
  */
 const PASSES = {
   clear: { opacity: 1, transparent: true, depthTest: true, depthWrite: true },
@@ -165,11 +166,11 @@ function ArrowShape({ arrow: { start, end }, length, radius, isFaint }: ArrowSha
         const material = <meshBasicMaterial color={color} toneMapped={false} {...PASSES[pass]} />;
         return (
           <group key={pass}>
-            <mesh position={[0, shaft / 2, 0]} renderOrder={4} raycast={ignorePointer}>
+            <mesh position={[0, shaft / 2, 0]} renderOrder={5} raycast={ignorePointer}>
               <cylinderGeometry args={[SHAFT * radius, SHAFT * radius, shaft, 16]} />
               {material}
             </mesh>
-            <mesh position={[0, shaft + head / 2, 0]} renderOrder={4} raycast={ignorePointer}>
+            <mesh position={[0, shaft + head / 2, 0]} renderOrder={5} raycast={ignorePointer}>
               <coneGeometry args={[HEAD.radius * radius, head, 24]} />
               {material}
             </mesh>

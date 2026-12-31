@@ -7,8 +7,9 @@ import type { Language } from "@/i18n";
 import type { Study } from "@/lib/api/client";
 import { NAME_LENGTH } from "@/lib/format/naming";
 import { usePreferences } from "@/lib/preferences/preferencesStore";
-import { type LoadCaseInput, nameProblem, type Problem, textOf, typed, weightProblem } from "@/lib/study/input";
+import { type LoadCaseInput, nameProblem, type Problem, weightProblem } from "@/lib/study/input";
 import { caseName } from "@/lib/study/names";
+import { textOf, typed } from "@/lib/study/numberInput";
 import { useStudyStore } from "@/lib/study/studyStore";
 
 import { describeProblem } from "./describeProblem";

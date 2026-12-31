@@ -125,6 +125,11 @@ export class CameraController {
     );
   }
 
+  /** While the mouse holds something else, such as a handle. */
+  suspend(isSuspended: boolean) {
+    this.controls.enabled = !isSuspended;
+  }
+
   /** Continue the current movement. Called before each frame. */
   advance(now: number) {
     if (!this.move) return;

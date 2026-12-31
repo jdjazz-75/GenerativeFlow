@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { forceText, fromNewtons, toNewtons, typedForce } from "./force";
-import { given } from "./input";
+import { given } from "./numberInput";
 
 describe("the unit of a force", () => {
   it("10 kg and 98.1 N are exactly the same force", () => {

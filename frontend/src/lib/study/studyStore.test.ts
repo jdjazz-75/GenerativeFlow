@@ -8,8 +8,10 @@ import { emptyStudy, openedProject } from "@/test/projects";
 import { choose, chosen, currentStudy, load, openStudy, simpleStudy, support } from "@/test/studies";
 
 import { typedForce } from "./force";
-import { MAX_FORCE_N, MAX_THICKNESS_MM, problemOf, typed } from "./input";
+import { MAX_FORCE_N, MAX_THICKNESS_MM, problemOf } from "./input";
 import { TARGET_PERCENT } from "./mass";
+import { typed } from "./numberInput";
+import { MAX_MM } from "./obstacles";
 import { useStudyStore } from "./studyStore";
 
 const store = () => useStudyStore.getState();
@@ -225,7 +227,9 @@ describe("what is refused", () => {
   });
 
   it("exactly what the engine refuses", () => {
-    const { Load, Study, Thickness } = openapi.components.schemas;
+    const { Length, Load, Place, Study, Thickness } = openapi.components.schemas;
+    expect(Length).toMatchObject({ exclusiveMinimum: 0, maximum: MAX_MM });
+    expect(Place).toMatchObject({ minimum: -MAX_MM, maximum: MAX_MM });
     expect(Load.properties.force_n).toMatchObject({ exclusiveMinimum: 0, maximum: MAX_FORCE_N });
     expect(Thickness).toMatchObject({ exclusiveMinimum: 0, maximum: MAX_THICKNESS_MM });
     const { min: minimum, max: maximum } = TARGET_PERCENT;

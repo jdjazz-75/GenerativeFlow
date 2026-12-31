@@ -129,13 +129,13 @@
 
 ### Tests
 
-- [ ] T039 [P] [US4] Tests Vitest dans `frontend/src/lib/study/obstacles.test.ts` (position du cylindre de chaque côté, comparée à celle du moteur par `backend/tests/fixtures/obstacles.json`, dimensions de départ, côté libre, poignée convertie en valeurs) et `frontend/src/features/study/ObstacleTool.test.tsx` (valeurs refusées, retournement, phrase de FR-032, grisé sans perçage)
-- [ ] T040 [P] [US4] Parcours Playwright dans `frontend/e2e/study-zones.spec.ts` : cylindre et boîte créés, retournés, tirés à la souris puis réglés au clavier, plusieurs poignées tirées puis « OK » égalent une modification, recouvrement qui nomme les deux zones, unité corrigée après coup, textes anglais
+- [X] T039 [P] [US4] Tests Vitest dans `frontend/src/lib/study/obstacles.test.ts` (position du cylindre de chaque côté, comparée à celle du moteur par `backend/tests/fixtures/obstacles.json`, dimensions de départ, côté libre, poignée convertie en valeurs) et `frontend/src/features/study/ObstacleTool.test.tsx` (valeurs refusées, retournement, phrase de FR-032, grisé sans perçage)
+- [X] T040 [P] [US4] Parcours Playwright dans `frontend/e2e/study-obstacles.spec.ts`, à part pour tourner en même temps que les autres : cylindre et boîte créés, retournés, tirés à la souris puis réglés au clavier, plusieurs poignées tirées puis « OK » égalent une modification, recouvrement qui nomme les deux zones, unité corrigée après coup, textes anglais
 
 ### Implémentation
 
-- [ ] T041 [US4] Créer `frontend/src/lib/study/obstacles.ts` (R11 de `research.md`) et `frontend/src/features/study/ObstacleTool.tsx`, bornes selon `CylinderObstacle.diameter_mm`, `CylinderObstacle.length_mm`, `CylinderObstacle.offset_mm`, `BoxObstacle.center_mm` et `BoxObstacle.size_mm` de `data-model.md` ; dans `frontend/src/lib/study/checks.ts`, un message sur une zone interdite ouvre son outil (SC-009)
-- [ ] T042 [US4] Dessiner les zones interdites et leurs poignées (`TransformControls`) dans `frontend/src/features/study/scene/`, navigation suspendue pendant le geste ; captures d'écran ; mesurer SC-008
+- [X] T041 [US4] Créer `frontend/src/lib/study/obstacles.ts` (R11 de `research.md`) et `frontend/src/features/study/ObstacleTool.tsx`, bornes selon `CylinderObstacle.diameter_mm`, `CylinderObstacle.length_mm`, `CylinderObstacle.offset_mm`, `BoxObstacle.center_mm` et `BoxObstacle.size_mm` de `data-model.md` ; dans `frontend/src/lib/study/checks.ts`, un message sur une zone interdite ouvre son outil (SC-009)
+- [X] T042 [US4] Dessiner les zones interdites et leurs poignées (`TransformControls`) dans `frontend/src/features/study/scene/`, navigation suspendue pendant le geste ; captures d'écran ; mesurer SC-008
 
 **Checkpoint**: le passage d'un tournevis se réserve. Arrêt pour essai.
 

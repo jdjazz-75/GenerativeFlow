@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 
 import type { OpenProject, Study } from "../src/lib/api/client";
-import { expect, type RunningApp } from "./fixtures";
+import { expect, readCamera, type RunningApp } from "./fixtures";
 import { onScreen, openStep, settled, viewer } from "./parts";
 
 export type Point = readonly [number, number, number];
@@ -29,6 +29,77 @@ export const mark = (page: Page, name: string) => viewer(page).getByRole("img", 
 export async function clickAt(page: Page, point: Point, button: "left" | "right" = "left") {
   const { x, y } = await onScreen(page, point);
   await page.mouse.click(x, y, { button });
+}
+
+/**
+ * Share of the pixels around a point of the part that are green, as the matter that is kept, or red, as a
+ * space to keep empty. Nothing else is, in the light theme.
+ */
+export async function shareAround(page: Page, point: Point, color: "green" | "red", width = 6) {
+  const { x, y } = await onScreen(page, point);
+  await page.mouse.move(5, 5);
+  const image = await page.screenshot({ clip: { x: x - width / 2, y: y - width / 2, width, height: width } });
+  return page.evaluate(
+    async ({ data, main }) => {
+      const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      const canvas = new OffscreenCanvas(picture.width, picture.height).getContext("2d");
+      if (!canvas) throw new Error("no canvas");
+      canvas.drawImage(picture, 0, 0);
+      const { data: pixels } = canvas.getImageData(0, 0, picture.width, picture.height);
+      let colored = 0;
+      for (let at = 0; at < pixels.length; at += 4) {
+        const [value = 0, ...others] = [main, (main + 1) % 3, (main + 2) % 3].map((channel) => pixels[at + channel] ?? 0);
+        if (others.every((other) => value > other + 15)) colored++;
+      }
+      return colored / (pixels.length / 4);
+    },
+    { data: image.toString("base64"), main: color === "red" ? 0 : 1 },
+  );
+}
+
+type Axis = 0 | 1 | 2;
+
+const moved = (point: Point, axis: Axis, by: number): Point => {
+  const place: [number, number, number] = [...point];
+  place[axis] += by;
+  return place;
+};
+
+/** Size of the handles, compared with the usual one, and share of their length where the mouse takes them. */
+const HANDLE = { size: 0.8, share: 0.8 };
+
+/** Where to take the handle of X, Y or Z, for something that has its handles on `anchor`. */
+export async function handleAt(page: Page, anchor: Point, axis: Axis) {
+  const { azimuth, polar, distance, target } = await readCamera(page);
+  const toEye = [
+    target[0] + distance * Math.sin(polar) * Math.cos(azimuth),
+    target[1] + distance * Math.sin(polar) * Math.sin(azimuth),
+    target[2] + distance * Math.cos(polar),
+  ].map((place, i) => place - (anchor[i] ?? 0));
+  // It has the same length on the screen at any distance, and turns towards the eye.
+  const length = (HANDLE.size * Math.hypot(...toEye) * 1.9 * Math.tan((Math.PI * 35) / 360)) / 7;
+  return moved(anchor, axis, Math.sign(toEye[axis] ?? 0) * length * HANDLE.share);
+}
+
+/** Drag from a point of the part to another. */
+async function drag(page: Page, from: Point, to: Point) {
+  const [start, end] = [await onScreen(page, from), await onScreen(page, to)];
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 6 });
+  await page.mouse.up();
+}
+
+/** Move by some mm what has its handles on `anchor`. */
+export async function slide(page: Page, anchor: Point, axis: Axis, by: number) {
+  const handle = await handleAt(page, anchor, axis);
+  await drag(page, handle, moved(handle, axis, by));
+}
+
+/** Make it larger, or smaller. */
+export async function stretch(page: Page, anchor: Point, axis: Axis, times: number) {
+  const handle = await handleAt(page, anchor, axis);
+  await drag(page, handle, moved(anchor, axis, times * (handle[axis] - anchor[axis])));
 }
 
 export const contentOf = (app: RunningApp) =>

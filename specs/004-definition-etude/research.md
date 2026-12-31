@@ -114,11 +114,13 @@ Rouvrir un effort sans toucher à sa valeur ne la change pas : le nombre n'est r
 | Fixation | Faces teintées en violet dans la géométrie existante, et un cadenas posé dessus. Un appui glissant a un autre symbole |
 | Effort | Flèche orange (cylindre et cône) et sa valeur. Longueur proportionnelle à la force, la plus grande de l'étude valant 40 % du rayon de la pièce, jamais moins du quart de celle-ci |
 | Zone conservée | Maillage du moteur, vert transparent, coupé par le plan de coupe. Net là où il atteint la surface de la pièce, plus pâle à travers elle : son épaisseur se voit sans passer en transparence |
-| Zone interdite | Cylindre ou boîte de three.js, rouge transparent, avec ses arêtes |
+| Zone interdite | Cylindre ou boîte de three.js, rouge transparent, avec ses arêtes. Nette devant la pièce, plus pâle dans la matière ou derrière elle. Plus pâle aussi pendant sa saisie, pour que ses poignées se voient |
 
 - Symboles et valeurs sont de vrais éléments de la page, posés sur la vue par `Html` de drei : icônes Lucide, lisibles par un lecteur d'écran, et vérifiables dans les parcours.
 - La flèche touche la surface : pointe sur la face si elle appuie, départ sur la face si elle tire. Sur un perçage, elle part du milieu de l'axe.
-- `TransformControls` de drei pour les poignées, seulement quand l'outil Zone interdite est ouvert. La navigation est suspendue pendant qu'on tire.
+- `TransformControls` de drei pour les poignées, seulement quand l'outil Zone interdite est ouvert. La navigation est suspendue pendant qu'on tire, et la pièce ne réagit pas à la souris tant qu'elle est sur une poignée.
+- Une poignée remplit les champs de l'outil, rien d'autre : la vue se redessine d'après eux. Elle avance par pas ronds, selon la taille de la pièce (0,1 mm pour une pièce de 100 mm).
+- Les poignées sont posées sur le point qui ne bouge pas quand la taille change : milieu d'une boîte, départ d'un cylindre. Un cylindre glisse seulement le long de son axe.
 - Le maillage vert passe par le format binaire de la feature 002.
 
 ## R11. Côté du cylindre interdit

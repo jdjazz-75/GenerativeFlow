@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/Button";
 import { ChoiceField } from "@/components/ChoiceField";
 import { NumberField } from "@/components/NumberField";
-import { FieldMessage } from "@/components/TextField";
 import type { Language } from "@/i18n";
 import type { DirectionKind, Part, Study } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
@@ -13,16 +12,17 @@ import { usePreferences } from "@/lib/preferences/preferencesStore";
 import { describeAxis } from "@/lib/study/checks";
 import { forceDirection, surfacesOf } from "@/lib/study/direction";
 import { forceText, NEWTONS_PER_KG, typedForce } from "@/lib/study/force";
-import { directionOf, forceProblem, given, type LoadInput, textOf, typed, vectorProblem } from "@/lib/study/input";
+import { directionOf, forceProblem, type LoadInput, vectorProblem } from "@/lib/study/input";
 import { caseOfLoad, shownCase } from "@/lib/study/model";
 import { caseName } from "@/lib/study/names";
+import { given } from "@/lib/study/numberInput";
 import { useStudyStore } from "@/lib/study/studyStore";
-import { AXES } from "@/viewer/section";
 import { useSelected } from "@/viewer/pickStore";
 
 import { describeProblem } from "./describeProblem";
 import { FacesField } from "./FacesField";
 import { ThicknessField } from "./ThicknessField";
+import { VectorField } from "./VectorField";
 
 interface LoadToolProps {
   input: LoadInput;
@@ -143,12 +143,13 @@ function DirectionField({ input, part }: { input: LoadInput; part: Part }) {
       />
       {input.direction === "vector" && (
         <div className="mt-1.5 ml-5">
-          <div className="grid grid-cols-3 gap-2">
-            {AXES.map((axis, index) => (
-              <Component key={axis} input={input} index={index} label={axis.toUpperCase()} />
-            ))}
-          </div>
-          <FieldMessage id="vector" error={problem ? describeProblem(t, problem, unit, language) : undefined} />
+          <VectorField
+            isTitled={false}
+            label={t("study.load.directions.vector")}
+            value={input.components}
+            error={problem ? describeProblem(t, problem, unit, language) : undefined}
+            onChange={(components) => change({ components })}
+          />
         </div>
       )}
       <div className="mt-2 flex items-center gap-3">
@@ -159,15 +160,4 @@ function DirectionField({ input, part }: { input: LoadInput; part: Part }) {
       </div>
     </div>
   );
-}
-
-function Component({ input, index, label }: { input: LoadInput; index: number; label: string }) {
-  const { i18n } = useTranslation();
-  const component = input.components[index];
-  if (!component) return null;
-  const onChange = (text: string) => {
-    const [x, y, z] = input.components.map((other, i) => (i === index ? typed(text) : other));
-    if (x && y && z) useStudyStore.getState().change({ components: [x, y, z] });
-  };
-  return <NumberField label={label} value={textOf(component, i18n.language as Language)} onChange={onChange} />;
 }

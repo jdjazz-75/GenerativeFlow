@@ -20,15 +20,16 @@ import {
   USUAL_THICKNESS_MM,
   withInput,
 } from "./input";
-import { activeStudy, caseOfLoad, findCase, findElement, newId, nextNumber, shownCase } from "./model";
+import { activeStudy, caseOfLoad, facesOf, findCase, findElement, newId, nextNumber, shownCase } from "./model";
 import { findCaseNamed, freeCaseNumber } from "./names";
+import { newObstacleInput, type ObstacleInput, obstacleInputOf } from "./obstacles";
 import { facesOfHolesToKeep } from "./preserved";
 
 /** An open tool. Its faces are the selection: the same gestures choose both. */
 export type OpenTool = ToolInput & {
   /** Another number for each opening. */
   opening: number;
-  partId: string;
+  part: Part;
   /** What was selected before, given back if the tool is given up. */
   before: Faces;
 };
@@ -49,7 +50,9 @@ interface StudyState {
   openTool: (part: Part, kind: ToolInput["kind"]) => void;
   /** Open the tool of an element or of a load case, with its values. */
   edit: (part: Part, id: string) => void;
-  change: (changes: Partial<SupportInput> | Partial<LoadInput> | Partial<LoadCaseInput>) => void;
+  change: (
+    changes: Partial<SupportInput> | Partial<LoadInput> | Partial<LoadCaseInput> | Partial<ObstacleInput>,
+  ) => void;
   /** Put what is written in the study: one single change. `problemOf` must have found nothing to say. */
   confirm: () => void;
   cancel: () => void;
@@ -81,8 +84,8 @@ export const useStudyStore = create<StudyState>()((set, get) => {
   };
   const open = (part: Part, input: ToolInput) => {
     const { tool } = get();
-    const before = tool?.partId === part.id ? tool.before : selectedIn(part);
-    set({ tool: { ...input, opening: ++openings, partId: part.id, before }, selectedId: null });
+    const before = tool?.part.id === part.id ? tool.before : selectedIn(part);
+    set({ tool: { ...input, opening: ++openings, part, before }, selectedId: null });
   };
   /** It has no face: the tool that was open gives back the selection of before. */
   const openCase = (part: Part, input: LoadCaseInput) => {
@@ -96,16 +99,17 @@ export const useStudyStore = create<StudyState>()((set, get) => {
     if (loadCase) set({ shownCaseId: loadCase.id });
   };
   /** The faces that the part really has: a project may have been changed by hand. */
-  const facesOf = (part: Part, id: string) => {
+  const targetOf = (part: Part, id: string) => {
     const study = currentStudy();
     const found = study && findElement(study, id);
-    return found && { found, faces: found.element.faces.filter((face) => face < part.faces.length) };
+    return found && { found, faces: facesOf(found).filter((face) => face < part.faces.length) };
   };
   return {
     ...NOTHING,
     openTool: (part, kind) => {
       const study = currentStudy();
-      if (kind !== "load_case") open(part, newInput(kind));
+      if (kind === "obstacle") open(part, newObstacleInput(part));
+      else if (kind !== "load_case") open(part, newInput(kind));
       else if (study) openCase(part, newCaseInput(freeCaseNumber(i18next.t, study)));
     },
     edit: (part, id) => {
@@ -115,9 +119,10 @@ export const useStudyStore = create<StudyState>()((set, get) => {
         openCase(part, caseInputOf(loadCase));
         return;
       }
-      const target = facesOf(part, id);
+      const target = targetOf(part, id);
       if (!target) return;
-      open(part, inputOf(target.found));
+      const { found } = target;
+      open(part, found.kind === "obstacle" ? obstacleInputOf(part, found.element) : inputOf(found));
       showCaseOf(id);
       usePick.getState().select(part.id, target.faces);
     },
@@ -125,18 +130,15 @@ export const useStudyStore = create<StudyState>()((set, get) => {
     confirm: () => {
       const { tool } = get();
       if (!tool) return;
-      const { contentId, selected, clear } = usePick.getState();
-      const put = (faces: Faces, id: string) =>
-        changeStudy((study) => withInput(study, tool, faces, id, shownCase(study, get().shownCaseId).id));
+      const { part } = tool;
+      const newElementId = newId();
+      const faces = selectedIn(part);
       set({ tool: null });
-      if (tool.kind === "load_case") {
-        const id = tool.id ?? newId();
-        put([], id);
-        set({ shownCaseId: id });
-        return;
-      }
-      if (contentId === tool.partId) put(selected, newId());
-      clear(); // the next tool must not start with the same faces
+      changeStudy((study) =>
+        withInput(study, tool, { part, faces, newElementId, caseId: shownCase(study, get().shownCaseId).id }),
+      );
+      if (tool.kind === "load_case") set({ shownCaseId: tool.id ?? newElementId });
+      else usePick.getState().clear(); // the next tool must not start with the same faces
     },
     cancel: () => {
       const { tool } = get();
@@ -144,10 +146,10 @@ export const useStudyStore = create<StudyState>()((set, get) => {
       set({ tool: null });
       if (tool.kind === "load_case") return; // the selection is not its own
       const { contentId, select } = usePick.getState();
-      if (contentId === tool.partId) select(tool.partId, tool.before);
+      if (contentId === tool.part.id) select(tool.part.id, tool.before);
     },
     select: (part, id) => {
-      const target = facesOf(part, id);
+      const target = targetOf(part, id);
       if (!target || get().tool) return; // the selection belongs to the tool
       usePick.getState().select(part.id, target.faces);
       showCaseOf(id);
@@ -201,7 +203,7 @@ useProject.subscribe(({ opened }, { opened: before }) => {
   }
   const { tool, cancel } = useStudyStore.getState();
   if (!tool || !opened) return;
-  if (opened.part_id !== tool.partId) useStudyStore.setState({ tool: null });
+  if (opened.part_id !== tool.part.id) useStudyStore.setState({ tool: null });
   else if (opened.content.active_study_id !== before?.content.active_study_id) cancel();
   else if (tool.id !== null && !isThere(activeStudy(opened.content), tool.id)) cancel();
 });

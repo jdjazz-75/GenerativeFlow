@@ -59,7 +59,9 @@ export function SidePanel({ side, title, onClose, footer, collapsedFooter, child
         </>
       ) : (
         <>
-          <div className="min-h-0 flex-1 overflow-y-auto p-3">{children}</div>
+          <div data-panel-body className="min-h-0 flex-1 overflow-y-auto p-3">
+            {children}
+          </div>
           {footer && <div className="flex max-h-2/5 shrink-0 flex-col border-t border-line p-3">{footer}</div>}
           <Edge side={side} width={layout.width} onResize={(width) => change({ width })} />
         </>

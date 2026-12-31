@@ -1,5 +1,6 @@
 import {
   ArrowDownToLine,
+  Ban,
   Circle,
   CircleDot,
   Copy,
@@ -20,12 +21,12 @@ import { useTranslation } from "react-i18next";
 import { ContextMenu } from "@/components/ContextMenu";
 import { TreeGroup, TreeNote, TreeRow } from "@/components/Tree";
 import type { Language } from "@/i18n";
-import type { LoadCase, Part, Study } from "@/lib/api/client";
+import type { LoadCase, Obstacle, Part, Study } from "@/lib/api/client";
 import { useEngineBlock } from "@/lib/engine/useEngineBlock";
-import { formatNumber, formatPercent } from "@/lib/format";
+import { formatLength, formatNumber, formatPercent, formatSize } from "@/lib/format";
 import { usePreferences } from "@/lib/preferences/preferencesStore";
 import { WEIGHT } from "@/lib/study/input";
-import { elementsOf, shownCase, type StudyElement, useStudy } from "@/lib/study/model";
+import { type FaceElement, faceElementsOf, facesOf, shownCase, type StudyElement, useStudy } from "@/lib/study/model";
 import { caseName, describeFaces, describeForce, nameOf, studyName } from "@/lib/study/names";
 import { thicknessOf } from "@/lib/study/preserved";
 import { useStudyStore } from "@/lib/study/studyStore";
@@ -64,13 +65,19 @@ export function StudyTree({ part }: { part: Part }) {
           ))}
         </TreeGroup>
         <TreeGroup {...titled(t, t("study.tree.preserved"))}>
-          {elementsOf(study).length === 0 && <TreeNote>{t("study.tree.no_preserved")}</TreeNote>}
+          {faceElementsOf(study).length === 0 && <TreeNote>{t("study.tree.no_preserved")}</TreeNote>}
           {study.preserved.map((element) => (
             <ElementRow key={element.id} part={part} item={{ kind: "preserved", element }} />
           ))}
-          {elementsOf(study).map(
+          {faceElementsOf(study).map(
             (item) => item.kind !== "preserved" && <AutomaticRow key={item.element.id} part={part} study={study} item={item} />,
           )}
+        </TreeGroup>
+        <TreeGroup {...titled(t, t("study.tree.obstacles"))}>
+          {study.obstacles.length === 0 && <TreeNote>{t("study.tree.no_obstacle")}</TreeNote>}
+          {study.obstacles.map((element) => (
+            <ElementRow key={element.id} part={part} item={{ kind: "obstacle", element }} />
+          ))}
         </TreeGroup>
       </ul>
     </section>
@@ -148,13 +155,22 @@ const LOOKS = {
   support: { icon: Lock, iconColor: "text-support" },
   load: { icon: ArrowDownToLine, iconColor: "text-load" },
   preserved: { icon: Shield, iconColor: "text-preserved" },
+  obstacle: { icon: Ban, iconColor: "text-obstacle" },
 };
 
-const describeThickness = (t: TFunction, item: StudyElement, language: Language) =>
+const describeSpace = (t: TFunction, obstacle: Obstacle, language: Language) =>
+  obstacle.shape === "box"
+    ? t("study.tree.box", { size: formatSize(obstacle.size_mm, language) })
+    : t("study.tree.cylinder", {
+        diameter: formatLength(obstacle.diameter_mm, language),
+        length: formatLength(obstacle.length_mm, language),
+      });
+
+const describeThickness = (t: TFunction, item: FaceElement, language: Language) =>
   t("study.tree.thickness", { thickness: formatNumber(thicknessOf(item), language, 2) });
 
 /** What a support or a load keeps by itself. It is changed and deleted with it. */
-function AutomaticRow({ part, study, item }: { part: Part; study: Study; item: StudyElement }) {
+function AutomaticRow({ part, study, item }: { part: Part; study: Study; item: FaceElement }) {
   const { t, i18n } = useTranslation();
   const { id, faces } = item.element;
   const isHidden = useStudyStore((state) => state.hidden.has(id));
@@ -176,7 +192,8 @@ function AutomaticRow({ part, study, item }: { part: Part; study: Study; item: S
 function ElementRow({ part, item }: { part: Part; item: StudyElement }) {
   const { t, i18n } = useTranslation();
   const study = useStudy();
-  const { id, faces } = item.element;
+  const { id } = item.element;
+  const faces = facesOf(item);
   const isSelected = useStudyStore((state) => state.selectedId === id);
   const isHidden = useStudyStore((state) => state.hidden.has(id));
   const unit = usePreferences((state) => state.preferences.force_unit);
@@ -185,14 +202,24 @@ function ElementRow({ part, item }: { part: Part; item: StudyElement }) {
   if (!study) return null;
   const { select, edit, toggle, remove } = useStudyStore.getState();
   const name = nameOf(t, study, id);
-  const where = describeFaces(t, part, faces);
   const language = i18n.language as Language;
-  const what =
-    item.kind === "load"
-      ? describeForce(t, item.element.force_n, unit, language)
-      : item.kind === "support"
-        ? t(`study.support.kinds.${item.element.kind}`)
-        : describeThickness(t, item, language);
+  /** What it is, then where. The row has little room: what the name or the 3D view says is left to the tooltip. */
+  const describe = (): { detail: string; hint: string } => {
+    if (item.kind === "obstacle") {
+      const detail = describeSpace(t, item.element, language);
+      return { detail, hint: `${t(`study.obstacle.shapes.${item.element.shape}`)} · ${detail}` };
+    }
+    const where = describeFaces(t, part, faces);
+    if (item.kind === "preserved") {
+      const detail = describeThickness(t, item, language);
+      return { detail, hint: `${detail} · ${where}` };
+    }
+    const what =
+      item.kind === "load"
+        ? describeForce(t, item.element.force_n, unit, language)
+        : t(`study.support.kinds.${item.element.kind}`);
+    return { detail: `${what} · ${where}`, hint: `${what} · ${where}` };
+  };
   const visibility = {
     icon: isHidden ? EyeOff : Eye,
     label: t(isHidden ? "study.actions.show" : "study.actions.hide", { name }),
@@ -209,8 +236,7 @@ function ElementRow({ part, item }: { part: Part; item: StudyElement }) {
       <TreeRow
         {...LOOKS[item.kind]}
         label={name}
-        detail={item.kind === "preserved" ? what : `${what} · ${where}`}
-        hint={`${what} · ${where}`}
+        {...describe()}
         selected={isSelected}
         faded={isHidden}
         actions={[visibility, deletion]}

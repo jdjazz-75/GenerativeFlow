@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import i18next from "@/i18n";
 import { emptyStudy, openedProject } from "@/test/projects";
-import { load, simpleStudy, support, withLoads } from "@/test/studies";
+import { box, cylinder, load, simpleStudy, support, withLoads } from "@/test/studies";
 import { examplePart } from "@/test/parts";
 
 import { withLoad, withoutElement, withSupport } from "./edit";
@@ -77,4 +77,8 @@ it("the elements under the mouse are those that hold all of its faces", () => {
   expect(elementsOn(simpleStudy, [0]).map(({ element }) => element.id)).toEqual(["weight"]);
   expect(elementsOn(simpleStudy, [0, 4, 5])).toEqual([]);
   expect(elementsOn(simpleStudy, [])).toEqual([]);
+  // A cylinder is on its hole, and a box on nothing.
+  const guarded = { ...simpleStudy, obstacles: [cylinder, box] };
+  expect(elementsOn(guarded, [4, 5]).map(({ element }) => element.id)).toEqual(["wall", "screw"]);
+  expect(elementsOn(guarded, [])).toEqual([]);
 });
