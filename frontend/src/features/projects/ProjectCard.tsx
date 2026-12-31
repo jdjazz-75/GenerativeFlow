@@ -1,7 +1,8 @@
-import { Box, FolderOpen, TriangleAlert } from "lucide-react";
+import { Box, EllipsisVertical, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Button, FOCUS, IconButton } from "@/components/Button";
+import { Button, FOCUS } from "@/components/Button";
+import { MenuButton } from "@/components/MenuButton";
 import { Tooltip } from "@/components/Tooltip";
 import type { Language } from "@/i18n";
 import type { ProjectSummary } from "@/lib/api/client";
@@ -11,11 +12,20 @@ import { useImports } from "@/lib/model/importStore";
 import { useImportBlock } from "@/lib/model/useImportBlock";
 import { useProjectActions } from "@/lib/project/actionStore";
 
+import { useProjectCommands } from "./useProjectCommands";
+
 /** A project of the home screen: a click opens it. A damaged one says what to do instead. */
 export function ProjectCard({ project }: { project: ProjectSummary }) {
+  const { t } = useTranslation();
+  const { name, state } = project;
+  const { actions, dialog } = useProjectCommands(name, state === "ready");
   return (
     <li className="relative flex rounded-md border border-line bg-surface">
-      {project.state === "ready" ? <ReadyProject project={project} /> : <DamagedProject project={project} />}
+      {state === "ready" ? <ReadyProject project={project} /> : <DamagedProject project={project} />}
+      <div className="absolute top-1.5 right-1.5">
+        <MenuButton icon={EllipsisVertical} label={t("projects.actions", { name })} actions={actions} />
+      </div>
+      {dialog}
     </li>
   );
 }
@@ -23,45 +33,30 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
 function ReadyProject({ project }: { project: ProjectSummary }) {
   const { t } = useTranslation();
   const blocked = useImportBlock();
-  const engineBlock = useEngineBlock();
-  const showFolder = useProjectActions((state) => state.showFolder);
   const colors = blocked === undefined ? "hover:bg-hover" : "cursor-not-allowed opacity-60";
   return (
-    <>
-      <Tooltip wide text={blocked}>
-        {(help) => (
-          <button
-            type="button"
-            aria-label={t("projects.open", { name: project.name })}
-            aria-disabled={blocked !== undefined}
-            className={`flex w-full min-w-0 flex-col rounded-md text-left ${colors} ${FOCUS}`}
-            onClick={() => {
-              if (blocked === undefined) void useImports.getState().openProject(project.name);
-            }}
-            {...help}
-          >
-            <span className="flex h-28 w-full items-center justify-center rounded-t-md border-b border-line bg-panel text-muted">
-              <Box size={40} strokeWidth={1} aria-hidden />
-            </span>
-            <span className="block w-full p-3">
-              <Summary project={project} />
-              {project.note && <span className="mt-1.5 line-clamp-2 wrap-anywhere">{project.note}</span>}
-            </span>
-          </button>
-        )}
-      </Tooltip>
-      <div className="absolute top-1.5 right-1.5">
-        <IconButton
-          compact
-          icon={FolderOpen}
-          label={t("projects.show_folder")}
-          hint={engineBlock}
+    <Tooltip wide text={blocked}>
+      {(help) => (
+        <button
+          type="button"
+          aria-label={t("projects.open", { name: project.name })}
+          aria-disabled={blocked !== undefined}
+          className={`flex w-full min-w-0 flex-col rounded-md text-left ${colors} ${FOCUS}`}
           onClick={() => {
-            if (engineBlock === undefined) void showFolder(project.name);
+            if (blocked === undefined) void useImports.getState().openProject(project.name);
           }}
-        />
-      </div>
-    </>
+          {...help}
+        >
+          <span className="flex h-28 w-full items-center justify-center rounded-t-md border-b border-line bg-panel text-muted">
+            <Box size={40} strokeWidth={1} aria-hidden />
+          </span>
+          <span className="block w-full p-3">
+            <Summary project={project} />
+            {project.note && <span className="mt-1.5 line-clamp-2 wrap-anywhere">{project.note}</span>}
+          </span>
+        </button>
+      )}
+    </Tooltip>
   );
 }
 
@@ -72,7 +67,7 @@ function DamagedProject({ project }: { project: ProjectSummary }) {
   if (project.state === "ready") return null;
   return (
     <div className="flex min-w-0 flex-col p-3">
-      <span className="flex items-start gap-2">
+      <span className="flex items-start gap-2 pr-6">
         <TriangleAlert size={18} aria-hidden className="mt-px shrink-0" />
         <span className="min-w-0">
           <Summary project={project} />

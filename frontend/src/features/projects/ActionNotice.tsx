@@ -7,12 +7,20 @@ import { useImportBlock } from "@/lib/model/useImportBlock";
 import { useProjectActions } from "@/lib/project/actionStore";
 import { useProject } from "@/lib/project/projectStore";
 
-/** Why an action on a project did not succeed. A project that cannot be saved must not be a trap. */
+/** What became of an action on a project. One that cannot be saved must not be a trap. */
 export function ActionNotice() {
   const { t } = useTranslation();
-  const { failure, closeUnsaved, dismiss } = useProjectActions();
+  const { failure, copied, closeUnsaved, dismiss } = useProjectActions();
   const unsaved = useProject((state) => state.unsaved);
+  const openedId = useProject((state) => state.opened?.id);
   const blocked = useImportBlock();
+  if (copied !== null && copied.originalId === openedId) {
+    return (
+      <Notice kind="done" title={t("projects.copied", { name: copied.name })} onClose={dismiss}>
+        <p>{t("projects.copied_text")}</p>
+      </Notice>
+    );
+  }
   if (!failure) return null;
   const { action, error } = failure;
   return (

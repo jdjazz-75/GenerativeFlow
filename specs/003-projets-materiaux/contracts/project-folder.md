@@ -42,4 +42,4 @@ Règles :
 - `project.json` et `model.step` suffisent pour ouvrir un projet. Le reste peut manquer.
 - Un champ inconnu est ignoré à la lecture.
 - Aucun chemin n'est écrit dans le fichier : le dossier se copie et se déplace librement.
-- Les dossiers `.generativeflow-…` sont des projets en cours de création. L'application les efface d'elle-même.
+- Les dossiers `.generativeflow-` suivis de 32 chiffres hexadécimaux sont des projets en cours de création. L'application les efface d'elle-même. Un nom qui y ressemble seulement est un projet comme un autre.

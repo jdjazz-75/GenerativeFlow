@@ -9,7 +9,7 @@ Complète les contrats des features [001](../../001-socle-application/contracts/
 | GET | `/api/projects` | | 200 `ProjectList` | |
 | POST | `/api/projects/open` | `{ name }` | 202 `Job` | 404 `project_not_found`, 409 `job_busy`, `project_damaged` ou `project_too_recent` |
 | POST | `/api/projects/rename` | `{ name, new_name }` | 204 | 404, 409 `job_busy`, `name_taken` ou `project_in_use`, 422 `name_…` |
-| POST | `/api/projects/duplicate` | `{ name }` | 200 `{ name }`, celui de la copie | 404, 409 `project_damaged` ou `project_too_recent`, 507 `disk_full` |
+| POST | `/api/projects/duplicate` | `{ name }` | 200 `{ name }`, celui de la copie | 404, 409 `project_damaged`, `project_too_recent` ou `project_in_use`, 507 `disk_full` |
 | POST | `/api/projects/delete` | `{ name }` | 204 | 404, 409 `job_busy`, `project_in_use` ou `recycle_bin_unavailable` |
 | POST | `/api/projects/show` | `{ name }`, vide pour l'emplacement lui-même | 204 | 404 |
 | PUT | `/api/projects/location` | `{ folder }`, vide pour l'emplacement par défaut | 204 | 409 `job_busy`, `projects_folder_unavailable` ou `projects_folder_protected`, 422 `projects_folder_relative` |
@@ -46,7 +46,8 @@ Complète les contrats des features [001](../../001-socle-application/contracts/
 - Fermer sans projet ouvert n'est pas une erreur.
 - `DELETE /api/project` ferme seulement : rien n'est supprimé sur le disque.
 - Changer l'emplacement ferme le projet ouvert et ne déplace rien. L'emplacement est essayé avant : refusé, il ne change rien. Donner celui qui est déjà utilisé ne ferme rien.
-- Renommer ou supprimer le projet ouvert passe par les mêmes routes. Supprimé, il est fermé.
+- Renommer ou supprimer le projet ouvert passe par les mêmes routes. Renommé, il garde son identifiant et sa révision. Supprimé, il est fermé.
+- Renommer et supprimer peuvent aussi échouer avec `projects_folder_protected`.
 
 ## Flux `/api/events`
 

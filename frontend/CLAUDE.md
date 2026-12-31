@@ -17,6 +17,7 @@
 - Action qui ne s'applique pas : la griser avec sa raison (`blocked` de `Button`, `ToolButton` et `ContextMenu`), ne pas la cacher.
 - Panneau latéral : `components/SidePanel`, qui gère largeur, repli et fermeture. Entrée et Échap : `usePanelKeys`.
 - Saisie d'un nombre : `NumberField`, avec le texte tapé dans le formulaire et `parseNumber` pour le lire. Avant une perte : `Confirm`, à côté de ce qui est concerné.
+- Question sur un projet : `Dialog`, jamais pendant un calcul.
 
 ## Vue 3D
 

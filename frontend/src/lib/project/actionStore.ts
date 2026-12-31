@@ -2,6 +2,7 @@ import { create } from "zustand";
 
 import { api, ApiError } from "@/lib/api/client";
 
+import { useProject } from "./projectStore";
 import { readProject, saveNow } from "./sync";
 
 /** Look for the projects in another folder. Rejects when it cannot be used: the panel that asks says why. */
@@ -11,7 +12,25 @@ export async function changeLocation(folder: string | null): Promise<void> {
   await readProject();
 }
 
-type Action = "close" | "show_folder";
+const isOpen = (name: string) => useProject.getState().opened?.name === name;
+
+/** Rejects when Windows refuses the name: the dialog that asks says why. */
+export async function renameProject(name: string, newName: string): Promise<void> {
+  const wasOpen = isOpen(name);
+  await api.renameProject(name, newName);
+  if (wasOpen) await readProject(); // before the next event
+}
+
+/** Send a project to the recycle bin. Rejects when it is still there. */
+export async function deleteProject(name: string): Promise<void> {
+  const wasOpen = isOpen(name);
+  // It can be taken back from there: with everything, if it can still be saved.
+  if (wasOpen) await saveNow().catch(() => undefined);
+  await api.deleteProject(name);
+  if (wasOpen) await readProject();
+}
+
+type Action = "close" | "show_folder" | "duplicate";
 
 interface ActionState {
   /** The last action that did not succeed, until the user has read it. */
@@ -22,12 +41,17 @@ interface ActionState {
   closeUnsaved: () => Promise<void>;
   /** Open the Windows explorer on a project, or on the folder that holds them all. */
   showFolder: (name: string | null) => Promise<void>;
+  /** Copy a project. The open one stays the same. */
+  duplicate: (name: string) => Promise<void>;
+  isCopying: boolean;
+  /** The last copy of the open project: the list that shows it is not on the screen. */
+  copied: { name: string; originalId: string } | null;
   dismiss: () => void;
 }
 
-export const useProjectActions = create<ActionState>()((set) => {
+export const useProjectActions = create<ActionState>()((set, get) => {
   const attempt = async (action: Action, run: () => Promise<unknown>) => {
-    set({ failure: null });
+    set({ failure: null, copied: null });
     try {
       await run();
     } catch (error) {
@@ -47,6 +71,19 @@ export const useProjectActions = create<ActionState>()((set) => {
       }),
     closeUnsaved: () => attempt("close", closeUnsaved),
     showFolder: (name) => attempt("show_folder", () => api.showProjectFolder(name)),
-    dismiss: () => set({ failure: null }),
+    isCopying: false,
+    copied: null,
+    duplicate: async (name) => {
+      if (get().isCopying) return;
+      set({ isCopying: true });
+      await attempt("duplicate", async () => {
+        if (isOpen(name)) await saveNow();
+        const copy = await api.duplicateProject(name);
+        const { opened } = useProject.getState();
+        if (opened?.name === name) set({ copied: { name: copy.name, originalId: opened.id } });
+      });
+      set({ isCopying: false });
+    },
+    dismiss: () => set({ failure: null, copied: null }),
   };
 });

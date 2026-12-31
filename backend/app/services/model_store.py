@@ -168,6 +168,15 @@ class ModelStore:
         if self._workspace.move(folder):
             self._forget()
 
+    def rename_project(self, name: str, new_name: str) -> None:
+        self._refuse_if_busy()  # a reading ends by opening a project under the name it had
+        self._workspace.rename(name, new_name)
+
+    def delete_project(self, name: str) -> None:
+        self._refuse_if_busy()
+        if self._workspace.delete(name):
+            self._forget()
+
     def _forget(self) -> None:
         with self._lock:
             before = self._state

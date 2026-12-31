@@ -30,6 +30,8 @@ class Settings:
     compute_threads: int = field(default_factory=default_compute_threads)
     open_browser: bool = True
     projects_dir: Path | None = None
+    uses_recycle_bin: bool = False
+    """Never the one of the user unless asked, as for the projects."""
 
     @property
     def default_projects_dir(self) -> Path:
@@ -45,6 +47,11 @@ class Settings:
         """The imported part. Emptied each time the application starts."""
         return self.data_dir / "session"
 
+    @property
+    def recycled_dir(self) -> Path:
+        """Takes the place of the recycle bin in a trial."""
+        return self.data_dir / "recycled"
+
     @classmethod
     def from_env(cls) -> "Settings":
         custom_dir = os.environ.get("GENERATIVEFLOW_DATA_DIR")
@@ -53,4 +60,5 @@ class Settings:
             data_dir=Path(custom_dir) if custom_dir else Path(local_app_data) / "GenerativeFlow",
             open_browser=os.environ.get("GENERATIVEFLOW_NO_BROWSER") != "1",
             projects_dir=None if custom_dir else documents_dir() / "GenerativeFlow",
+            uses_recycle_bin=not custom_dir,
         )

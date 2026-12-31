@@ -6,12 +6,14 @@ test("a part is imported with the button, framed and measured", async ({ home, p
   await home.mouse.wheel(0, 1200); // whatever the view shows, the new part is framed
   await settled(home);
   const before = await readCamera(home);
+  const shown = (await viewer(home).getAttribute("data-part")) ?? "";
   const [chooser] = await Promise.all([
     home.waitForEvent("filechooser"),
     home.getByRole("button", { name: "Importer un STEP" }).click(),
   ]);
   await chooser.setFiles(parts("drilled_block.step"));
   await expect(properties(home)).toContainText("drilled_block.step");
+  await expect(viewer(home)).not.toHaveAttribute("data-part", shown); // the view gets the part after the panel
   await settled(home);
 
   await expect(properties(home)).toContainText("80 × 40 × 20 mm");

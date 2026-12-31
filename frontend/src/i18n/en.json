@@ -140,7 +140,7 @@
     "project_not_saved": "Windows refuses to write in the folder of the project. Check that it is not protected and that no other program is using its files.",
     "disk_full": "The disk is full. Free some space, then try again.",
     "name_empty": "Give the project a name.",
-    "name_character": "The character {{character}} is not allowed in a folder name. Remove it.",
+    "name_character": "The character “{{character}}” is not allowed in a folder name. Remove it.",
     "name_reserved": "Windows reserves the name “{{name}}”. Choose another one.",
     "name_ending": "A folder name cannot end with a dot or a space. Remove it.",
     "name_too_long": "This name is too long: {{limit}} characters at most.",
@@ -148,7 +148,7 @@
     "projects_folder_unavailable": "The projects folder, {{folder}}, cannot be reached. Check that its disk is connected and that you are allowed to write in it.",
     "projects_folder_protected": "Windows prevents projects from being saved in {{folder}}. This is controlled folder access, its protection against ransomware. Choose another location in the settings, or allow python.exe in Windows Security, among the recently blocked apps.",
     "projects_folder_relative": "“{{folder}}” is not a complete path, such as D:\\3D projects. In File Explorer, right-click the folder, then choose “Copy as path”.",
-    "recycle_bin_unavailable": "There is no recycle bin on this disk: the project “{{name}}” would be lost for good. Delete its folder yourself in the file explorer.",
+    "recycle_bin_unavailable": "The Windows recycle bin cannot take the project “{{name}}”: it is missing from this disk, turned off or too small. It would be lost for good. Delete its folder yourself in the file explorer.",
     "material_not_found": "The material “{{name}}” is no longer in the library. It may have been renamed or deleted in another tab.",
     "material_name_taken": "A material is already called “{{name}}”. Choose another name.",
     "material_builtin": "The material “{{name}}” comes with the application: it can be neither renamed nor deleted. Duplicate it to make another one.",
@@ -295,7 +295,8 @@
     "not_saved": "Not saved: {{reason}}",
     "failed": {
       "close": "The project is still open",
-      "show_folder": "The folder was not opened"
+      "show_folder": "The folder was not opened",
+      "duplicate": "The project was not duplicated"
     },
     "location": {
       "open": "Projects location…",
@@ -316,7 +317,21 @@
     "close_unsaved": "Close without saving",
     "open_failed": "The project was not opened",
     "part_damaged": "The part kept in this project (model.step) cannot be read, or is not the same any more. Put the original STEP file back in its place, in the project folder, then try again.",
-    "open_crashed": "Reading the part of this project stopped the computation engine, which was restarted. Its model.step file is probably damaged: put the original STEP file back in its place, in the project folder."
+    "open_crashed": "Reading the part of this project stopped the computation engine, which was restarted. Its model.step file is probably damaged: put the original STEP file back in its place, in the project folder.",
+    "rename": "Rename…",
+    "duplicate": "Duplicate",
+    "delete": "Delete…",
+    "actions": "Actions for {{name}}",
+    "not_readable": "This version cannot read this project: there is nothing safe to copy.",
+    "name": "Project name",
+    "name_hint": "It is also the name of its folder.",
+    "rename_title": "Rename “{{name}}”",
+    "delete_title": "Delete “{{name}}”?",
+    "delete_text": "Its folder will go to the Windows recycle bin, from which you can restore it.",
+    "delete_open": "It is open: it will be saved, then closed.",
+    "delete_action": "Delete",
+    "copied": "Copy created: {{name}}",
+    "copied_text": "It is on the home screen. You are still working on the original."
   },
   "materials": {
     "open": "Materials…",

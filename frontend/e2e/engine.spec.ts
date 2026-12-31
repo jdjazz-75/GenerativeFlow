@@ -55,7 +55,8 @@ test("a killed computation is explained in less than 3 s, and can be started aga
   await expect(home.getByRole("alert")).toContainText("Le calcul s'est arrêté brutalement", { timeout: 3000 });
   await expect(status(home)).toContainText("Moteur prêt");
   await testButton(home).click();
-  await expect(status(home)).toContainText("Compte à rebours");
+  // A new process loads the engine first: 3.5 s on a computer at rest, more on a busy one.
+  await expect(status(home)).toContainText("Compte à rebours", { timeout: 12_000 });
   await expect.poll(() => percent(home)).toBeGreaterThan(2);
   await home.getByRole("button", { name: "Annuler" }).click();
   await expect(status(home)).toContainText("Annulé");

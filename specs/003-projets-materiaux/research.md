@@ -39,7 +39,8 @@ Mesures faites le 2026-12-30 sur la machine de référence, avec Python 3.13 et 
 - **Décision** : un nom reçu par l'API doit être exactement celui d'une entrée du dossier des projets. Il n'est jamais assemblé en chemin avant ce contrôle.
 - **Pourquoi** : `..\..\autre` ne peut pas correspondre à une entrée. Il n'y a aucune règle à contourner.
 - **Transport** : le nom voyage dans le corps ou les paramètres d'une demande, jamais dans le chemin de l'adresse, où `%` et `#` posent problème.
-- **Reconnaître un projet** : un dossier qui contient `project.json` ou `project.previous.json`. Tout le reste est ignoré.
+- **Reconnaître un projet** : un dossier qui contient `project.json` ou `project.previous.json`. Tout le reste est ignoré, et ne peut être ni renommé, ni copié, ni supprimé.
+- **Copie en cours de travail** : dupliquer ne bloque rien. Chaque fichier est remplacé d'un coup à l'enregistrement, donc chaque fichier copié est entier.
 
 ## R6. Dossier Documents
 
@@ -54,10 +55,10 @@ Mesures faites le 2026-12-30 sur la machine de référence, avec Python 3.13 et 
 
 ## R7. Corbeille
 
-- **Décision** : `send2trash`, seulement si le disque a une corbeille active : disque fixe (`GetDriveType`), et corbeille non désactivée pour ce volume (valeur `NukeOnDelete` du registre). Sinon `recycle_bin_unavailable`, et rien n'est touché.
+- **Décision** : `send2trash`, seulement si le disque a une corbeille active : disque fixe (`GetDriveType`), corbeille non désactivée pour ce volume (valeur `NukeOnDelete` du registre) ni par une stratégie (`NoRecycleFiles`), et assez grande (`MaxCapacity`). Sinon `recycle_bin_unavailable`, et rien n'est touché.
 - **Pourquoi** : lu dans son code, `send2trash` demande à Windows de ne poser aucune question. Sur une clé USB ou un dossier réseau, Windows efface alors définitivement, sans erreur.
 - **Constaté** : 0,11 s, utilisable depuis un fil du serveur. Si un fichier du dossier est ouvert ailleurs, la suppression échoue et tout reste en place.
-- **Tests** : la corbeille est remplacée par un dossier. Un seul essai réel, à la main, dans `quickstart.md`.
+- **Essais** : la corbeille est remplacée par le sous-dossier `recycled` du dossier de données, si `GENERATIVEFLOW_DATA_DIR` est défini et dans tous les tests. Un seul essai réel, à la main, dans `quickstart.md`.
 
 ## R8. Projet ouvert et onglets
 

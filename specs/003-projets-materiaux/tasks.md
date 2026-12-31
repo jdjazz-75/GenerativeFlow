@@ -98,18 +98,18 @@
 
 **Independent Test**: contrôles 8 à 10 et 13 de `quickstart.md`.
 
-**Fait en avance** : le choix de l'emplacement (tests, serveur, `LocationPanel.tsx`), demandé après le premier essai, car Windows bloquait l'écriture dans les Documents. Ses tests sont dans `backend/tests/integration/test_projects_location.py`. Le reste de T034 à T038 est à faire.
+**Fait en avance** : le choix de l'emplacement (tests, serveur, `LocationPanel.tsx`), demandé après le premier essai, car Windows bloquait l'écriture dans les Documents. Ses tests sont dans `backend/tests/integration/test_projects_location.py`.
 
 ### Tests
 
-- [ ] T034 [P] [US3] Tests dans `backend/tests/integration/test_projects.py` : renommer (fermé, ouvert, majuscules seules, dossier utilisé par un autre programme), dupliquer (contenu identique, copie indépendante, projet endommagé refusé), supprimer (corbeille remplacée par un dossier, projet ouvert, disque sans corbeille, corbeille désactivée, fichier retenu), pendant un traitement, changer d'emplacement (relatif, inexistant, fichier, protégé, retour au défaut, projets intacts)
-- [ ] T035 [P] [US3] Parcours Playwright dans `frontend/e2e/projects.spec.ts` : renommer avec chaque refus, dupliquer, supprimer et renoncer, sur l'accueil et depuis le menu « Projet », changer d'emplacement, aucun texte français une fois passé en anglais
+- [X] T034 [P] [US3] Tests dans `backend/tests/integration/test_projects.py` : renommer (fermé, ouvert, majuscules seules, dossier utilisé par un autre programme), dupliquer (contenu identique, copie indépendante, projet endommagé refusé), supprimer (corbeille remplacée par un dossier, projet ouvert, disque sans corbeille, corbeille désactivée, fichier retenu), pendant un traitement, changer d'emplacement (relatif, inexistant, fichier, protégé, retour au défaut, projets intacts)
+- [X] T035 [P] [US3] Parcours Playwright dans `frontend/e2e/projects.spec.ts` : renommer avec chaque refus, dupliquer, supprimer et renoncer, sur l'accueil et depuis le menu « Projet », changer d'emplacement, aucun texte français une fois passé en anglais
 
 ### Implémentation
 
-- [ ] T036 [US3] Compléter `backend/app/core/windows.py` (disque avec corbeille active, R7 de `research.md`), `project_folder.py` et `workspace.py` : renommer, dupliquer, supprimer, changer d'emplacement ; routes dans `backend/app/api/projects.py` selon `contracts/api.md` ; régénérer les types
-- [ ] T037 [P] [US3] Créer `frontend/src/components/Dialog.tsx`, puis `RenameDialog.tsx` et `DeleteDialog.tsx` dans `frontend/src/features/projects/`, avec leurs tests
-- [ ] T038 [US3] Ajouter ces actions à `ProjectCard.tsx` et `ProjectMenu.tsx`, grisées avec leur raison ; créer `LocationPanel.tsx`, ouvert depuis l'icône des paramètres, qui dit que les projets existants ne sont pas déplacés
+- [X] T036 [US3] Compléter `backend/app/core/windows.py` (disque avec corbeille active, R7 de `research.md`), `project_folder.py` et `workspace.py` : renommer, dupliquer, supprimer, changer d'emplacement ; routes dans `backend/app/api/projects.py` selon `contracts/api.md` ; régénérer les types
+- [X] T037 [P] [US3] Créer `frontend/src/components/Dialog.tsx`, puis `RenameDialog.tsx` et `DeleteDialog.tsx` dans `frontend/src/features/projects/`, avec leurs tests
+- [X] T038 [US3] Ajouter ces actions à `ProjectCard.tsx` et `ProjectMenu.tsx`, grisées avec leur raison ; créer `LocationPanel.tsx`, ouvert depuis l'icône des paramètres, qui dit que les projets existants ne sont pas déplacés
 
 **Checkpoint**: l'accueil se range sans passer par l'explorateur. Arrêt pour essai.
 

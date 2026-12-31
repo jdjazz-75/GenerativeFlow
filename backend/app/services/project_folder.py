@@ -3,6 +3,7 @@
 import errno
 import logging
 import os
+import re
 import shutil
 import threading
 import uuid
@@ -13,9 +14,10 @@ from pathlib import Path
 
 from app.core.errors import AppError
 from app.core.files import when_free, write_atomically
+from app.core.windows import RecycleBinUnavailableError
 from app.schemas.common import ErrorCode
 from app.schemas.project import ProjectFile, ProjectState, ProjectSummary
-from app.services.project_names import numbered
+from app.services.project_names import check_name, numbered
 from app.services.project_versions import (
     CURRENT_VERSION,
     TooRecentProject,
@@ -30,8 +32,10 @@ logger = logging.getLogger(__name__)
 PROJECT_FILE = "project.json"
 PREVIOUS_FILE = "project.previous.json"
 MODEL_FILE = "model.step"
-UNFINISHED = ".generativeflow-"
-"""Start of the name of a folder that is not a project yet."""
+UNFINISHED = re.compile(r"\.generativeflow-[0-9a-f]{32}")
+"""Name of a folder that is not a project yet. Whole: a user may choose a name that only looks like it."""
+UNFINISHED_FILES = frozenset({"project.tmp", "project.previous.tmp"})
+"""What a save is writing. See write_atomically."""
 DISK_FULL = frozenset({39, 112})  # Windows has two codes for it
 NOT_FOUND = 2  # a missing disk or parent folder is 3
 
@@ -100,6 +104,66 @@ class ProjectFolder:
 
         return self._appear(name, fill)
 
+    def rename(self, name: str, new_name: str) -> Path:
+        """The name of a project is only the one of its folder: nothing is written inside."""
+        path = self._find_project(name)
+        if new_name == name:
+            return path
+        check_name(new_name)
+        target = self.root / new_name
+        with self._movable(path):
+            try:
+                when_free(lambda: path.rename(target))
+            except FileExistsError as error:
+                raise AppError(ErrorCode.NAME_TAKEN, {"name": new_name}, status=409) from error
+        return target
+
+    def duplicate(self, name: str) -> Path:
+        """Copy a project under the next free name.
+
+        It may be saved meanwhile: each file is replaced at once, so each copy is whole.
+        """
+        path = self._find_project(name)
+        self.read(name)  # a damaged one must not become two
+
+        def fill(folder: Path) -> None:
+            with self._movable(path, only=path):
+                _copy_content(path, folder)
+
+        return self._appear(name, fill)
+
+    def delete(self, name: str, throw_away: Callable[[Path], None]) -> Path:
+        """Hand a project over to the recycle bin."""
+        path = self._find_project(name)
+        try:
+            with self._movable(path):
+                when_free(lambda: throw_away(path))
+        except RecycleBinUnavailableError as error:
+            raise AppError(ErrorCode.RECYCLE_BIN_UNAVAILABLE, {"name": name}, status=409) from error
+        return path
+
+    def _find_project(self, name: str) -> Path:
+        """For what changes a folder: the others belong to the user."""
+        path = self.find(name)
+        if not _is_project(path):
+            raise AppError(ErrorCode.PROJECT_NOT_FOUND, {"name": name}, status=404)
+        return path
+
+    @contextmanager
+    def _movable(self, path: Path, only: Path | None = None) -> Iterator[None]:
+        """Say why Windows refuses to touch a project, or only its files when `only` is given."""
+        try:
+            yield
+        except OSError as error:
+            if only is not None and not Path(error.filename or "").is_relative_to(only):
+                raise  # about the copy
+            logger.warning("%s cannot be moved or read: %s", path, error)
+            if not path.is_dir():
+                raise AppError(ErrorCode.PROJECT_NOT_FOUND, {"name": path.name}, status=404) from error
+            if error.winerror == NOT_FOUND:
+                raise self._protected() from error
+            raise AppError(ErrorCode.PROJECT_IN_USE, {"name": path.name}, status=409) from error
+
     def _appear(self, name: str, fill: Callable[[Path], None]) -> Path:
         """Fill a folder, then give it its name: the project appears whole, or not at all."""
         with _creation:  # what another one is still filling would look abandoned
@@ -115,7 +179,7 @@ class ProjectFolder:
                 raise _disk_full(error) or self._unavailable() from error
 
     def _make_unfinished(self) -> Path:
-        folder = self.root / f"{UNFINISHED}{uuid.uuid4().hex}"
+        folder = self.root / f".generativeflow-{uuid.uuid4().hex}"
         with self._usable():
             self.root.mkdir(parents=True, exist_ok=True)
             self._remove_unfinished()
@@ -130,9 +194,7 @@ class ProjectFolder:
         except OSError as error:
             # The answer of controlled folder access, the protection of Windows against ransomware.
             if error.winerror == NOT_FOUND:
-                logger.warning("Windows protects the projects folder: %s", self.root)
-                params: dict[str, str | float] = {"folder": str(self.root)}
-                raise AppError(ErrorCode.PROJECTS_FOLDER_PROTECTED, params, status=409) from error
+                raise self._protected() from error
             raise _disk_full(error) or self._unavailable() from error
 
     def _settle(self, folder: Path, name: str) -> Path:
@@ -146,8 +208,13 @@ class ProjectFolder:
         raise AssertionError("there is always another number")
 
     def _remove_unfinished(self) -> None:
-        for path in self.root.glob(f"{UNFINISHED}*"):
-            shutil.rmtree(path, ignore_errors=True)
+        for path in self.root.glob(".generativeflow-*"):
+            if UNFINISHED.fullmatch(path.name):
+                shutil.rmtree(path, ignore_errors=True)
+
+    def _protected(self) -> AppError:
+        logger.warning("Windows protects the projects folder: %s", self.root)
+        return AppError(ErrorCode.PROJECTS_FOLDER_PROTECTED, {"folder": str(self.root)}, status=409)
 
     def _unavailable(self) -> AppError:
         logger.warning("The projects folder cannot be used: %s", self.root)
@@ -179,6 +246,19 @@ def _text(project: ProjectFile) -> str:
     return project.model_dump_json(indent=2)
 
 
+def _copy_content(source: Path, target: Path) -> None:
+    for folder, _, names in source.walk(on_error=_fail):  # otherwise, a part of it would be left out
+        copy = target / folder.relative_to(source)
+        copy.mkdir(exist_ok=True)
+        for name in names:
+            if folder != source or name not in UNFINISHED_FILES:
+                _copy_to_disk(folder / name, copy / name)
+
+
+def _fail(error: OSError) -> None:
+    raise error
+
+
 def _copy_to_disk(source: Path, target: Path) -> None:
     with source.open("rb") as original, target.open("wb") as copy:
         shutil.copyfileobj(original, copy, 1024 * 1024)
@@ -206,11 +286,9 @@ def _disk_full(error: OSError) -> AppError | None:
 
 def _summary(path: Path) -> ProjectSummary | None:
     """None for a folder that is not a project."""
-    if path.name.startswith(UNFINISHED):
-        return None
     written, previous = _date(path / PROJECT_FILE), _date(path / PREVIOUS_FILE)
     date = written or previous
-    if date is None:
+    if date is None or not _is_project(path):
         return None
     state, note = ProjectState.READY, ""
     try:
@@ -231,6 +309,11 @@ def _summary(path: Path) -> ProjectSummary | None:
         note=note,
         thumbnail=None,
     )
+
+
+def _is_project(path: Path) -> bool:
+    is_known = (path / PROJECT_FILE).exists() or (path / PREVIOUS_FILE).exists()
+    return is_known and not UNFINISHED.fullmatch(path.name)
 
 
 def _date(path: Path) -> datetime | None:

@@ -36,7 +36,8 @@ interface TextFieldProps {
   label: string;
   name?: string;
   value: string;
-  maxLength: number;
+  /** Left out when a text that is too long must be explained rather than cut. */
+  maxLength?: number;
   readOnly?: boolean;
   error?: string | undefined;
   hint?: string | undefined;

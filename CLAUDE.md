@@ -58,7 +58,7 @@ npm run gen:api | check:api                                # types de l'API : le
 npm run build ; npm run e2e                                # parcours dans Edge, sur la version construite
 ```
 
-Pour ne pas toucher aux données de l'utilisateur pendant un essai : `GENERATIVEFLOW_DATA_DIR` (autre dossier) et
+Pour ne pas toucher aux données ni à la corbeille de l'utilisateur pendant un essai : `GENERATIVEFLOW_DATA_DIR` (autre dossier) et
 `GENERATIVEFLOW_NO_BROWSER=1` (pas d'onglet).
 
 Avant de déclarer une tâche terminée : tests rapides, qualité Python et `npm run typecheck` au vert.

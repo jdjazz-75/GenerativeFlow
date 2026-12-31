@@ -123,7 +123,7 @@ aucun ────────────────────────�
 | `projects_folder_unavailable` | `folder` | Emplacement absent, sans droit d'écriture ou qui n'est pas un dossier |
 | `projects_folder_protected` | `folder` | Création bloquée par l'accès contrôlé aux dossiers de Windows (R6 de `research.md`) |
 | `projects_folder_relative` | `folder` | L'emplacement saisi n'est pas un chemin complet |
-| `recycle_bin_unavailable` | `name` | |
+| `recycle_bin_unavailable` | `name` | Corbeille absente, désactivée ou trop petite : rien n'est supprimé |
 | `material_not_found` | `name` | |
 | `material_name_taken` | `name` | |
 | `material_builtin` | `name` | Renommer ou supprimer PLA ou PETG |

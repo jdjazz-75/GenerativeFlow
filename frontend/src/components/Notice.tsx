@@ -1,13 +1,13 @@
-import { CircleAlert, type LucideIcon, TriangleAlert, X } from "lucide-react";
+import { CircleAlert, CircleCheck, type LucideIcon, TriangleAlert, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { IconButton } from "./Button";
 
-const ICONS: Record<NoticeProps["kind"], LucideIcon> = { error: CircleAlert, warning: TriangleAlert };
+const ICONS: Record<NoticeProps["kind"], LucideIcon> = { error: CircleAlert, warning: TriangleAlert, done: CircleCheck };
 
 interface NoticeProps {
-  kind: "error" | "warning";
+  kind: "error" | "warning" | "done";
   title: string;
   children: ReactNode;
   /** Without it, one of the actions in the notice must be chosen. */
@@ -20,7 +20,7 @@ export function Notice({ kind, title, children, onClose }: NoticeProps) {
   const Icon = ICONS[kind];
   return (
     <div
-      role="alert"
+      role={kind === "done" ? "status" : "alert"}
       className="pointer-events-auto flex max-w-xl items-start gap-2.5 rounded-md border border-line bg-surface p-3 shadow-md select-text"
     >
       <Icon size={18} aria-hidden className="mt-px shrink-0" />

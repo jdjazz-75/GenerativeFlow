@@ -140,7 +140,7 @@
     "project_not_saved": "Windows refuse d'écrire dans le dossier du projet. Vérifiez qu'il n'est pas protégé et qu'aucun autre programme n'utilise ses fichiers.",
     "disk_full": "Le disque est plein. Libérez de la place, puis recommencez.",
     "name_empty": "Donnez un nom au projet.",
-    "name_character": "Le caractère {{character}} est interdit dans un nom de dossier. Retirez-le.",
+    "name_character": "Le caractère « {{character}} » est interdit dans un nom de dossier. Retirez-le.",
     "name_reserved": "Windows réserve le nom « {{name}} ». Choisissez-en un autre.",
     "name_ending": "Un nom de dossier ne peut pas finir par un point ni par un espace. Retirez-le.",
     "name_too_long": "Ce nom est trop long : {{limit}} caractères au plus.",
@@ -148,7 +148,7 @@
     "projects_folder_unavailable": "Le dossier des projets, {{folder}}, est inaccessible. Vérifiez que son disque est branché et que vous avez le droit d'y écrire.",
     "projects_folder_protected": "Windows empêche d'enregistrer un projet dans {{folder}}. C'est l'accès contrôlé aux dossiers, sa protection contre les rançongiciels. Choisissez un autre emplacement dans les réglages, ou autorisez python.exe dans Sécurité Windows, parmi les applications récemment bloquées.",
     "projects_folder_relative": "« {{folder}} » n'est pas un chemin complet, comme D:\\Projets 3D. Dans l'explorateur, faites un clic droit sur le dossier, puis « Copier en tant que chemin d'accès ».",
-    "recycle_bin_unavailable": "Il n'y a pas de corbeille sur ce disque : le projet « {{name}} » serait perdu pour de bon. Supprimez son dossier vous-même dans l'explorateur.",
+    "recycle_bin_unavailable": "La corbeille de Windows ne peut pas recevoir le projet « {{name}} » : elle est absente de ce disque, désactivée ou trop petite. Il serait perdu pour de bon. Supprimez son dossier vous-même dans l'explorateur.",
     "material_not_found": "La matière « {{name}} » n'est plus dans la bibliothèque. Elle a peut-être été renommée ou supprimée dans un autre onglet.",
     "material_name_taken": "Une matière s'appelle déjà « {{name}} ». Choisissez un autre nom.",
     "material_builtin": "La matière « {{name}} » est fournie avec l'application : elle ne peut être ni renommée ni supprimée. Dupliquez-la pour en faire une autre.",
@@ -295,7 +295,8 @@
     "not_saved": "Non enregistré : {{reason}}",
     "failed": {
       "close": "Le projet est resté ouvert",
-      "show_folder": "Le dossier n'a pas été ouvert"
+      "show_folder": "Le dossier n'a pas été ouvert",
+      "duplicate": "Le projet n'a pas été dupliqué"
     },
     "location": {
       "open": "Emplacement des projets…",
@@ -316,7 +317,21 @@
     "close_unsaved": "Fermer sans enregistrer",
     "open_failed": "Le projet n'a pas été ouvert",
     "part_damaged": "La pièce gardée dans ce projet (model.step) est illisible ou n'est plus la même. Remettez le fichier STEP d'origine à sa place, dans le dossier du projet, puis recommencez.",
-    "open_crashed": "La lecture de la pièce de ce projet a arrêté le moteur de calcul, qui a été relancé. Son fichier model.step est sans doute abîmé : remettez le fichier STEP d'origine à sa place, dans le dossier du projet."
+    "open_crashed": "La lecture de la pièce de ce projet a arrêté le moteur de calcul, qui a été relancé. Son fichier model.step est sans doute abîmé : remettez le fichier STEP d'origine à sa place, dans le dossier du projet.",
+    "rename": "Renommer…",
+    "duplicate": "Dupliquer",
+    "delete": "Supprimer…",
+    "actions": "Actions pour {{name}}",
+    "not_readable": "Ce projet est illisible par cette version : il n'y a rien de sûr à copier.",
+    "name": "Nom du projet",
+    "name_hint": "C'est aussi le nom de son dossier.",
+    "rename_title": "Renommer « {{name}} »",
+    "delete_title": "Supprimer « {{name}} » ?",
+    "delete_text": "Son dossier ira dans la corbeille de Windows, d'où vous pourrez le restaurer.",
+    "delete_open": "Il est ouvert : il sera enregistré, puis fermé.",
+    "delete_action": "Supprimer",
+    "copied": "Copie créée : {{name}}",
+    "copied_text": "Elle est dans l'accueil. Vous travaillez toujours sur l'original."
   },
   "materials": {
     "open": "Matériaux…",

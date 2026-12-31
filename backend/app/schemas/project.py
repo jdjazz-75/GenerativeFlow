@@ -83,6 +83,11 @@ class ProjectName(BaseModel):
     name: str
 
 
+class ProjectRenaming(BaseModel):
+    name: str
+    new_name: str
+
+
 class ProjectFolderRequest(BaseModel):
     name: str | None
     """None for the folder that holds all the projects."""

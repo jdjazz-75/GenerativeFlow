@@ -86,6 +86,12 @@ export const api = {
     call(http.POST("/api/model/unit", { body: { part_id: partId, unit } })),
   listProjects: () => call(http.GET("/api/projects")),
   openProject: (name: string) => call(http.POST("/api/projects/open", { body: { name } })),
+  renameProject: (name: string, newName: string) =>
+    call(http.POST("/api/projects/rename", { body: { name, new_name: newName } })),
+  /** The answer holds the name of the copy. */
+  duplicateProject: (name: string) => call(http.POST("/api/projects/duplicate", { body: { name } })),
+  /** To the recycle bin of Windows. */
+  deleteProject: (name: string) => call(http.POST("/api/projects/delete", { body: { name } })),
   /** Without a name, the folder that holds all the projects. */
   showProjectFolder: (name: string | null) => call(http.POST("/api/projects/show", { body: { name } })),
   /** Null for the default folder. */

@@ -64,7 +64,11 @@ export async function readProject(): Promise<void> {
 function adopt(answer: OpenProject | null) {
   const { opened } = state();
   // The echo of our own changes: what was written since stays.
-  if (answer && opened?.id === answer.id && answer.revision <= opened.revision) return;
+  if (answer && opened?.id === answer.id && answer.revision <= opened.revision) {
+    // The name has no revision: it is not part of what is written.
+    if (answer.name !== opened.name) useProject.setState({ opened: { ...opened, name: answer.name } });
+    return;
+  }
   useProject.setState({ opened: answer, unsaved: false, saveError: null });
 }
 

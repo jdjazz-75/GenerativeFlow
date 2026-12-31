@@ -12,6 +12,7 @@ import pytest
 
 from app.core import files
 from app.core.errors import AppError
+from app.core.windows import RecycleBinUnavailableError
 from app.schemas.project import ModelSource, ProjectFile, Study
 from app.services import project_folder, project_versions
 from app.services.materials import PLA
@@ -332,3 +333,194 @@ def test_a_hundred_projects_are_listed_quickly(folder, step):
     start = time.perf_counter()
     assert len(folder.list()) == 100
     assert time.perf_counter() - start < 0.5
+
+
+def _content(path: Path) -> dict[str, bytes]:
+    return {
+        file.relative_to(path).as_posix(): file.read_bytes() for file in path.rglob("*") if file.is_file()
+    }
+
+
+def test_a_project_is_renamed_with_its_folder(folder, step):
+    before = _content(folder.create("Équerre", project_file("note"), step))
+    assert folder.rename("Équerre", "Support") == folder.root / "Support"
+    assert _names(folder.root) == ["Support"]
+    assert _content(folder.root / "Support") == before
+
+
+def test_the_case_of_a_name_can_change_alone(folder, step):
+    folder.create("équerre", project_file(), step)
+    folder.rename("équerre", "Équerre")
+    assert _names(folder.root) == ["Équerre"]
+    folder.rename("Équerre", "Équerre")
+    assert _names(folder.root) == ["Équerre"]
+
+
+@pytest.mark.parametrize(
+    ("name", "code"),
+    [
+        ("", "name_empty"),
+        ("a/b", "name_character"),
+        ("..\\Support", "name_character"),
+        ("CON", "name_reserved"),
+        ("essai.", "name_ending"),
+        ("x" * 101, "name_too_long"),
+        ("BRIDE", "name_taken"),
+        ("notes.txt", "name_taken"),
+    ],
+)
+def test_a_refused_name_changes_nothing(folder, step, name, code):
+    folder.create("Équerre", project_file(), step)
+    folder.create("Bride", project_file(), step)
+    (folder.root / "Notes.txt").write_text("mine")
+    refusal = _code(lambda: folder.rename("Équerre", name))
+    assert refusal == (code, 409 if code == "name_taken" else 422)
+    assert _names(folder.root) == ["Bride", "Notes.txt", "Équerre"]
+
+
+def test_a_name_that_looks_like_an_unfinished_project_is_safe(folder, step):
+    folder.create("Équerre", project_file(), step)
+    folder.rename("Équerre", ".generativeflow-essai")
+    folder.create("Bride", project_file(), step)  # which removes what a crash would have left
+    assert {project.name for project in folder.list()} == {"Bride", ".generativeflow-essai"}
+
+
+@pytest.fixture
+def impatient(monkeypatch):
+    monkeypatch.setattr(files, "REPLACE_TIMEOUT_S", 0.05)
+
+
+def _deleted(folder: ProjectFolder, name: str) -> Path:
+    target = folder.root.parent / "Corbeille" / name
+    target.parent.mkdir(exist_ok=True)
+
+    def throw(path: Path) -> None:
+        path.rename(target)
+
+    folder.delete(name, throw)
+    return target
+
+
+@pytest.mark.parametrize("action", ["rename", "delete"])
+def test_a_folder_used_by_another_program_stays_whole(folder, step, impatient, action):
+    path = folder.create("Équerre", project_file(), step)
+    before = _content(path)
+    actions = {
+        "rename": lambda: folder.rename("Équerre", "Support"),
+        "delete": lambda: _deleted(folder, "Équerre"),
+    }
+    with (path / "model.step").open("rb"):
+        assert _code(actions[action]) == ("project_in_use", 409)
+    assert _content(path) == before
+    actions[action]()  # closed since
+    assert "Équerre" not in _names(folder.root)
+
+
+@pytest.mark.parametrize("action", ["rename", "duplicate", "delete"])
+@pytest.mark.parametrize("name", ["Absent", "..", "Photos", "équerre"])
+def test_only_a_project_of_the_folder_can_be_changed(folder, step, action, name):
+    folder.create("Équerre", project_file(), step)
+    (folder.root / "Photos").mkdir()
+    (folder.root / "Photos" / "holidays.jpg").write_bytes(b"mine")
+    actions = {
+        "rename": lambda: folder.rename(name, "Support"),
+        "duplicate": lambda: folder.duplicate(name),
+        "delete": lambda: _deleted(folder, name),
+    }
+    assert _code(actions[action]) == ("project_not_found", 404)
+    assert _names(folder.root) == ["Photos", "Équerre"]
+
+
+def test_a_copy_is_complete_and_independent(folder, step):
+    path = folder.create("Équerre", project_file("note"), step)
+    save_project(path, project_file("later", day=2), previous=project_file("note"))
+    (path / "results" / "first").mkdir(parents=True)
+    (path / "results" / "first" / "mesh.bin").write_bytes(b"\x00\x01")
+    (path / "results" / "empty").mkdir()
+    (path / "à moi.txt").write_text("written by hand", encoding="utf-8")
+    (path / "project.tmp").write_text("a save that did not end")
+    original = _content(path)
+
+    copy = folder.duplicate("Équerre")
+    assert copy == folder.root / "Équerre (2)"
+    assert _content(copy) == {name: text for name, text in original.items() if name != "project.tmp"}
+    assert (copy / "results" / "empty").is_dir()
+    save_project(copy, project_file("other"), previous=project_file("later"))
+    shutil.rmtree(copy / "results")
+    assert _content(path) == original
+    assert folder.duplicate("Équerre (2)").name == "Équerre (3)"
+    assert folder.duplicate("Équerre").name == "Équerre (4)"
+
+
+@pytest.mark.parametrize(
+    ("damage", "code"),
+    [("file", "project_damaged"), ("part", "project_damaged"), ("later", "project_too_recent")],
+)
+def test_a_project_that_cannot_be_read_is_not_copied_but_can_be_moved_away(folder, step, damage, code):
+    path = folder.create("Équerre", project_file(), step)
+    match damage:
+        case "file":
+            (path / "project.json").write_bytes(b"{")
+        case "part":
+            (path / "model.step").unlink()
+        case "later":
+            (path / "project.json").write_text('{"schema_version": 99}')
+    before = _content(path)
+    assert _code(lambda: folder.duplicate("Équerre")) == (code, 409)
+    folder.rename("Équerre", "Abîmé")
+    assert _names(folder.root) == ["Abîmé"]
+    assert _content(_deleted(folder, "Abîmé")) == before
+
+
+def test_a_copy_that_fails_leaves_nothing(folder, step, monkeypatch):
+    path = folder.create("Équerre", project_file(), step)
+    (path / "results").mkdir()
+    (path / "results" / "mesh.bin").write_bytes(b"x")
+    copy_to_disk = project_folder._copy_to_disk
+
+    def full(source: Path, target: Path) -> None:
+        if source.name == "mesh.bin":
+            raise OSError(errno.ENOSPC, "no space left")
+        copy_to_disk(source, target)
+
+    monkeypatch.setattr(project_folder, "_copy_to_disk", full)
+    assert _code(lambda: folder.duplicate("Équerre")) == ("disk_full", 507)
+    assert _names(folder.root) == ["Équerre"]
+
+
+def test_a_file_that_cannot_be_copied_is_explained(folder, step, monkeypatch):
+    folder.create("Équerre", project_file(), step)
+
+    def held(source: Path, target: Path) -> None:
+        raise PermissionError(errno.EACCES, "held", str(source))
+
+    monkeypatch.setattr(project_folder, "_copy_to_disk", held)
+    assert _code(lambda: folder.duplicate("Équerre")) == ("project_in_use", 409)
+    assert _names(folder.root) == ["Équerre"]
+
+
+def test_a_deletion_without_a_recycle_bin_is_refused(folder, step):
+    folder.create("Équerre", project_file(), step)
+
+    def refuse(_: Path) -> None:
+        raise RecycleBinUnavailableError
+
+    assert _code(lambda: folder.delete("Équerre", refuse)) == ("recycle_bin_unavailable", 409)
+    assert _names(folder.root) == ["Équerre"]
+
+
+@pytest.mark.parametrize("action", ["rename", "delete"])
+def test_a_protection_of_windows_is_recognised(folder, step, monkeypatch, action):
+    """It answers that the folder is not found, although it is there."""
+    folder.create("Équerre", project_file(), step)
+
+    def blocked(*_: object) -> None:
+        raise FileNotFoundError(errno.ENOENT, "not found", None, 2)
+
+    if action == "rename":
+        monkeypatch.setattr(Path, "rename", blocked)
+    actions = {
+        "rename": lambda: folder.rename("Équerre", "Support"),
+        "delete": lambda: folder.delete("Équerre", blocked),
+    }
+    assert _code(actions[action]) == ("projects_folder_protected", 409)

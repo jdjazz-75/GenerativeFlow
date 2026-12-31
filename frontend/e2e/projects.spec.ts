@@ -1,4 +1,4 @@
-import { cpSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Page } from "@playwright/test";
@@ -34,6 +34,16 @@ const goHome = async (page: Page) => {
   await expect(homeScreen(page)).toBeVisible();
 };
 const projectFile = (app: RunningApp, name: string) => join(app.projectsDir, name, "project.json");
+const act = async (page: Page, button: string, action: string) => {
+  await page.getByRole("button", { name: button, exact: true }).click();
+  await page.getByRole("menuitem", { name: action }).click();
+};
+const dialog = (page: Page) => page.getByRole("dialog");
+/** What went to the folder that stands for the recycle bin in a trial. */
+const recycled = (app: RunningApp) => {
+  const folder = join(app.dataDir, "recycled");
+  return existsSync(folder) ? readdirSync(folder).map((name) => join(folder, name)) : [];
+};
 /** The user comes back to the browser from another window. */
 const comeBack = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event("focus")));
 
@@ -164,6 +174,108 @@ test("damaged projects are explained, and do not disturb the others", async ({ a
   await expect(start.getByRole("alert")).toHaveCount(0);
 });
 
+test("projects are renamed, duplicated and deleted on the home screen", async ({ app, start, parts }) => {
+  for (const name of ["Bride", "Équerre"]) await app.createProject(parts("bracket.step"), `${name}.step`);
+  await app.call("DELETE", "project");
+  await expect(cards(start)).toHaveCount(2);
+
+  await act(start, "Actions pour Équerre", "Renommer…");
+  const field = dialog(start).getByRole("textbox", { name: "Nom du projet" });
+  await expect(field).toBeFocused();
+  for (const [name, reason] of [
+    ["", "Donnez un nom"],
+    ["a/b", "Le caractère « / » est interdit"],
+    ["CON", "Windows réserve le nom « CON »"],
+    ["essai.", "ne peut pas finir par un point"],
+    ["x".repeat(101), "100 caractères au plus"],
+    ["BRIDE", "« BRIDE » est déjà pris"],
+  ] as const) {
+    await field.fill(name);
+    await start.keyboard.press("Enter");
+    await expect(dialog(start)).toContainText(reason);
+    await expect(field).toHaveValue(name);
+  }
+  expect(readdirSync(app.projectsDir).sort()).toEqual(["Bride", "Équerre"]);
+  await field.fill("Support mural");
+  await start.keyboard.press("Enter");
+  await expect(dialog(start)).toHaveCount(0);
+  await expect(card(start, "Support mural")).toBeVisible();
+  await expect(card(start, "Équerre")).toHaveCount(0);
+
+  await act(start, "Actions pour Support mural", "Dupliquer");
+  await expect(card(start, "Support mural (2)")).toBeVisible();
+  expect(readFileSync(projectFile(app, "Support mural (2)"))).toEqual(readFileSync(projectFile(app, "Support mural")));
+
+  const before = recycled(app).length;
+  await act(start, "Actions pour Support mural (2)", "Supprimer…");
+  await expect(dialog(start)).toContainText("Supprimer « Support mural (2) » ?");
+  await start.keyboard.press("Enter"); // no answer has been pointed at
+  await start.keyboard.press("Escape");
+  await expect(dialog(start)).toHaveCount(0);
+  await expect(start.getByRole("button", { name: "Actions pour Support mural (2)" })).toBeFocused();
+  await expect(cards(start)).toHaveCount(3);
+  await act(start, "Actions pour Support mural (2)", "Supprimer…");
+  await dialog(start).getByRole("button", { name: "Supprimer" }).click();
+  await expect(cards(start)).toHaveCount(2);
+  expect(recycled(app)).toHaveLength(before + 1);
+  expect(readdirSync(app.projectsDir).sort()).toEqual(["Bride", "Support mural"]);
+
+  // A damaged one can be put away too, but not multiplied.
+  writeFileSync(projectFile(app, "Bride"), "");
+  await comeBack(start);
+  await expect(homeScreen(start)).toContainText("est endommagé");
+  await start.getByRole("button", { name: "Actions pour Bride" }).click();
+  await expect(start.getByRole("menuitem", { name: "Dupliquer" })).toHaveAttribute("aria-disabled", "true");
+  await start.getByRole("menuitem", { name: "Supprimer…" }).click();
+  await dialog(start).getByRole("button", { name: "Supprimer" }).click();
+  await expect(cards(start)).toHaveCount(1);
+});
+
+test("the open project is renamed, duplicated and deleted from its menu", async ({ app, start, parts }) => {
+  await chooseFile(start, parts("bracket.step"));
+  await opened(start, "bracket");
+  const other = await start.context().newPage();
+  await other.goto(app.url);
+  await opened(other, "bracket");
+  await start.bringToFront(); // Edge hardly draws a hidden tab: each click would wait for 2 s
+
+  await note(start).fill("écrit juste avant");
+  await act(start, "Projet", "Renommer…"); // not saved yet
+  await start.keyboard.type("Équerre");
+  await start.keyboard.press("Enter");
+  await expect(bar(start)).toContainText("Équerre");
+  await expect(bar(other)).toContainText("Équerre");
+  await expect(note(start)).toHaveValue("écrit juste avant");
+  await saved(start);
+  await expect.poll(() => readFileSync(projectFile(app, "Équerre"), "utf-8")).toContain("écrit juste avant");
+  expect(existsSync(join(app.projectsDir, "bracket"))).toBe(false);
+
+  await note(start).fill("dans la copie aussi");
+  await act(start, "Projet", "Dupliquer");
+  const notice = start.getByRole("region", { name: "Vue 3D" }).getByRole("status").filter({ hasText: "Copie créée" });
+  await expect(notice).toContainText("Équerre (2)");
+  await expect(bar(start)).not.toContainText("(2)");
+  expect(readFileSync(projectFile(app, "Équerre (2)"), "utf-8")).toContain("dans la copie aussi");
+  await note(start).fill("dernier mot");
+  await notice.getByRole("button", { name: "Fermer" }).click();
+  await expect(notice).toHaveCount(0);
+
+  await act(start, "Projet", "Supprimer…");
+  await expect(dialog(start)).toContainText("il sera enregistré, puis fermé");
+  await dialog(start).getByRole("button", { name: "Annuler" }).click();
+  await expect(bar(start)).toContainText("Équerre");
+  const before = recycled(app);
+  await act(start, "Projet", "Supprimer…");
+  await dialog(start).getByRole("button", { name: "Supprimer" }).click();
+  await expect(homeScreen(start)).toBeVisible();
+  await expect(homeScreen(other)).toBeVisible();
+  await expect(cards(start)).toHaveCount(1);
+  await expect(card(start, "Équerre (2)")).toBeVisible();
+  const [thrown] = recycled(app).filter((folder) => !before.includes(folder));
+  expect(readFileSync(join(thrown ?? "", "project.json"), "utf-8")).toContain("dernier mot");
+  await other.close();
+});
+
 test("a folder copied by hand is there when the user comes back", async ({ app, start, parts }) => {
   await chooseFile(start, parts("bracket.step"));
   await opened(start, "bracket");
@@ -285,12 +397,25 @@ test("nothing stays in French on the home screen in English", async ({ app, star
   for (const name of ["one", "two", "three", "four"]) await app.createProject(parts("bracket.step"), `${name}.step`);
   await expect(start.getByRole("textbox", { name: "Project note" })).toBeVisible();
   await expect(start.getByRole("region", { name: "Status" })).toContainText("Saved");
+  await act(start, "Project", "Duplicate");
+  await expect(start.getByRole("status").filter({ hasText: "Copy created" })).toContainText("four (2)");
+  await act(start, "Project", "Rename…");
+  await start.keyboard.type("CON");
+  await start.keyboard.press("Enter");
+  await expect(dialog(start)).toContainText("CON");
+  await expect(dialog(start).getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
+  expect(await start.locator("body").innerText()).not.toMatch(french);
+  await start.keyboard.press("Escape");
+  await act(start, "Project", "Delete…");
+  expect(await start.locator("body").innerText()).not.toMatch(french);
+  await start.keyboard.press("Escape");
   await app.call("DELETE", "project");
   writeFileSync(projectFile(app, "one"), "");
   rmSync(join(app.projectsDir, "two", "model.step"));
   writeFileSync(projectFile(app, "three"), '{"schema_version": 99}');
   await comeBack(start);
   await expect(start.getByRole("region", { name: "Home" })).toContainText("comes from a later version");
+  await start.getByRole("button", { name: "Actions for three" }).click();
   expect(await start.locator("body").innerText()).not.toMatch(french);
 });
 

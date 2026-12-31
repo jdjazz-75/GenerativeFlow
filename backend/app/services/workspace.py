@@ -7,10 +7,11 @@ its own lock held.
 import threading
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
+from app.core import windows
 from app.core.config import Settings, app_version
 from app.core.errors import AppError
 from app.schemas.common import ErrorCode
@@ -128,6 +129,39 @@ class Workspace:
             state = self.state
         assert state is not None
         return state
+
+    def rename(self, name: str, new_name: str) -> None:
+        """The open project stays open, with the same content and the same revision."""
+        with self._lock:  # a save must find the folder where it expects it
+            before = self._folder.find(name)
+            after = self._folder.rename(name, new_name)
+            opened = self._opened
+            if opened is not None and opened.stored.path == before:
+                self._opened = replace(opened, stored=StoredProject(after, opened.stored.file))
+        self._changed()
+
+    def duplicate(self, name: str) -> str:
+        """Return the name of the copy. The open project stays the same."""
+        copy = self._folder.duplicate(name)
+        self._changed()
+        return copy.name
+
+    def delete(self, name: str) -> bool:
+        """Send a project to the recycle bin. True if it was the open one, which is then closed."""
+        with self._lock:
+            path = self._folder.delete(name, self._throw_away)
+            was_open = self._opened is not None and self._opened.stored.path == path
+            if was_open:
+                self._opened = None
+        self._changed()
+        return was_open
+
+    def _throw_away(self, path: Path) -> None:
+        if self._settings.uses_recycle_bin:
+            windows.recycle(path)
+            return
+        self._settings.recycled_dir.mkdir(parents=True, exist_ok=True)
+        path.rename(self._settings.recycled_dir / f"{path.name} {uuid.uuid4().hex[:8]}")
 
     def move(self, folder: str | None) -> bool:
         """Look for the projects in another folder, or in the default one. False if it is the same.
