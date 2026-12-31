@@ -1,4 +1,4 @@
-import type { Check, Load, Part, Study, Support } from "@/lib/api/client";
+import type { Check, Load, LoadCase, Part, Study, Support } from "@/lib/api/client";
 import { useEngine } from "@/lib/engine/engineStore";
 import { useProject } from "@/lib/project/projectStore";
 import { activeStudy } from "@/lib/study/model";
@@ -27,6 +27,21 @@ export const withLoads = (...loads: Load[]): Pick<Study, "load_cases"> => ({
 
 /** Held and loaded: nothing is missing. */
 export const simpleStudy: Study = { ...emptyStudy, supports: [support], ...withLoads(load) };
+
+/** A push of 50 N along X, on a hole. */
+export const push: Load = {
+  ...load,
+  id: "push",
+  number: 2,
+  faces: [6],
+  force_n: 50,
+  direction: { kind: "x", vector: null, is_reversed: false },
+};
+
+export const shock: LoadCase = { id: "shock", number: 2, name: "Choc latéral", weight: 2, loads: [push] };
+
+/** The simple study, and another situation. */
+export const twoCases: Study = { ...simpleStudy, load_cases: [...simpleStudy.load_cases, shock] };
 
 export const check = (code: Check["code"], changes: Partial<Check> = {}): Check => ({
   code,

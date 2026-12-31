@@ -2,7 +2,7 @@ import { useMemo } from "react";
 
 import type { Part, Study } from "@/lib/api/client";
 import { withInput } from "@/lib/study/input";
-import { allLoads, useStudy } from "@/lib/study/model";
+import { allLoads, shownCase, useStudy } from "@/lib/study/model";
 import { useStudyStore } from "@/lib/study/studyStore";
 import { useSelected } from "@/viewer/pickStore";
 import type { Overlay, Tint } from "@/viewer/Viewer";
@@ -17,11 +17,14 @@ export function useStudyDrawing(part: Part | null): Overlay | null {
   const study = useStudy();
   const tool = useStudyStore((state) => state.tool);
   const hidden = useStudyStore((state) => state.hidden);
+  const wantedCaseId = useStudyStore((state) => state.shownCaseId);
   const selected = useSelected(part?.id ?? "");
-  const faces = tool ? selected : null; // otherwise, a mere selection would draw everything again
+  const faces = tool && tool.kind !== "load_case" ? selected : null; // otherwise, a mere selection would draw everything again
   return useMemo(() => {
     if (!part || !study) return null;
-    const written = tool && faces && tool.partId === part.id ? withInput(study, tool, faces, NEW_ELEMENT) : study;
+    const shownCaseId = shownCase(study, wantedCaseId).id;
+    const isWriting = tool && faces && tool.partId === part.id;
+    const written = isWriting ? withInput(study, tool, faces, NEW_ELEMENT, shownCaseId) : study;
     const largest_n = Math.max(0, ...allLoads(written).map(({ force_n }) => force_n));
     const shown = withoutHidden(written, (id) => hidden.has(id) && id !== tool?.id);
     const tints = new Map(
@@ -30,9 +33,17 @@ export function useStudyDrawing(part: Part | null): Overlay | null {
     return {
       contentId: part.id,
       tints,
-      scene: <StudyScene part={part} study={shown} largest_n={largest_n} />,
+      scene: (
+        <StudyScene
+          part={part}
+          study={shown}
+          largest_n={largest_n}
+          shownCaseId={shownCaseId}
+          writtenId={tool?.id ?? null}
+        />
+      ),
     };
-  }, [part, study, tool, faces, hidden]);
+  }, [part, study, tool, faces, hidden, wantedCaseId]);
 }
 
 function withoutHidden(study: Study, isHidden: (id: string) => boolean): Study {

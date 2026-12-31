@@ -8,11 +8,13 @@ interface TreeGroupProps {
   /** Names of the arrow that opens and closes the group. */
   expand: string;
   collapse: string;
+  /** For a title that can be chosen and changed, like a row. */
+  row?: TreeRowProps;
   children: ReactNode;
 }
 
 /** Titled list of a tree. It can be closed when it takes too much room. */
-export function TreeGroup({ label, expand, collapse, children }: TreeGroupProps) {
+export function TreeGroup({ label, expand, collapse, row, children }: TreeGroupProps) {
   const [open, setOpen] = useState(true);
   const Chevron = open ? ChevronDown : ChevronRight;
   return (
@@ -27,7 +29,7 @@ export function TreeGroup({ label, expand, collapse, children }: TreeGroupProps)
         >
           <Chevron size={14} aria-hidden />
         </button>
-        <span className="min-w-0 px-1.5 py-1 font-semibold wrap-anywhere">{label}</span>
+        {row ? <RowLine {...row} /> : <span className="min-w-0 px-1.5 py-1 font-semibold wrap-anywhere">{label}</span>}
       </div>
       {open && (
         <ul aria-label={label} className="ml-[18px]">
@@ -50,9 +52,13 @@ interface TreeRowProps {
   /** Colour of the icon, for something that has the same colour in the 3D view. */
   iconColor?: string;
   label: string;
-  detail: string;
+  detail?: string | undefined;
+  /** Says more than a short detail. The whole detail by default. */
+  hint?: string | undefined;
   /** Left out for a row that only leads somewhere. */
   selected?: boolean;
+  /** The one that is shown, among several. */
+  isCurrent?: boolean;
   /** Not drawn in the 3D view. */
   faded?: boolean;
   actions?: readonly RowAction[];
@@ -65,9 +71,15 @@ interface TreeRowProps {
 }
 
 /** One thing of a tree: click to choose it, double-click to change it. */
-export function TreeRow(props: TreeRowProps) {
-  const { icon: Icon, iconColor = "text-muted", label, detail, selected, faded = false, actions = [] } = props;
-  const { onSelect, onEdit, onDelete, onHover, onMenu } = props;
+export const TreeRow = (props: TreeRowProps) => (
+  <li className="flex">
+    <RowLine {...props} />
+  </li>
+);
+
+function RowLine(props: TreeRowProps) {
+  const { icon: Icon, iconColor = "text-muted", label, detail, hint = detail, selected, isCurrent = false } = props;
+  const { faded = false, actions = [], onSelect, onEdit, onDelete, onHover, onMenu } = props;
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== "Delete" || !onDelete) return;
     event.preventDefault();
@@ -78,8 +90,8 @@ export function TreeRow(props: TreeRowProps) {
     onMenu?.({ x: event.clientX, y: event.clientY });
   };
   return (
-    <li
-      className={`flex items-center rounded ${selected ? "bg-accent-soft" : "hover:bg-hover"}`}
+    <div
+      className={`flex min-w-0 flex-1 items-center rounded ${selected ? "bg-accent-soft" : "hover:bg-hover"}`}
       onPointerEnter={() => onHover?.(true)}
       onPointerLeave={() => onHover?.(false)}
       onContextMenu={onContextMenu}
@@ -87,22 +99,28 @@ export function TreeRow(props: TreeRowProps) {
       <button
         type="button"
         aria-pressed={selected}
+        aria-current={isCurrent || undefined}
         className={`flex min-w-0 flex-1 items-center gap-1.5 rounded px-1.5 py-1 text-left ${faded ? "opacity-60" : ""} ${FOCUS}`}
         onClick={onSelect}
         onDoubleClick={onEdit}
         onKeyDown={onKeyDown}
       >
         <Icon size={14} aria-hidden className={`shrink-0 ${iconColor}`} />
-        {/* The space separates the two texts for a screen reader. */}
-        <span className="shrink-0">{label}</span>{" "}
-        <span className="min-w-0 truncate text-muted" title={detail}>
-          {detail}
+        <span className={`min-w-0 truncate ${isCurrent ? "font-semibold" : ""}`} title={label}>
+          {label}
         </span>
+        {/* The space separates the two texts for a screen reader. The detail is the first to be cut. */}
+        {detail && " "}
+        {detail && (
+          <span className="min-w-0 shrink-[9999] truncate text-muted" title={hint}>
+            {detail}
+          </span>
+        )}
       </button>
       {actions.map(({ icon, label: name, blocked, onClick }) => (
         <IconButton key={name} compact icon={icon} label={name} blocked={blocked} onClick={onClick} />
       ))}
-    </li>
+    </div>
   );
 }
 

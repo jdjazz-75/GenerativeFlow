@@ -9,7 +9,6 @@ import type { Load, Part, Study, Support } from "@/lib/api/client";
 import { type Item, itemsOf } from "@/lib/model/selection";
 import { usePreferences } from "@/lib/preferences/preferencesStore";
 import { forceDirection, surfacesOf, type Vector } from "@/lib/study/direction";
-import { allLoads } from "@/lib/study/model";
 import { describeForce } from "@/lib/study/names";
 import { useThemeColors } from "@/viewer/themeColors";
 
@@ -24,18 +23,30 @@ interface StudySceneProps {
   study: Study;
   /** Of the whole study, hidden loads included: hiding one does not change the others. */
   largest_n: number;
+  /** The loads of the other cases are only outlined: they do not act together. */
+  shownCaseId: string;
+  /** The element of the open tool, clear in any case. */
+  writtenId: string | null;
 }
 
 /** Supports and loads, drawn on the part. */
-export function StudyScene({ part, study, largest_n }: StudySceneProps) {
+export function StudyScene({ part, study, largest_n, shownCaseId, writtenId }: StudySceneProps) {
   return (
     <>
       {study.supports.map((support) => (
         <SupportSymbols key={support.id} part={part} support={support} />
       ))}
-      {allLoads(study).map((load) => (
-        <LoadArrows key={load.id} part={part} load={load} largest_n={largest_n} />
-      ))}
+      {study.load_cases.flatMap(({ id, loads }) =>
+        loads.map((load) => (
+          <LoadArrows
+            key={load.id}
+            part={part}
+            load={load}
+            largest_n={largest_n}
+            isFaint={id !== shownCaseId && load.id !== writtenId}
+          />
+        )),
+      )}
     </>
   );
 }
@@ -71,7 +82,14 @@ function SupportSymbols({ part, support }: { part: Part; support: Support }) {
   ));
 }
 
-function LoadArrows({ part, load, largest_n }: { part: Part; load: Load; largest_n: number }) {
+interface LoadArrowsProps {
+  part: Part;
+  load: Load;
+  largest_n: number;
+  isFaint: boolean;
+}
+
+function LoadArrows({ part, load, largest_n, isFaint }: LoadArrowsProps) {
   const { t, i18n } = useTranslation();
   const unit = usePreferences((state) => state.preferences.force_unit);
   const { faces, direction, force_n } = load;
@@ -88,9 +106,9 @@ function LoadArrows({ part, load, largest_n }: { part: Part; load: Load; largest
     const isPushing = arrow.end === at;
     return (
       <group key={at.join(" ")}>
-        <ArrowShape arrow={arrow} length={length} radius={radius} />
+        <ArrowShape arrow={arrow} length={length} radius={radius} isFaint={isFaint} />
         {/* The force is shared between the faces: writing it on each one would multiply it. */}
-        {index === 0 && force_n > 0 && (
+        {index === 0 && force_n > 0 && !isFaint && (
           <Mark at={beyond(arrow, isPushing, LABEL_GAP * radius)}>
             <span className="rounded border border-load bg-surface px-1 text-xs whitespace-nowrap text-ink shadow-sm">
               {places.length > 1 ? t("study.load.in_total", { force }) : force}
@@ -118,28 +136,32 @@ const LABEL_GAP = 0.07;
 const SHAFT = 0.01;
 const HEAD = { radius: 0.028, length: 0.09 };
 
-function ArrowShape({ arrow: { start, end }, length, radius }: { arrow: Arrow; length: number; radius: number }) {
+/** The part hides the clear arrow, and the ghost is then seen through it. A faint one is its own ghost. */
+const PASSES = {
+  clear: { opacity: 1, transparent: false, depthTest: true, depthWrite: true },
+  ghost: { opacity: 0.5, transparent: true, depthTest: false, depthWrite: false },
+  faint: { opacity: 0.3, transparent: true, depthTest: false, depthWrite: false },
+};
+
+interface ArrowShapeProps {
+  arrow: Arrow;
+  length: number;
+  radius: number;
+  isFaint: boolean;
+}
+
+function ArrowShape({ arrow: { start, end }, length, radius, isFaint }: ArrowShapeProps) {
   const { load: color } = useThemeColors();
   const from = new Vector3(...start);
   const turn = new Quaternion().setFromUnitVectors(UP, new Vector3(...end).sub(from).normalize());
   const head = Math.min(HEAD.length * radius, 0.6 * length);
   const shaft = length - head;
-  // Twice: the part hides the first one, and the second one is then seen through it.
   return (
     <group position={from} quaternion={turn}>
-      {[false, true].map((isGhost) => {
-        const material = (
-          <meshBasicMaterial
-            color={color}
-            toneMapped={false}
-            transparent={isGhost}
-            opacity={isGhost ? 0.5 : 1}
-            depthTest={!isGhost}
-            depthWrite={!isGhost}
-          />
-        );
+      {(isFaint ? (["faint"] as const) : (["clear", "ghost"] as const)).map((pass) => {
+        const material = <meshBasicMaterial color={color} toneMapped={false} {...PASSES[pass]} />;
         return (
-          <group key={String(isGhost)}>
+          <group key={pass}>
             <mesh position={[0, shaft / 2, 0]} raycast={ignorePointer}>
               <cylinderGeometry args={[SHAFT * radius, SHAFT * radius, shaft, 16]} />
               {material}

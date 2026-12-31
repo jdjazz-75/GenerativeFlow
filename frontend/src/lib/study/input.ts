@@ -1,18 +1,23 @@
 /** What is being written in an open tool, until it becomes an element of the study. */
+import type { TFunction } from "i18next";
+
 import type { Language } from "@/i18n";
-import type { DirectionKind, Load, LoadDirection, Part, Study, Support } from "@/lib/api/client";
+import type { DirectionKind, Load, LoadCase, LoadDirection, Part, Study, Support } from "@/lib/api/client";
 import { formatForInput, parseNumber } from "@/lib/format";
 import type { Faces } from "@/lib/model/selection";
 
 import { forceDirection, surfacesOf } from "./direction";
-import { withLoad, withoutElement, withSupport } from "./edit";
+import { withCase, withLoad, withoutElement, withSupport } from "./edit";
 import type { ForceInput } from "./force";
-import { allLoads, firstCase, nextNumber, type StudyElement } from "./model";
+import { allLoads, findCase, nextNumber, type StudyElement } from "./model";
+import { caseName, findCaseNamed } from "./names";
 
 /** Limits of the engine, which refuses other values. */
 export const MAX_THICKNESS_MM = 1000;
 export const MAX_FORCE_N = 1_000_000;
 const USUAL_THICKNESS_MM = 3;
+/** How much a load case counts in the search of the shape. */
+export const WEIGHT = { min: 0.1, max: 10, usual: 1 };
 
 /** The text is only there once something was typed: it then follows neither the language nor the study. */
 export interface NumberInput {
@@ -46,18 +51,47 @@ export interface LoadInput extends CommonInput {
   isReversed: boolean;
 }
 
-export type ToolInput = SupportInput | LoadInput;
+/** A situation. It has no face: only its loads do. */
+export interface LoadCaseInput {
+  kind: "load_case";
+  id: string | null;
+  number: number;
+  /** Null for the usual name, which follows the number and the language. */
+  name: string | null;
+  weight: NumberInput;
+}
+
+/** A tool whose faces are the selection. */
+export type FaceInput = SupportInput | LoadInput;
+
+export type ToolInput = FaceInput | LoadCaseInput;
 
 const ZERO: LoadInput["components"] = [given(0), given(0), given(0)];
 
-export function newInput(kind: ToolInput["kind"]): ToolInput {
+export function newInput(kind: FaceInput["kind"]): FaceInput {
   const common = { id: null, thickness: given(USUAL_THICKNESS_MM) };
   if (kind === "support") return { ...common, kind, type: "fixed" };
   const force = { typed: null, unit: null, value: null };
   return { ...common, kind, force, direction: "face", components: ZERO, isReversed: false };
 }
 
-export function inputOf({ kind, element }: StudyElement): ToolInput {
+export const newCaseInput = (number: number): LoadCaseInput => ({
+  kind: "load_case",
+  id: null,
+  number,
+  name: null,
+  weight: given(WEIGHT.usual),
+});
+
+export const caseInputOf = ({ id, number, name = null, weight }: LoadCase): LoadCaseInput => ({
+  kind: "load_case",
+  id,
+  number,
+  name,
+  weight: given(weight),
+});
+
+export function inputOf({ kind, element }: StudyElement): FaceInput {
   const common = { id: element.id, thickness: given(element.preserved_thickness_mm) };
   if (kind === "support") return { ...common, kind, type: element.kind };
   const { kind: direction, vector, is_reversed: isReversed } = element.direction;
@@ -74,6 +108,7 @@ export function directionOf({ direction: kind, components, isReversed }: LoadInp
 /** Why an input cannot become an element yet. */
 export type Problem =
   | { code: "already_fixed"; other: Support }
+  | { code: "name_taken"; name: string }
   | {
       code:
         | "no_face"
@@ -83,10 +118,12 @@ export type Problem =
         | "no_direction"
         | "vector"
         | "vector_null"
-        | "thickness";
+        | "thickness"
+        | "no_name"
+        | "weight";
     };
 
-export function facesProblem({ kind, id }: ToolInput, faces: Faces, study: Study): Problem | null {
+export function facesProblem({ kind, id }: FaceInput, faces: Faces, study: Study): Problem | null {
   if (faces.length === 0) return { code: "no_face" };
   const other = study.supports.find((support) => support.id !== id && faces.some((face) => support.faces.includes(face)));
   return kind === "support" && other ? { code: "already_fixed", other } : null;
@@ -109,8 +146,18 @@ export function vectorProblem({ direction, components }: LoadInput): Problem | n
   return components.every(({ value }) => value === 0) ? { code: "vector_null" } : null;
 }
 
+export function nameProblem(t: TFunction, { id, number, name }: LoadCaseInput, study: Study): Problem | null {
+  if (name?.trim() === "") return { code: "no_name" };
+  const other = findCaseNamed(t, study, caseName(t, { number, name }), id);
+  return other ? { code: "name_taken", name: caseName(t, other) } : null;
+}
+
+export const weightProblem = ({ value }: NumberInput): Problem | null =>
+  value !== null && value >= WEIGHT.min && value <= WEIGHT.max ? null : { code: "weight" };
+
 /** The first reason to refuse the input, from the top of the tool to the bottom. */
-export function problemOf(input: ToolInput, faces: Faces, part: Part, study: Study): Problem | null {
+export function problemOf(t: TFunction, input: ToolInput, faces: Faces, part: Part, study: Study): Problem | null {
+  if (input.kind === "load_case") return nameProblem(t, input, study) ?? weightProblem(input.weight);
   const about = facesProblem(input, faces, study);
   if (about) return about;
   if (input.kind === "load") {
@@ -123,9 +170,16 @@ export function problemOf(input: ToolInput, faces: Faces, part: Part, study: Stu
 
 /**
  * The study with the element that is being written, to draw it or to keep it. A number that cannot be
- * read yet is replaced by a harmless one, which `problemOf` never lets into the project.
+ * read yet is replaced by a harmless one, which `problemOf` never lets into the project. A new load
+ * joins the case `caseId`.
  */
-export function withInput(study: Study, input: ToolInput, faces: Faces, newElementId: string): Study {
+export function withInput(study: Study, input: ToolInput, faces: Faces, newElementId: string, caseId: string): Study {
+  if (input.kind === "load_case") {
+    const { number, name, weight } = input;
+    const id = input.id ?? newElementId;
+    const loads = findCase(study, id)?.loads ?? [];
+    return withCase(study, { id, number, name: name?.trim() ?? null, weight: weight.value ?? WEIGHT.usual, loads });
+  }
   if (faces.length === 0) return input.id === null ? study : withoutElement(study, input.id);
   const id = input.id ?? newElementId;
   const common = {
@@ -144,5 +198,5 @@ export function withInput(study: Study, input: ToolInput, faces: Faces, newEleme
     force_n: input.force.value ?? 0,
     direction: directionOf(input),
   };
-  return withLoad(study, load, firstCase(study).id);
+  return withLoad(study, load, caseId);
 }

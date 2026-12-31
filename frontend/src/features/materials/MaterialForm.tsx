@@ -10,7 +10,8 @@ import { api, type Material, type MaterialLibrary } from "@/lib/api/client";
 import { describeUnknownError } from "@/lib/api/errors";
 import { useEngineBlock } from "@/lib/engine/useEngineBlock";
 import { formatExact, formatForInput, parseNumber } from "@/lib/format";
-import { findMaterial, isSameName, NAME_LENGTH } from "@/lib/material/comparison";
+import { isSameName, NAME_LENGTH } from "@/lib/format/naming";
+import { findMaterial } from "@/lib/material/comparison";
 import { type Field, FIELDS, judge, LIKELY } from "@/lib/material/limits";
 import { useLibraryChange } from "@/lib/material/useMaterials";
 

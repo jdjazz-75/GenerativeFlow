@@ -5,7 +5,7 @@ import { FieldMessage } from "@/components/TextField";
 import type { Language } from "@/i18n";
 import type { Part, Study } from "@/lib/api/client";
 import { usePreferences } from "@/lib/preferences/preferencesStore";
-import { facesProblem, type ToolInput } from "@/lib/study/input";
+import { type FaceInput, facesProblem } from "@/lib/study/input";
 import { describeFaces } from "@/lib/study/names";
 import { usePick, useSelected } from "@/viewer/pickStore";
 import { useSelectionActions } from "@/viewer/useSelectionActions";
@@ -13,7 +13,7 @@ import { useSelectionActions } from "@/viewer/useSelectionActions";
 import { describeProblem } from "./describeProblem";
 
 interface FacesFieldProps {
-  input: ToolInput;
+  input: FaceInput;
   part: Part;
   study: Study;
 }

@@ -166,7 +166,7 @@ Longueurs et positions d'une zone interdite restent entre −1e8 et 1e8 mm. Cett
 |---|---|
 | `tool` | Outil ouvert : sorte, élément modifié ou création, saisie. Vide si aucun |
 | `hidden` | Identifiants des éléments masqués |
-| `shownCaseId` | Cas affiché. Le premier s'il n'existe plus. Arrive avec la user story 2 |
+| `shownCaseId` | Cas affiché : il reçoit les nouveaux efforts, et les flèches des autres sont estompées. Le premier s'il n'existe plus |
 | `selectedId` | Élément choisi dans le navigateur |
 | `wanted` | Champ qui doit prendre le clavier : matière ou masse visée |
 

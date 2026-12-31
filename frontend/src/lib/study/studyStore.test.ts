@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import i18next from "@/i18n";
 import openapi from "@/lib/api/openapi.json";
 import { useProject } from "@/lib/project/projectStore";
 import { examplePart as part } from "@/test/parts";
@@ -15,7 +16,7 @@ const store = () => useStudyStore.getState();
 const project = () => useProject.getState();
 const problem = () => {
   const { tool } = store();
-  return tool && problemOf(tool, chosen(), part, currentStudy())?.code;
+  return tool && problemOf(i18next.t, tool, chosen(), part, currentStudy())?.code;
 };
 
 describe("a new element", () => {

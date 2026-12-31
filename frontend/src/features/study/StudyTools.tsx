@@ -1,4 +1,4 @@
-import { ArrowDownToLine, Lock } from "lucide-react";
+import { ArrowDownToLine, ListPlus, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ToolButton } from "@/components/Button";
@@ -8,6 +8,7 @@ import { useStudyStore } from "@/lib/study/studyStore";
 const TOOLS = [
   { kind: "support", icon: Lock },
   { kind: "load", icon: ArrowDownToLine },
+  { kind: "load_case", icon: ListPlus },
 ] as const;
 
 /** The tools of the study, in the ribbon. A second click gives up what was started. */

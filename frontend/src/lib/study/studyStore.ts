@@ -1,13 +1,26 @@
 import { create } from "zustand";
 
-import type { Part } from "@/lib/api/client";
+import i18next from "@/i18n";
+import type { LoadCase, Part, Study } from "@/lib/api/client";
+import { firstFreeName } from "@/lib/format/naming";
 import type { Faces } from "@/lib/model/selection";
 import { useProject } from "@/lib/project/projectStore";
 import { usePick } from "@/viewer/pickStore";
 
-import { changeStudy, withoutElement } from "./edit";
-import { inputOf, type LoadInput, newInput, type SupportInput, type ToolInput, withInput } from "./input";
-import { activeStudy, findElement, newId } from "./model";
+import { changeStudy, copyOfCase, withCase, withoutElement } from "./edit";
+import {
+  caseInputOf,
+  inputOf,
+  type LoadCaseInput,
+  type LoadInput,
+  newCaseInput,
+  newInput,
+  type SupportInput,
+  type ToolInput,
+  withInput,
+} from "./input";
+import { activeStudy, caseOfLoad, findCase, findElement, newId, shownCase } from "./model";
+import { findCaseNamed, freeCaseNumber } from "./names";
 
 /** An open tool. Its faces are the selection: the same gestures choose both. */
 export type OpenTool = ToolInput & {
@@ -27,22 +40,27 @@ interface StudyState {
   hidden: ReadonlySet<string>;
   /** Chosen in the browser. */
   selectedId: string | null;
+  /** The load case that is shown. `shownCase` replaces it if it is gone. */
+  shownCaseId: string | null;
   /** The field to go to. */
   wanted: Setting | null;
   openTool: (part: Part, kind: ToolInput["kind"]) => void;
-  /** Open the tool of an element, with its values. */
+  /** Open the tool of an element or of a load case, with its values. */
   edit: (part: Part, id: string) => void;
-  change: (changes: Partial<SupportInput> | Partial<LoadInput>) => void;
+  change: (changes: Partial<SupportInput> | Partial<LoadInput> | Partial<LoadCaseInput>) => void;
   /** Put what is written in the study: one single change. `problemOf` must have found nothing to say. */
   confirm: () => void;
   cancel: () => void;
   select: (part: Part, id: string) => void;
+  /** Show a load case. The others are only outlined. */
+  show: (caseId: string) => void;
+  duplicateCase: (caseId: string) => void;
   toggle: (id: string) => void;
   remove: (id: string) => void;
   want: (setting: Setting | null) => void;
 }
 
-const NOTHING = { tool: null, hidden: new Set<string>(), selectedId: null, wanted: null };
+const NOTHING = { tool: null, hidden: new Set<string>(), selectedId: null, shownCaseId: null, wanted: null };
 
 let openings = 0;
 
@@ -62,6 +80,17 @@ export const useStudyStore = create<StudyState>()((set, get) => {
     const before = tool?.partId === part.id ? tool.before : selectedIn(part);
     set({ tool: { ...input, opening: ++openings, partId: part.id, before }, selectedId: null });
   };
+  /** It has no face: the tool that was open gives back the selection of before. */
+  const openCase = (part: Part, input: LoadCaseInput) => {
+    get().cancel();
+    open(part, input);
+  };
+  /** Its arrows would be faint in a case that is not shown. */
+  const showCaseOf = (loadId: string) => {
+    const study = currentStudy();
+    const loadCase = study && caseOfLoad(study, loadId);
+    if (loadCase) set({ shownCaseId: loadCase.id });
+  };
   /** The faces that the part really has: a project may have been changed by hand. */
   const facesOf = (part: Part, id: string) => {
     const study = currentStudy();
@@ -70,11 +99,22 @@ export const useStudyStore = create<StudyState>()((set, get) => {
   };
   return {
     ...NOTHING,
-    openTool: (part, kind) => open(part, newInput(kind)),
+    openTool: (part, kind) => {
+      const study = currentStudy();
+      if (kind !== "load_case") open(part, newInput(kind));
+      else if (study) openCase(part, newCaseInput(freeCaseNumber(i18next.t, study)));
+    },
     edit: (part, id) => {
+      const study = currentStudy();
+      const loadCase = study && findCase(study, id);
+      if (loadCase) {
+        openCase(part, caseInputOf(loadCase));
+        return;
+      }
       const target = facesOf(part, id);
       if (!target) return;
       open(part, inputOf(target.found));
+      showCaseOf(id);
       usePick.getState().select(part.id, target.faces);
     },
     change: (changes) => set(({ tool }) => ({ tool: tool && ({ ...tool, ...changes } as OpenTool) })),
@@ -82,14 +122,23 @@ export const useStudyStore = create<StudyState>()((set, get) => {
       const { tool } = get();
       if (!tool) return;
       const { contentId, selected, clear } = usePick.getState();
+      const put = (faces: Faces, id: string) =>
+        changeStudy((study) => withInput(study, tool, faces, id, shownCase(study, get().shownCaseId).id));
       set({ tool: null });
-      if (contentId === tool.partId) changeStudy((study) => withInput(study, tool, selected, newId()));
+      if (tool.kind === "load_case") {
+        const id = tool.id ?? newId();
+        put([], id);
+        set({ shownCaseId: id });
+        return;
+      }
+      if (contentId === tool.partId) put(selected, newId());
       clear(); // the next tool must not start with the same faces
     },
     cancel: () => {
       const { tool } = get();
       if (!tool) return;
       set({ tool: null });
+      if (tool.kind === "load_case") return; // the selection is not its own
       const { contentId, select } = usePick.getState();
       if (contentId === tool.partId) select(tool.partId, tool.before);
     },
@@ -97,7 +146,22 @@ export const useStudyStore = create<StudyState>()((set, get) => {
       const target = facesOf(part, id);
       if (!target || get().tool) return; // the selection belongs to the tool
       usePick.getState().select(part.id, target.faces);
+      showCaseOf(id);
       set({ selectedId: id });
+    },
+    show: (shownCaseId) => set({ shownCaseId }),
+    duplicateCase: (caseId) => {
+      const { t } = i18next;
+      let copy: LoadCase | undefined;
+      changeStudy((study) => {
+        const source = findCase(study, caseId);
+        if (!source) return study;
+        const isTaken = (name: string) => findCaseNamed(t, study, name, null) !== undefined;
+        const name = source.name ? firstFreeName(source.name, isTaken) : null;
+        copy = copyOfCase(study, source, { number: freeCaseNumber(t, study), name });
+        return withCase(study, copy);
+      });
+      if (copy) set({ shownCaseId: copy.id });
     },
     toggle: (id) =>
       set(({ hidden }) => {
@@ -113,6 +177,8 @@ export const useStudyStore = create<StudyState>()((set, get) => {
   };
 });
 
+const isThere = (study: Study, id: string) => findElement(study, id) !== undefined || findCase(study, id) !== undefined;
+
 /** What is written in a tool only makes sense for the study, the part and the element it was opened on. */
 useProject.subscribe(({ opened }, { opened: before }) => {
   if (opened === before) return;
@@ -124,7 +190,7 @@ useProject.subscribe(({ opened }, { opened: before }) => {
   if (!tool || !opened) return;
   if (opened.part_id !== tool.partId) useStudyStore.setState({ tool: null });
   else if (opened.content.active_study_id !== before?.content.active_study_id) cancel();
-  else if (tool.id !== null && !findElement(activeStudy(opened.content), tool.id)) cancel();
+  else if (tool.id !== null && !isThere(activeStudy(opened.content), tool.id)) cancel();
 });
 
 /** The selection is no longer the one of the element that was chosen. */

@@ -59,3 +59,25 @@ it("a group closes and opens again", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Déplier" }));
   expect(row()).toBeVisible();
 });
+
+it("the title of a group can be a row like the others", async () => {
+  const select = vi.fn();
+  render(
+    <ul>
+      <TreeGroup
+        label="Cas 1"
+        expand="Déplier Cas 1"
+        collapse="Replier Cas 1"
+        row={{ icon: Lock, label: "Cas 1", detail: "× 2", hint: "Importance : 2", isCurrent: true, onSelect: select }}
+      >
+        <TreeNote>Aucun effort</TreeNote>
+      </TreeGroup>
+    </ul>,
+  );
+  const title = screen.getByRole("button", { name: "Cas 1 × 2" });
+  expect(title).toHaveAttribute("aria-current", "true");
+  expect(screen.getByText("× 2")).toHaveAttribute("title", "Importance : 2");
+  await userEvent.click(title);
+  expect(select).toHaveBeenCalledOnce();
+  expect(screen.getByRole("list", { name: "Cas 1" })).toBeVisible();
+});

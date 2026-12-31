@@ -55,7 +55,9 @@ describe("the check list", () => {
     await userEvent.click(screen.getByRole("button", { name: /Aucune fixation/ }));
     expect(useStudyStore.getState().tool).toMatchObject({ kind: "support", id: null });
     await userEvent.click(screen.getByRole("button", { name: /Cas 1 n'a aucun effort/ }));
-    expect(useStudyStore.getState().tool).toMatchObject({ kind: "load", id: null });
+    expect(useStudyStore.getState()).toMatchObject({ tool: { kind: "load", id: null }, shownCaseId: "case" });
+    await userEvent.click(screen.getByRole("button", { name: /Un seul cas de charge/ }));
+    expect(useStudyStore.getState().tool).toMatchObject({ kind: "load_case", id: null });
   });
 
   it("opens the element at fault, or its field", async () => {

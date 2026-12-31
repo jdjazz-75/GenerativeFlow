@@ -30,10 +30,16 @@ export const allLoads = (study: Study): Load[] => study.load_cases.flatMap(({ lo
 
 export const findElement = (study: Study, id: string) => elementsOf(study).find(({ element }) => element.id === id);
 
-/** The case that receives a new load. */
-export function firstCase({ load_cases: [first] }: Study): LoadCase {
-  if (!first) throw new Error("a study without any load case"); // refused by the engine
-  return first;
+export const findCase = (study: Study, id: string) => study.load_cases.find((one) => one.id === id);
+
+export const caseOfLoad = (study: Study, loadId: string) =>
+  study.load_cases.find(({ loads }) => loads.some(({ id }) => id === loadId));
+
+/** The case that is drawn clearly and receives the new loads. The first one if the wanted one is gone. */
+export function shownCase(study: Study, wantedId: string | null): LoadCase {
+  const found = study.load_cases.find(({ id }) => id === wantedId) ?? study.load_cases[0];
+  if (!found) throw new Error("a study without any load case"); // refused by the engine
+  return found;
 }
 
 /** What the right button is on: the elements that hold every one of these faces. */

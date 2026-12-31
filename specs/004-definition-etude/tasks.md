@@ -89,13 +89,13 @@
 
 ### Tests
 
-- [ ] T031 [P] [US2] Tests Vitest : `frontend/src/lib/study/edit.test.ts` (créer, dupliquer, supprimer un cas avec ses efforts, nom vide ou déjà pris), `frontend/src/features/study/LoadCaseTool.test.tsx` (importance hors bornes, phrase qui dit ce qu'elle ne change pas), `StudyTree.test.tsx` (cas affiché, dernier cas impossible à supprimer)
-- [ ] T032 [P] [US2] Parcours Playwright dans `frontend/e2e/study-cases.spec.ts` : ajouter « Choc latéral », passer d'un cas à l'autre, nouvel effort dans le cas affiché, avertissement qui disparaît, cas vide nommé dans la liste, suppression annulée, tout retrouvé après un redémarrage, textes anglais
+- [X] T031 [P] [US2] Tests Vitest : `frontend/src/lib/study/edit.test.ts` (créer, dupliquer, supprimer un cas avec ses efforts, nom vide ou déjà pris), `frontend/src/features/study/LoadCaseTool.test.tsx` (importance hors bornes, phrase qui dit ce qu'elle ne change pas), `StudyTree.test.tsx` (cas affiché, dernier cas impossible à supprimer)
+- [X] T032 [P] [US2] Parcours Playwright dans `frontend/e2e/study-cases.spec.ts` : ajouter « Choc latéral », passer d'un cas à l'autre, nouvel effort dans le cas affiché, avertissement qui disparaît, cas vide nommé dans la liste, suppression annulée, tout retrouvé après un redémarrage, textes anglais
 
 ### Implémentation
 
-- [ ] T033 [US2] Compléter `frontend/src/lib/study/edit.ts` et créer `frontend/src/features/study/LoadCaseTool.tsx` ; actions des cas dans `StudyTree.tsx` et `StudyTools.tsx` ; importance selon `LoadCase.weight` et nom selon `LoadCase.name` de `data-model.md` ; dans `frontend/src/lib/study/checks.ts`, l'avertissement « un seul cas de charge » mène à la création d'un cas (SC-009)
-- [ ] T034 [US2] Estomper dans `frontend/src/features/study/scene/` les flèches des cas non affichés ; captures d'écran en clair et en sombre
+- [X] T033 [US2] Compléter `frontend/src/lib/study/edit.ts` et créer `frontend/src/features/study/LoadCaseTool.tsx` ; actions des cas dans `StudyTree.tsx` et `StudyTools.tsx` ; importance selon `LoadCase.weight` et nom selon `LoadCase.name` de `data-model.md` ; dans `frontend/src/lib/study/checks.ts`, l'avertissement « un seul cas de charge » mène à la création d'un cas (SC-009)
+- [X] T034 [US2] Estomper dans `frontend/src/features/study/scene/` les flèches des cas non affichés ; captures d'écran en clair et en sombre
 
 **Checkpoint**: chaque situation a ses efforts. Arrêt pour essai.
 

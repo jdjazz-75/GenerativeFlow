@@ -8,7 +8,7 @@ import { usePreferences } from "@/lib/preferences/preferencesStore";
 import { useProject } from "@/lib/project/projectStore";
 import { useStudyStore } from "@/lib/study/studyStore";
 import { examplePart as part } from "@/test/parts";
-import { chosen, currentStudy, openStudy, simpleStudy } from "@/test/studies";
+import { chosen, currentStudy, openStudy, simpleStudy, twoCases } from "@/test/studies";
 import { usePick } from "@/viewer/pickStore";
 
 import { StudyTree } from "./StudyTree";
@@ -101,6 +101,58 @@ describe("the tree of the study", () => {
     act(() => useEngine.setState({ status: "lost" }));
     expect(button("Supprimer Fixation 1")).toHaveAttribute("aria-disabled", "true");
     act(() => support().focus());
+    await userEvent.keyboard("{Delete}");
+    expect(currentStudy()).toEqual(simpleStudy);
+  });
+});
+
+describe("the load cases of the tree", () => {
+  const first = () => button("Cas 1");
+  const second = () => button("Choc latéral × 2");
+  beforeEach(() => act(() => openStudy(twoCases)));
+
+  it("say which one is shown, and a click shows another one", async () => {
+    expect(first()).toHaveAttribute("aria-current", "true");
+    expect(second()).not.toHaveAttribute("aria-current");
+    await userEvent.click(second());
+    expect(second()).toHaveAttribute("aria-current", "true");
+    expect(first()).not.toHaveAttribute("aria-current");
+    expect(store().tool).toBeNull();
+    await userEvent.click(load());
+    expect(first()).toHaveAttribute("aria-current", "true");
+    await userEvent.dblClick(second());
+    expect(store().tool).toMatchObject({ kind: "load_case", id: "shock" });
+  });
+
+  it("are copied and deleted, with their loads", async () => {
+    await userEvent.click(button("Dupliquer Choc latéral"));
+    expect(button("Choc latéral (2) × 2")).toHaveAttribute("aria-current", "true");
+    expect(button("Effort 3 5,097 kg · 1 perçage")).toBeVisible();
+    await userEvent.click(button("Supprimer Choc latéral (2)"));
+    act(() => second().focus());
+    await userEvent.keyboard("{Delete}");
+    expect(currentStudy()).toEqual(simpleStudy);
+    expect(useProject.getState().past).toHaveLength(3);
+  });
+
+  it("offer the same actions with the right button", async () => {
+    await userEvent.pointer({ keys: "[MouseRight]", target: second() });
+    const names = within(screen.getByRole("menu", { name: "Choc latéral" })).getAllByRole("menuitem");
+    expect(names.map((item) => item.textContent)).toEqual([
+      "Afficher Choc latéral",
+      "Modifier Choc latéral",
+      "Dupliquer Choc latéral",
+      "Supprimer Choc latéral",
+    ]);
+  });
+
+  it("the last one cannot be deleted, and says why", async () => {
+    act(() => openStudy(simpleStudy));
+    const remove = button("Supprimer Cas 1");
+    expect(remove).toHaveAttribute("aria-disabled", "true");
+    await userEvent.hover(remove);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Une étude garde au moins un cas de charge.");
+    act(() => first().focus());
     await userEvent.keyboard("{Delete}");
     expect(currentStudy()).toEqual(simpleStudy);
   });

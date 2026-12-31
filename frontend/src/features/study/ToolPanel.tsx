@@ -14,6 +14,7 @@ import { useStudyStore } from "@/lib/study/studyStore";
 import { useSelected } from "@/viewer/pickStore";
 
 import { describeProblem } from "./describeProblem";
+import { LoadCaseTool } from "./LoadCaseTool";
 import { LoadTool } from "./LoadTool";
 import { SupportTool } from "./SupportTool";
 
@@ -26,7 +27,7 @@ export function ToolPanel({ part }: { part: Part }) {
   const faces = useSelected(part.id);
   const unit = usePreferences((state) => state.preferences.force_unit);
   const engineBlock = useEngineBlock();
-  const problem = study && tool ? problemOf(tool, faces, part, study) : null;
+  const problem = study && tool ? problemOf(t, tool, faces, part, study) : null;
   const blocked = engineBlock ?? (problem ? describeProblem(t, problem, unit, i18n.language as Language) : undefined);
   const accept = () => {
     if (blocked === undefined) confirm();
@@ -53,11 +54,9 @@ export function ToolPanel({ part }: { part: Part }) {
       }
     >
       <div key={tool.opening} className="space-y-4">
-        {tool.kind === "support" ? (
-          <SupportTool input={tool} part={part} study={study} />
-        ) : (
-          <LoadTool input={tool} part={part} study={study} />
-        )}
+        {tool.kind === "support" && <SupportTool input={tool} part={part} study={study} />}
+        {tool.kind === "load" && <LoadTool input={tool} part={part} study={study} />}
+        {tool.kind === "load_case" && <LoadCaseTool input={tool} study={study} />}
       </div>
     </SidePanel>
   );

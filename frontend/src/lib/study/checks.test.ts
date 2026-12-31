@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import i18next from "@/i18n";
 import type { CheckCode, Movement } from "@/lib/api/client";
 import openapi from "@/lib/api/openapi.json";
-import { check, simpleStudy } from "@/test/studies";
+import { check, simpleStudy, twoCases } from "@/test/studies";
 
 import { describeAxis, describeCheck, destinationOf, LINES, lineOf } from "./checks";
 
@@ -48,8 +48,15 @@ describe("what the engine says", () => {
       const { found, study } = example(code);
       return destinationOf(found, study) === null;
     });
-    // The first comes with load cases, the second with obstacle regions.
-    expect(without.sort()).toEqual(["obstacle_on_preserved", "single_load_case"]);
+    expect(without).toEqual(["obstacle_on_preserved"]); // comes with the obstacle regions
+  });
+
+  it("a case without any load is the one that receives the next one", () => {
+    const empty = check("load_case_empty", { elements: ["shock"] });
+    const study = { ...twoCases, load_cases: twoCases.load_cases.map((one) => ({ ...one, loads: [] })) };
+    expect(describeCheck(t, empty, study, "fr")).toContain("Choc latéral n'a aucun effort");
+    expect(destinationOf(empty, study)).toEqual({ load: "shock" });
+    expect(destinationOf(check("single_load_case"), study)).toEqual({ open: "load_case" });
   });
 
   it("an element is named as in the browser, and opened", () => {

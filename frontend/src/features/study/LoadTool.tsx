@@ -14,6 +14,8 @@ import { describeAxis } from "@/lib/study/checks";
 import { forceDirection, surfacesOf } from "@/lib/study/direction";
 import { forceText, NEWTONS_PER_KG, typedForce } from "@/lib/study/force";
 import { directionOf, forceProblem, given, type LoadInput, textOf, typed, vectorProblem } from "@/lib/study/input";
+import { caseOfLoad, shownCase } from "@/lib/study/model";
+import { caseName } from "@/lib/study/names";
 import { useStudyStore } from "@/lib/study/studyStore";
 import { AXES } from "@/viewer/section";
 import { useSelected } from "@/viewer/pickStore";
@@ -31,8 +33,12 @@ interface LoadToolProps {
 export function LoadTool({ input, part, study }: LoadToolProps) {
   const { t } = useTranslation();
   const { change } = useStudyStore.getState();
+  const shownCaseId = useStudyStore((state) => state.shownCaseId);
+  const own = input.id === null ? undefined : caseOfLoad(study, input.id);
+  const name = caseName(t, own ?? shownCase(study, shownCaseId));
   return (
     <>
+      {study.load_cases.length > 1 && <p>{t("study.load.case", { name })}</p>}
       <FacesField input={input} part={part} study={study} />
       <ForceField input={input} part={part} />
       <DirectionField input={input} part={part} />

@@ -429,7 +429,10 @@
       "load": "Load",
       "load_hint": "Force applied on faces",
       "new_support": "New support",
-      "new_load": "New load"
+      "new_load": "New load",
+      "load_case": "Load case",
+      "load_case_hint": "Another situation, with its own loads",
+      "new_load_case": "New load case"
     },
     "actions": {
       "support": "Fix",
@@ -437,7 +440,10 @@
       "edit": "Edit {{name}}",
       "delete": "Delete {{name}}",
       "show": "Show {{name}}",
-      "hide": "Hide {{name}}"
+      "hide": "Hide {{name}}",
+      "display": "Show {{name}} in the view",
+      "duplicate": "Duplicate {{name}}",
+      "last_case": "A study keeps at least one load case."
     },
     "tree": {
       "material": "Material",
@@ -447,7 +453,9 @@
       "no_support": "No support",
       "no_load": "No load",
       "expand": "Expand {{name}}",
-      "collapse": "Collapse {{name}}"
+      "collapse": "Collapse {{name}}",
+      "weight": "× {{weight}}",
+      "weight_hint": "Importance: {{weight}}"
     },
     "faces": {
       "title": "Faces",
@@ -508,7 +516,8 @@
         "away": "The load pulls on the face.",
         "along": "The load goes towards {{axis}}."
       },
-      "advice": "Think of accidental loads: a part optimised for a single direction is weak in the others."
+      "advice": "Think of accidental loads: a part optimised for a single direction is weak in the others.",
+      "case": "Load case: {{name}}"
     },
     "problems": {
       "no_face": "Choose at least one face.",
@@ -519,7 +528,10 @@
       "no_direction": "Choose a direction that suits these faces.",
       "vector": "Give the three components of the vector.",
       "vector_null": "This vector is zero: it points nowhere.",
-      "thickness": "The thickness must be greater than 0, and at most {{max}} mm."
+      "thickness": "The thickness must be greater than 0, and at most {{max}} mm.",
+      "no_name": "Give a name to this case.",
+      "name_taken": "Another case is already called “{{name}}”.",
+      "weight": "The importance must be between {{min}} and {{max}}."
     },
     "target": {
       "title": "Target mass",
@@ -572,6 +584,13 @@
         "load_on_support": "{{name}} acts on a face of {{other}}: it will have almost no effect. Choose another face.",
         "preserved_thin": "{{name}} only keeps {{thickness}} mm of matter: that is weak once printed. Keep at least 2 mm."
       }
+    },
+    "case": {
+      "help": "The loads of a case act together. Describe each situation apart: the weight, a shock, a tightening.",
+      "name": "Name",
+      "weight": "Importance",
+      "weight_hint": "From 0.1 to 10. In the search of the shape, a case at 2 counts twice as much as a case at 1.",
+      "weight_only": "It changes neither the loads nor the check of the strength."
     }
   }
 }

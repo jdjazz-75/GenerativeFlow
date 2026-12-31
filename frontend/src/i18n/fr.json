@@ -429,7 +429,10 @@
       "load": "Effort",
       "load_hint": "Force appliquée sur des faces",
       "new_support": "Nouvelle fixation",
-      "new_load": "Nouvel effort"
+      "new_load": "Nouvel effort",
+      "load_case": "Cas de charge",
+      "load_case_hint": "Une autre situation, avec ses propres efforts",
+      "new_load_case": "Nouveau cas de charge"
     },
     "actions": {
       "support": "Fixer",
@@ -437,7 +440,10 @@
       "edit": "Modifier {{name}}",
       "delete": "Supprimer {{name}}",
       "show": "Montrer {{name}}",
-      "hide": "Masquer {{name}}"
+      "hide": "Masquer {{name}}",
+      "display": "Afficher {{name}}",
+      "duplicate": "Dupliquer {{name}}",
+      "last_case": "Une étude garde au moins un cas de charge."
     },
     "tree": {
       "material": "Matière",
@@ -447,7 +453,9 @@
       "no_support": "Aucune fixation",
       "no_load": "Aucun effort",
       "expand": "Déplier {{name}}",
-      "collapse": "Replier {{name}}"
+      "collapse": "Replier {{name}}",
+      "weight": "× {{weight}}",
+      "weight_hint": "Importance : {{weight}}"
     },
     "faces": {
       "title": "Faces",
@@ -508,7 +516,8 @@
         "away": "L'effort tire sur la face.",
         "along": "L'effort va vers {{axis}}."
       },
-      "advice": "Pensez aux efforts accidentels : une pièce optimisée pour une seule direction est fragile dans les autres."
+      "advice": "Pensez aux efforts accidentels : une pièce optimisée pour une seule direction est fragile dans les autres.",
+      "case": "Cas de charge : {{name}}"
     },
     "problems": {
       "no_face": "Choisissez au moins une face.",
@@ -519,7 +528,10 @@
       "no_direction": "Choisissez une direction possible pour ces faces.",
       "vector": "Indiquez les trois composantes du vecteur.",
       "vector_null": "Ce vecteur est nul : il ne désigne aucune direction.",
-      "thickness": "L'épaisseur doit être plus grande que 0, et de {{max}} mm au plus."
+      "thickness": "L'épaisseur doit être plus grande que 0, et de {{max}} mm au plus.",
+      "no_name": "Donnez un nom à ce cas.",
+      "name_taken": "Un autre cas s'appelle déjà « {{name}} ».",
+      "weight": "L'importance doit être comprise entre {{min}} et {{max}}."
     },
     "target": {
       "title": "Masse visée",
@@ -572,6 +584,13 @@
         "load_on_support": "{{name}} agit sur une face de {{other}} : il n'aura presque pas d'effet. Choisissez une autre face.",
         "preserved_thin": "{{name}} ne garde que {{thickness}} mm de matière : c'est fragile une fois imprimé. Gardez au moins 2 mm."
       }
+    },
+    "case": {
+      "help": "Les efforts d'un cas agissent ensemble. Décrivez chaque situation à part : le poids, un choc, un serrage.",
+      "name": "Nom",
+      "weight": "Importance",
+      "weight_hint": "De 0,1 à 10. Dans la recherche de la forme, un cas à 2 compte deux fois plus qu'un cas à 1.",
+      "weight_only": "Elle ne change ni les efforts, ni la vérification de la résistance."
     }
   }
 }

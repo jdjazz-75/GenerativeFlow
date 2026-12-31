@@ -21,8 +21,12 @@ const stateOf = (checks: readonly Check[]): State =>
   checks.some((check) => check.is_blocking) ? "blocked" : checks.length > 0 ? "warning" : "ready";
 
 function goTo(destination: Destination, part: Part) {
-  const { openTool, edit, want } = useStudyStore.getState();
+  const { openTool, edit, show, want } = useStudyStore.getState();
   if ("open" in destination) openTool(part, destination.open);
+  else if ("load" in destination) {
+    show(destination.load);
+    openTool(part, "load");
+  }
   else if ("edit" in destination) edit(part, destination.edit);
   else want(destination.show);
 }

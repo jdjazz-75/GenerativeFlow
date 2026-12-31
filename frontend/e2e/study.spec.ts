@@ -1,62 +1,30 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { Page } from "@playwright/test";
-
-import type { OpenProject, Study } from "../src/lib/api/client";
-import { BACKEND, expect, type RunningApp, test } from "./fixtures";
-import { onScreen, openStep, properties, settled, viewer } from "./parts";
-
-type Point = readonly [number, number, number];
-
-/** In the bracket: the wall has holes 1 and 2, along X. The plate has holes 3 and 4, along Z. */
-const PLATE: Point = [30, 0, 8];
-const END: Point = [60, 0, 4];
-const WALL: Point = [8, 0, 25];
-
-const browser = (page: Page) => page.getByRole("region", { name: "Navigateur" });
-const tree = (page: Page) => page.getByRole("region", { name: "Étude 1" });
-const checks = (page: Page) => page.getByRole("region", { name: "Contrôle avant calcul" });
-const panel = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
-const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true });
-const hole = (page: Page, number: number) => browser(page).getByRole("button", { name: new RegExp(`^Perçage ${number}\\b`) });
-const force = (page: Page) => page.getByRole("textbox", { name: "Force totale" });
-const choose = (page: Page, name: string) => page.getByRole("radio", { name, exact: true }).click();
-const ready = (page: Page) => expect(checks(page)).toContainText("L'étude est prête.");
-const mark = (page: Page, name: string) => viewer(page).getByRole("img", { name });
-
-async function clickAt(page: Page, point: Point, button: "left" | "right" = "left") {
-  const { x, y } = await onScreen(page, point);
-  await page.mouse.click(x, y, { button });
-}
-
-const contentOf = (app: RunningApp) =>
-  JSON.parse(readFileSync(join(app.projectsDir, "bracket", "project.json"), "utf-8")) as OpenProject["content"];
-const studyOf = (app: RunningApp) => contentOf(app).studies[0] as Study;
-const loadsOf = (app: RunningApp) => studyOf(app).load_cases[0]?.loads ?? [];
-
-/** The bracket, in the study step. */
-async function openStudy(app: RunningApp, page: Page, path: string) {
-  await app.createProject(path);
-  await openStep(page, "Étude");
-  await settled(page);
-}
-
-async function fixWall(page: Page) {
-  await button(page, "Fixation").click();
-  await hole(page, 1).click();
-  await hole(page, 2).click({ modifiers: ["Control"] });
-  await page.keyboard.press("Enter");
-  await expect(button(page, /^Fixation 1 Fixe · 2 perçages/)).toBeVisible();
-}
-
-async function press10kg(page: Page) {
-  await button(page, "Effort").click();
-  await clickAt(page, PLATE);
-  await page.keyboard.type("10");
-  await page.keyboard.press("Enter");
-  await expect(button(page, /^Effort 1 10 kg · 1 face/)).toBeVisible();
-}
+import type { Study } from "../src/lib/api/client";
+import { BACKEND, expect, test } from "./fixtures";
+import { openStep, properties, viewer } from "./parts";
+import {
+  button,
+  checks,
+  choose,
+  clickAt,
+  contentOf,
+  END,
+  fixWall,
+  force,
+  hole,
+  loadsOf,
+  mark,
+  openStudy,
+  panel,
+  PLATE,
+  press10kg,
+  ready,
+  studyOf,
+  tree,
+  WALL,
+} from "./studies";
 
 test("a bracket fixed by two holes carries 10 kg, and everything is there the next day", async ({ app, start, parts }) => {
   test.setTimeout(60_000);

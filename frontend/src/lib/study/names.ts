@@ -3,16 +3,28 @@ import type { TFunction } from "i18next";
 import type { Language } from "@/i18n";
 import type { ForceUnit, LoadCase, Part, Study } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
+import { isSameName } from "@/lib/format/naming";
 import { type Faces, itemsOf } from "@/lib/model/selection";
 
 import { fromNewtons } from "./force";
-import { allLoads } from "./model";
+import { allLoads, nextNumber } from "./model";
 
-type Named = Pick<LoadCase, "name" | "number">;
+type Named = Pick<LoadCase, "number"> & Partial<Pick<LoadCase, "name">>;
 
 /** The name that was chosen, or the usual one, which follows the language. */
 export const studyName = (t: TFunction, { name, number }: Named) => name ?? t("study.names.study", { number });
 export const caseName = (t: TFunction, { name, number }: Named) => name ?? t("study.names.case", { number });
+
+/** The other case that already has this name on the screen, in the current language. */
+export const findCaseNamed = (t: TFunction, study: Study, name: string, ownId: string | null) =>
+  study.load_cases.find((one) => one.id !== ownId && isSameName(caseName(t, one), name));
+
+/** The usual name that comes with this number is free: another case may have been called “Case 3”. */
+export function freeCaseNumber(t: TFunction, study: Study): number {
+  let number = nextNumber(study.load_cases);
+  while (findCaseNamed(t, study, caseName(t, { number }), null)) number++;
+  return number;
+}
 
 /** The name of anything that has an identifier in the study. */
 export function nameOf(t: TFunction, study: Study, id: string): string {

@@ -36,7 +36,12 @@ export function lineOf({ code, elements: [first = ""] }: Check, study: Study): L
 }
 
 /** Where to correct it: a new element, an existing one, or a value of the study. */
-export type Destination = { open: "support" | "load" } | { edit: string } | { show: "target_mass" };
+export type Destination =
+  | { open: "support" | "load_case" }
+  /** A new load in this case. */
+  | { load: string }
+  | { edit: string }
+  | { show: "target_mass" };
 
 /** Null when nothing in the application can correct it yet. */
 export function destinationOf({ code, elements: [first = ""] }: Check, study: Study): Destination | null {
@@ -44,7 +49,9 @@ export function destinationOf({ code, elements: [first = ""] }: Check, study: St
     case "no_support":
       return { open: "support" };
     case "load_case_empty":
-      return { open: "load" };
+      return { load: first };
+    case "single_load_case":
+      return { open: "load_case" };
     case "preserved_too_heavy":
     case "obstacles_too_large":
       return { show: "target_mass" };

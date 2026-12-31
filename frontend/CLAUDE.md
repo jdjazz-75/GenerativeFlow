@@ -20,6 +20,8 @@
 - Question sur un projet : `Dialog`, jamais pendant un calcul.
 - Modifier l'étude : toujours par `changeStudy` de `lib/study/edit`, qui change l'étude active et passe par `lib/project/projectStore` pour l'historique et l'enregistrement. Un geste de l'utilisateur = un seul appel, sinon il faut plusieurs `Ctrl + Z` pour en revenir.
 - Outil de l'étude : la saisie vit dans `lib/study/studyStore`, et ses faces sont la sélection elle-même. Rien n'atteint l'étude avant `confirm`. La vue dessine `withInput` : l'étude avec ce qui est en train d'être saisi.
+- Cas de charge affiché : `shownCase` de `lib/study/model`, qui retombe sur le premier cas. Ne pas lire `shownCaseId` seul : son cas a pu être supprimé ou annulé.
+- Nom donné par l'utilisateur : `lib/format/naming` pour comparer et trouver un nom libre. Un nom par défaut est enregistré `null`, pour suivre la langue.
 - Liste de contrôle : les règles sont dans le moteur, l'interface ne fait que traduire ses codes (`lib/study/checks`). Ne jamais refaire un contrôle ici.
 - `Ctrl + Z` hors d'un champ : Edge y annule la dernière frappe de la page. `UndoButtons` l'en empêche.
 
@@ -49,6 +51,7 @@
 - Départ d'un parcours : `home` s'ouvre sur un projet, `start` sur l'accueil d'une application sans projet.
 - Bouton « Annuler » dans un parcours : ajouter `exact: true`, car « Annuler la modification » est dans la barre d'application.
 - Étape dans un parcours : `openStep(page, "Étude")`. Un projet s'ouvre toujours sur Modèle.
+- Étude dans un parcours : `openStudy`, `fixWall`, `press10kg` et les zones de l'écran, dans `e2e/studies.ts`.
 - Pièces dans un parcours : `importPart`, `onScreen` (point de la pièce vers pixels) et `settled` de `e2e/parts.ts`. L'application est partagée : la pièce du test précédent peut être encore là.
 - Parcours qui mesure une durée : mettre `{ tag: "@alone" }`, il passera seul, après tous les autres. Pour lancer seulement ceux-là : `npx playwright test --project=durations --no-deps`.
 - Clic sur un bouton grisé : `click({ force: true })`, sinon Playwright attend qu'il devienne actif.
