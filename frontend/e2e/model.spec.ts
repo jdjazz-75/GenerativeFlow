@@ -121,7 +121,7 @@ test("one solid among several is chosen in the list or in the view", async ({ ho
 test("a solid lost by a damaged file does not go unnoticed", async ({ home, parts }) => {
   await importPart(home, parts("two_solids.step"));
   await expect(home.getByRole("button", { name: "OK" })).toBeVisible();
-  await home.getByRole("button", { name: "Annuler" }).click();
+  await home.getByRole("button", { name: "Annuler", exact: true }).click();
 
   // The same file without one of its lines: there is nothing left to choose from.
   await importPart(home, parts("lost_solid.step"));
@@ -192,7 +192,7 @@ test("an import is followed and cancelled in the status bar", async ({ app, home
   await chooseFile(home, parts("plate_500.step"));
   await expect(home.getByRole("progressbar", { name: "Import" })).toBeVisible();
   const start = Date.now();
-  await status.getByRole("button", { name: "Annuler" }).click();
+  await status.getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(status).toContainText("Annulé");
   expect(Date.now() - start).toBeLessThan(2000);
   await expect(properties(home)).toContainText("bracket.step");

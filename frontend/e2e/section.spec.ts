@@ -148,7 +148,7 @@ test("the settings of the plane are always within reach, and another part starts
   await home.mouse.move(5, 5);
   await tool(home).hover();
   await expect(home.getByRole("tooltip")).toContainText("importer une pièce");
-  await home.getByRole("button", { name: "Annuler" }).click();
+  await home.getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(tool(home)).toHaveAttribute("aria-pressed", "true");
 
   await importPart(home, parts("bracket.step"));

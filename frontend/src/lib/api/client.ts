@@ -17,6 +17,7 @@ export type Hole = components["schemas"]["Hole"];
 export type MeshRange = components["schemas"]["MeshRange"];
 export type OpenProject = components["schemas"]["OpenProject"];
 export type ProjectContent = components["schemas"]["ProjectContent"];
+export type Study = components["schemas"]["Study"];
 export type ProjectList = components["schemas"]["ProjectList"];
 export type ProjectSummary = components["schemas"]["ProjectSummary"];
 export type Material = components["schemas"]["Material"];

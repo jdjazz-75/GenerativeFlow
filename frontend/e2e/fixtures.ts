@@ -269,7 +269,7 @@ interface Shared {
   parts: (name: string) => string;
 }
 
-export const test = base.extend<{ home: Page }, Shared>({
+export const test = base.extend<{ home: Page; start: Page }, Shared>({
   parts: [
     // eslint-disable-next-line no-empty-pattern
     async ({}, use) => {
@@ -293,6 +293,15 @@ export const test = base.extend<{ home: Page }, Shared>({
   home: async ({ app, page }, use) => {
     app.forgetPreferences();
     await open(app, page);
+    await use(page);
+  },
+  /** The home screen of an application just installed: no project, usual preferences and materials. */
+  start: async ({ app, page }, use) => {
+    app.forgetPreferences();
+    app.forgetMaterials();
+    await app.forgetProjects();
+    await page.goto(app.url);
+    await expect(page.getByRole("region", { name: "Accueil" })).toBeVisible();
     await use(page);
   },
 });

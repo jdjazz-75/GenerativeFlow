@@ -18,6 +18,8 @@
 - Panneau latéral : `components/SidePanel`, qui gère largeur, repli et fermeture. Entrée et Échap : `usePanelKeys`.
 - Saisie d'un nombre : `NumberField`, avec le texte tapé dans le formulaire et `parseNumber` pour le lire. Avant une perte : `Confirm`, à côté de ce qui est concerné.
 - Question sur un projet : `Dialog`, jamais pendant un calcul.
+- Modifier l'étude : toujours par `change({ study })` de `lib/project/projectStore`, qui tient l'historique et l'enregistrement. Un geste de l'utilisateur = un seul appel, sinon il faut plusieurs `Ctrl + Z` pour en revenir.
+- `Ctrl + Z` hors d'un champ : Edge y annule la dernière frappe de la page. `UndoButtons` l'en empêche.
 
 ## Vue 3D
 
@@ -40,6 +42,8 @@
 
 - Vitest pour la logique : formats, stores, règles d'affichage, égalité des clés `fr` et `en`.
 - Playwright pour les parcours principaux, dans Edge et sur la version construite : lancer `npm run build` avant. Pas de test au pixel près sur la vue 3D.
+- Départ d'un parcours : `home` s'ouvre sur un projet, `start` sur l'accueil d'une application sans projet.
+- Bouton « Annuler » dans un parcours : ajouter `exact: true`, car « Annuler la modification » est dans la barre d'application.
 - Pièces dans un parcours : `importPart`, `onScreen` (point de la pièce vers pixels) et `settled` de `e2e/parts.ts`. L'application est partagée : la pièce du test précédent peut être encore là.
 - Parcours qui mesure une durée : mettre `{ tag: "@alone" }`, il passera seul, après tous les autres. Pour lancer seulement ceux-là : `npx playwright test --project=durations --no-deps`.
 - Clic sur un bouton grisé : `click({ force: true })`, sinon Playwright attend qu'il devienne actif.

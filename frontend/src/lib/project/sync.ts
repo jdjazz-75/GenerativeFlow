@@ -1,7 +1,7 @@
 import { api, ApiError, type OpenProject } from "@/lib/api/client";
 import { useEngine } from "@/lib/engine/engineStore";
 
-import { useProject } from "./projectStore";
+import { isSameStudy, NO_HISTORY, useProject } from "./projectStore";
 
 /** Counted from the first change, not from the last one: someone may write for minutes. */
 export const SAVE_DELAY_MS = 1000;
@@ -69,7 +69,9 @@ function adopt(answer: OpenProject | null) {
     if (answer.name !== opened.name) useProject.setState({ opened: { ...opened, name: answer.name } });
     return;
   }
-  useProject.setState({ opened: answer, unsaved: false, saveError: null });
+  // Undoing over the work of another tab would erase it.
+  const goesOn = answer && opened?.id === answer.id && isSameStudy(answer.content.study, opened.content.study);
+  useProject.setState({ opened: answer, unsaved: false, saveError: null, ...(goesOn ? {} : NO_HISTORY) });
 }
 
 /** Follow the open project and save every change, until the returned function is called. */

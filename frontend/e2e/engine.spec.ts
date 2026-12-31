@@ -41,7 +41,7 @@ test("cancelling stops the job in less than 2 s, without any error", async ({ ho
   await testButton(home).hover();
   await expect(home.getByRole("tooltip")).toContainText("déjà en cours");
   const start = Date.now();
-  await home.getByRole("button", { name: "Annuler" }).click();
+  await home.getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(status(home)).toContainText("Annulé", { timeout: 2000 });
   expect(Date.now() - start).toBeLessThan(2000);
   await expect(home.getByRole("alert")).toHaveCount(0);
@@ -58,7 +58,7 @@ test("a killed computation is explained in less than 3 s, and can be started aga
   // A new process loads the engine first: 3.5 s on a computer at rest, more on a busy one.
   await expect(status(home)).toContainText("Compte à rebours", { timeout: 12_000 });
   await expect.poll(() => percent(home)).toBeGreaterThan(2);
-  await home.getByRole("button", { name: "Annuler" }).click();
+  await home.getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(status(home)).toContainText("Annulé");
 });
 
@@ -82,7 +82,7 @@ test("an engine that stops is announced, then found again without reloading the 
   await home.mouse.wheel(0, -400);
   await expect.poll(async () => (await readCamera(home)).distance).toBeLessThan(before.distance);
   for (const name of ["Tester le moteur", "Ouvrir le dossier du journal", "Annuler"]) {
-    const button = home.getByRole("button", { name });
+    const button = home.getByRole("button", { name, exact: true });
     await expect(button).toHaveAttribute("aria-disabled", "true");
     await button.hover();
     await expect(home.getByRole("tooltip")).toContainText("start.bat");
@@ -99,7 +99,7 @@ test("an engine that stops is announced, then found again without reloading the 
 test("the engine still obeys when the PC loses its network", async ({ home }) => {
   await home.evaluate(() => window.dispatchEvent(new Event("offline")));
   await startTest(home);
-  await home.getByRole("button", { name: "Annuler" }).click();
+  await home.getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(status(home)).toContainText("Annulé");
 });
 

@@ -4,20 +4,8 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 
 import type { Material } from "../src/lib/api/client";
-import { expect, type RunningApp, test as base } from "./fixtures";
+import { expect, type RunningApp, test } from "./fixtures";
 import { properties } from "./parts";
-
-/** The home screen of an application that has no project, with the materials it comes with. */
-const test = base.extend<{ start: Page }>({
-  start: async ({ app, page }, use) => {
-    app.forgetPreferences();
-    app.forgetMaterials();
-    await app.forgetProjects();
-    await page.goto(app.url);
-    await expect(page.getByRole("region", { name: "Accueil" })).toBeVisible();
-    await use(page);
-  },
-});
 
 const panel = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const library = (page: Page) => panel(page, "Matériaux");

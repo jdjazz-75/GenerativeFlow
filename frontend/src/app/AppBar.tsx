@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { IconButton } from "@/components/Button";
 import { PreferenceButtons } from "@/features/preferences/PreferenceButtons";
 import { ProjectMenu } from "@/features/projects/ProjectMenu";
+import { UndoButtons } from "@/features/projects/UndoButtons";
 
 interface AppBarProps {
   aboutOpen: boolean;
@@ -22,6 +23,7 @@ export function AppBar({ aboutOpen, onToggleAbout, onLocation, onMaterials }: Ap
       <img src="/icon.png" alt="" className="size-6" />
       <h1 className="text-sm font-semibold">GenerativeFlow</h1>
       <ProjectMenu />
+      <UndoButtons />
       <div className="ml-auto flex items-center">
         <PreferenceButtons onLocation={onLocation} onMaterials={onMaterials} />
         <IconButton icon={Info} label={t("about.title")} pressed={aboutOpen} onClick={onToggleAbout} />

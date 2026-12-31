@@ -123,13 +123,13 @@
 
 ### Tests
 
-- [ ] T039 [P] [US4] Tests Vitest dans `frontend/src/lib/project/history.test.ts` : 50 changements annulés puis rétablis, nouvelle modification après une annulation, limite de 100, note hors de l'historique, vidage à l'ouverture et après un changement venu d'un autre onglet, état annulé enregistré
-- [ ] T040 [P] [US4] Parcours Playwright dans `frontend/e2e/undo.spec.ts` : flèches et raccourcis, `Ctrl + Z` dans la note, flèches grisées, matière retrouvée après un redémarrage, infobulles en anglais
+- [X] T039 [P] [US4] Tests Vitest dans `frontend/src/lib/project/history.test.ts` : 50 changements annulés puis rétablis, nouvelle modification après une annulation, limite de 100, note hors de l'historique, vidage à l'ouverture et après un changement venu d'un autre onglet, état annulé enregistré
+- [X] T040 [P] [US4] Parcours Playwright dans `frontend/e2e/undo.spec.ts` : flèches et raccourcis, `Ctrl + Z` dans la note, flèches grisées, matière retrouvée après un redémarrage, infobulles en anglais
 
 ### Implémentation
 
-- [ ] T041 [US4] Ajouter l'historique à `frontend/src/lib/project/projectStore.ts` (R10 de `research.md`)
-- [ ] T042 [US4] Créer `frontend/src/features/projects/UndoButtons.tsx` et les raccourcis clavier, et les ajouter à `app/AppBar.tsx`
+- [X] T041 [US4] Ajouter l'historique à `frontend/src/lib/project/projectStore.ts` (R10 de `research.md`)
+- [X] T042 [US4] Créer `frontend/src/features/projects/UndoButtons.tsx` et les raccourcis clavier, et les ajouter à `app/AppBar.tsx`
 
 **Checkpoint**: le mécanisme est prêt pour la feature 004. Arrêt pour essai.
 

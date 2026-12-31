@@ -3,19 +3,8 @@ import { join } from "node:path";
 
 import type { Page } from "@playwright/test";
 
-import { expect, type RunningApp, test as base } from "./fixtures";
+import { expect, type RunningApp, test } from "./fixtures";
 import { chooseFile, dropFile, properties, settled, viewer } from "./parts";
-
-/** The home screen of an application that has no project. */
-const test = base.extend<{ start: Page }>({
-  start: async ({ app, page }, use) => {
-    app.forgetPreferences();
-    await app.forgetProjects();
-    await page.goto(app.url);
-    await expect(homeScreen(page)).toBeVisible();
-    await use(page);
-  },
-});
 
 const homeScreen = (page: Page) => page.getByRole("region", { name: "Accueil" });
 const bar = (page: Page) => page.getByRole("region", { name: "Application", exact: true });
@@ -92,7 +81,7 @@ test("a dropped file creates a project, and a refused one creates nothing", asyn
 test("a solid is chosen before there is a project, then found again with its unit", async ({ app, start, parts }) => {
   await chooseFile(start, parts("two_solids.step"));
   const panel = start.getByRole("region", { name: "Choisir un solide" });
-  await panel.getByRole("button", { name: "Annuler" }).click();
+  await panel.getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(homeScreen(start)).toContainText("Aucun projet pour l'instant");
   expect(existsSync(app.projectsDir)).toBe(false);
 
@@ -262,7 +251,7 @@ test("the open project is renamed, duplicated and deleted from its menu", async 
 
   await act(start, "Projet", "Supprimer…");
   await expect(dialog(start)).toContainText("il sera enregistré, puis fermé");
-  await dialog(start).getByRole("button", { name: "Annuler" }).click();
+  await dialog(start).getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(bar(start)).toContainText("Équerre");
   const before = recycled(app);
   await act(start, "Projet", "Supprimer…");
@@ -362,7 +351,7 @@ test("an opening is followed and cancelled in the status bar", async ({ app, sta
   await card(start, "plate_500").click();
   await expect(start.getByRole("progressbar", { name: "Ouverture" })).toBeVisible();
   await expect(card(start, "plate_500")).toHaveAttribute("aria-disabled", "true");
-  await status(start).getByRole("button", { name: "Annuler" }).click();
+  await status(start).getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(status(start)).toContainText("Annulé");
   await expect(homeScreen(start)).toBeVisible();
   await expect(card(start, "plate_500")).toHaveAttribute("aria-disabled", "false");

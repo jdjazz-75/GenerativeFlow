@@ -79,8 +79,10 @@ Mesures faites le 2026-12-30 sur la machine de référence, avec Python 3.13 et 
 
 - **Décision** : deux piles d'études complètes dans le même store, limitées à 100 états. Annuler échange l'étude en cours avec le sommet de la pile, puis suit l'enregistrement habituel.
 - **Pourquoi** : une étude est un petit objet. Garder des états entiers évite d'écrire l'inverse de chaque action, y compris pour les fixations et les efforts de la feature 004.
-- **Vidé** : à l'ouverture d'un projet, et quand un autre onglet a changé l'étude.
+- **Vidé** : à l'ouverture d'un projet, et quand un autre onglet a changé l'étude. Une note, un nom ou une unité changés ailleurs le laissent intact : les valeurs de l'étude sont comparées, sans tenir compte de l'ordre des champs.
 - **Clavier** : ignoré dans un champ de saisie, où le navigateur annule déjà la frappe. `Ctrl + Maj + Z` rétablit aussi.
+- **Constaté dans Edge** : hors d'un champ, `Ctrl + Z` annule la dernière frappe de la page, donc la note. L'application l'en empêche, même quand elle n'a rien à annuler.
+- **Libellés** : « Annuler la modification » et « Rétablir la modification ». « Annuler » seul arrête déjà un traitement ou ferme un panneau.
 
 ## R11. Matières
 

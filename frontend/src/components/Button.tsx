@@ -23,10 +23,17 @@ const BLOCKED = "cursor-not-allowed text-muted opacity-60";
 const toolColors = (pressed: boolean | undefined) =>
   pressed ? "bg-accent-soft text-accent" : "text-ink hover:bg-hover";
 
+interface IconButtonProps extends ToolProps {
+  /** Why the button cannot be used now. It stays visible, greyed, and says so. */
+  blocked?: string | undefined;
+}
+
 /** Icon alone. Its name is given by the tooltip and to screen readers. */
-export function IconButton({ icon: Icon, label, hint, pressed, expanded, compact = false, onClick }: ToolProps) {
+export function IconButton(props: IconButtonProps) {
+  const { icon: Icon, label, hint, pressed, expanded, compact = false, blocked, onClick } = props;
+  const colors = blocked === undefined ? toolColors(pressed ?? expanded) : BLOCKED;
   return (
-    <Tooltip text={expanded ? undefined : label} hint={hint}>
+    <Tooltip text={expanded ? undefined : label} hint={blocked ?? hint}>
       {(help) => (
         <button
           type="button"
@@ -34,8 +41,9 @@ export function IconButton({ icon: Icon, label, hint, pressed, expanded, compact
           aria-pressed={pressed}
           aria-haspopup={expanded === undefined ? undefined : "menu"}
           aria-expanded={expanded}
-          className={`flex ${compact ? "size-6" : "size-8"} items-center justify-center rounded ${toolColors(pressed ?? expanded)} ${FOCUS}`}
-          onClick={onClick}
+          aria-disabled={blocked !== undefined}
+          className={`flex ${compact ? "size-6" : "size-8"} items-center justify-center rounded ${colors} ${FOCUS}`}
+          onClick={blocked === undefined ? onClick : undefined}
           {...help}
         >
           <Icon size={compact ? 14 : 18} strokeWidth={1.75} aria-hidden />
