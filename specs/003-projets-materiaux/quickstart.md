@@ -69,7 +69,7 @@ Ouverture d'un projet de 490 faces (`plate_500`), pour une limite de 5 s (SC-005
 
 Le reste, le 31/12/2026 :
 
-- **Tests**, tous réussis : 497 rapides en 51,6 s, PC reposé (60 s au plus), et 17 lents pour le backend ; 316 pour l'interface ; 84 parcours dans Edge, rejoués sur la copie neuve, et 4 parcours de durée.
+- **Tests**, tous réussis : 497 rapides en 51,6 s, PC reposé (60 s au plus), et 17 lents pour le backend ; 316 pour l'interface ; 84 parcours dans Edge, rejoués sur la copie neuve, et 4 parcours de durée. Après la phase 9 (convergence) : 501 rapides, 17 lents, 317 et 84, tous réussis ; les durées n'ont pas été mesurées de nouveau.
 - **Couverture par les tests rapides** : `engine/` 99 % (85 % visés), `app/` 94 % (75 % visés).
 - **Deux fenêtres côte à côte** : si la même étude est changée dans les deux en moins d'une seconde, le premier changement enregistré l'emporte et l'autre fenêtre le montre. En passant d'un onglet à l'autre, cela n'arrive pas : quitter un onglet enregistre aussitôt.
 - **Non contrôlé** : l'enregistrement dans le vrai dossier Documents, pour ne pas y laisser de fichiers d'essai ; et la prise en main par une autre personne.

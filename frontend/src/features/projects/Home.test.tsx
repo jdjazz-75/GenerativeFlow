@@ -101,6 +101,12 @@ describe("the home screen", () => {
   it("says when the previous save can be used", async () => {
     await show(projectList(summary("Bride", { state: "unreadable", has_previous: true })));
     expect(cards()[0]).toHaveTextContent("remplacez-le par project.previous.json");
+    expect(cards()[0]).not.toHaveTextContent("model.step");
+  });
+
+  it("says how to start again from the part when there is no previous save", async () => {
+    await show(projectList(summary("Bride", { state: "unreadable", has_previous: false })));
+    expect(cards()[0]).toHaveTextContent(/importez le fichier model\.step de son dossier/);
   });
 
   it("explains a projects folder that cannot be reached", async () => {

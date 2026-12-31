@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.errors import AppError
-from app.core.files import write_atomically
+from app.core.files import when_free, write_atomically
 from app.schemas.common import ErrorCode
 from app.schemas.project import ProjectsLocation
 
@@ -28,7 +28,7 @@ def read_location(settings: Settings) -> Path | None:
     """None for the default place."""
     file = settings.data_dir / FILE_NAME
     try:
-        folder = ProjectsLocation.model_validate_json(file.read_bytes()).folder
+        folder = ProjectsLocation.model_validate_json(when_free(file.read_bytes)).folder
         return None if folder is None else complete_path(folder)
     except FileNotFoundError:
         return None

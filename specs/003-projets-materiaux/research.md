@@ -7,7 +7,7 @@ Mesures faites le 2026-12-30 sur la machine de référence, avec Python 3.13 et 
 - **Décision** : ouvrir un projet copie `model.step` dans un dossier de séance et lance le traitement de la feature 002, avec le solide et l'unité enregistrés. Nouveau type de traitement `open_project`, même fonction du moteur, pour que la barre d'état dise « Ouverture ».
 - **Pourquoi** : un seul chemin vers une pièce affichée, avec sa progression, son annulation et ses contrôles de fichier abîmé. Durée mesurée dans la feature 002 : 0,6 s pour 200 faces, 1,8 s pour 490, pour une limite de 5 s (SC-005).
 - **Écarté** : garder le maillage dans le projet. L'ouverture serait immédiate, mais il faudrait savoir quand ce maillage est périmé, après chaque évolution du moteur.
-- **Résultat inattendu** : si le fichier contient maintenant plusieurs solides alors que le projet n'en a pas choisi, la pièce n'est plus celle du projet. L'ouverture échoue avec `project_damaged`.
+- **Résultat inattendu** : si le fichier contient maintenant plusieurs solides alors que le projet n'en a pas choisi, la pièce n'est plus celle du projet. L'ouverture échoue avec `step_unreadable`, comme pour une pièce illisible : dans les deux cas, l'interface dit de remettre le fichier d'origine dans le dossier du projet.
 
 ## R2. Écriture sûre
 
@@ -32,7 +32,7 @@ Mesures faites le 2026-12-30 sur la machine de référence, avec Python 3.13 et 
 - **100 caractères** : un chemin complet est limité à 260, et le dossier Documents peut être long.
 - **Majuscules** : Windows refuse lui-même un nom qui ne diffère que par elles. Changer seulement les majuscules d'un projet fonctionne.
 - **Import** : caractères interdits remplacés par `_`, fin nettoyée, nom réservé complété par `_`, puis ` (2)`, ` (3)`… tant que le nom est pris.
-- **Accents** : les noms sont ramenés à une seule écriture (NFC). Sans cela, deux « Équerre » identiques à l'œil pourraient coexister.
+- **Accents** : les noms sont ramenés à une seule écriture (NFC), à l'import comme au renommage. Sans cela, deux « Équerre » identiques à l'œil pourraient coexister.
 
 ## R5. Rester dans le dossier des projets
 
@@ -46,9 +46,9 @@ Mesures faites le 2026-12-30 sur la machine de référence, avec Python 3.13 et 
 
 - **Décision** : `SHGetKnownFolderPath`, par `ctypes`, qui suit la redirection vers OneDrive. En cas d'échec, `Documents` du dossier de l'utilisateur.
 - **Protection contre les rançongiciels** : l'accès contrôlé aux dossiers, désactivé par défaut dans Windows, bloque `python.exe` dans les Documents. Créer un dossier y échoue avec l'erreur 2 (« introuvable ») alors que le parent existe ; un disque absent donne l'erreur 3. Constaté sur le PC de l'utilisateur au premier essai. L'erreur `projects_folder_protected` l'explique.
-- **Emplacement choisi** : gardé dans `projects.json` (`{ "folder": … }`), dans le dossier de données. Vide : l'emplacement par défaut, recalculé à chaque lancement. Un fichier abîmé ramène à l'emplacement par défaut, avec une ligne dans le journal.
+- **Emplacement choisi** : gardé dans `projects.json` (`{ "folder": … }`), dans le dossier de données. Vide : l'emplacement par défaut, recalculé à chaque lancement. Un fichier abîmé ramène à l'emplacement par défaut, avec une ligne dans le journal. Un fichier tenu par un autre programme est attendu 2 s au plus.
 - **Essai avant de changer** : un dossier de travail y est créé puis retiré. Un dossier protégé, un disque absent ou un fichier sont ainsi refusés tout de suite. Un dossier qui n'existe pas est créé.
-- **Emplacement disparu** : un emplacement choisi a existé. S'il manque, il est dit inaccessible, jamais vide : ses projets ne sont pas perdus.
+- **Emplacement disparu** : un emplacement choisi a existé. S'il manque, il est dit inaccessible, jamais vide : ses projets ne sont pas perdus. L'emplacement par défaut peut manquer avant le premier projet, mais pas le dossier Documents qui le contient.
 - **Essais** : si `GENERATIVEFLOW_DATA_DIR` est défini, les projets vont par défaut dans son sous-dossier `projects`. Un test ne touche donc jamais aux Documents.
 - **Saisie** : un champ où coller un chemin, guillemets de l'explorateur acceptés. Une page web ne peut pas obtenir le chemin d'un dossier, et une fenêtre ouverte par le serveur apparaîtrait derrière le navigateur.
 - **Changer d'emplacement** ferme le projet ouvert, après l'avoir enregistré : le projet ouvert est ainsi toujours dans la liste affichée.

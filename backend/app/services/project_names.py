@@ -39,10 +39,14 @@ def check_name(name: str) -> None:
         raise refuse(ErrorCode.NAME_TOO_LONG, limit=MAX_LENGTH)
 
 
+def with_usual_accents(name: str) -> str:
+    """An accent may be written apart from its letter, as on a Mac: two names would look the same."""
+    return unicodedata.normalize("NFC", name)
+
+
 def name_from_file(file_name: str) -> str:
     """The closest suitable name: nobody typed this one, so nobody is asked to correct it."""
-    # An accent may be written apart from its letter: two names would look the same.
-    stem = unicodedata.normalize("NFC", PurePath(file_name.replace(":", "_")).stem)
+    stem = with_usual_accents(PurePath(file_name.replace(":", "_")).stem)
     name = FORBIDDEN.sub("_", stem).strip()[:MAX_LENGTH].rstrip(". ") or FALLBACK
     return f"_{name}"[:MAX_LENGTH] if os.path.isreserved(name) else name
 

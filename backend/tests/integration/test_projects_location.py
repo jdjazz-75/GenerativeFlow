@@ -3,6 +3,7 @@
 import errno
 import json
 import os
+import threading
 from pathlib import Path
 
 import pytest
@@ -149,6 +150,23 @@ def test_an_unusable_file_gives_the_default_place_and_a_line_in_the_log(settings
     (settings.data_dir / "projects.json").write_bytes(content)
     assert _workspace(settings).projects().is_default_folder
     assert "projects.json" in caplog.text
+
+
+def test_a_file_held_by_another_program_is_read_once_it_is_free(settings, tmp_path, monkeypatch):
+    """An antivirus may hold it when Windows starts. The projects must not seem to be gone."""
+    _workspace(settings).move(str(tmp_path / "chosen"))
+    read, is_free = Path.read_bytes, threading.Event()
+
+    def held(path: Path) -> bytes:
+        if path.name == "projects.json" and not is_free.is_set():
+            raise PermissionError(errno.EACCES, "held", str(path))
+        return read(path)
+
+    monkeypatch.setattr(Path, "read_bytes", held)
+    timer = threading.Timer(0.1, is_free.set)
+    timer.start()
+    assert _workspace(settings).projects().folder == str(tmp_path / "chosen")
+    timer.join()
 
 
 def test_a_chosen_place_that_is_gone_is_explained_until_it_is_back(settings, tmp_path):

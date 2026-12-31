@@ -91,7 +91,7 @@ function DamagedProject({ project }: { project: ProjectSummary }) {
       </span>
       <p className="mt-2 select-text">
         {t(`projects.states.${project.state}`)}
-        {project.state === "unreadable" && project.has_previous && <> {t("projects.previous")}</>}
+        {project.state === "unreadable" && <> {t(project.has_previous ? "projects.previous" : "projects.no_previous")}</>}
       </p>
       <div className="mt-auto pt-3">
         <Button blocked={engineBlock} onClick={() => void showFolder(project.name)}>

@@ -166,6 +166,7 @@ test("damaged projects are explained, and do not disturb the others", async ({ a
   const reason = (name: string) => cards(start).filter({ has: start.getByText(name, { exact: true }) });
   await expect(reason("vide")).toContainText("project.json");
   await expect(reason("coupé")).toContainText("project.json");
+  await expect(reason("coupé")).toContainText("importez le fichier model.step");
   await expect(reason("sans pièce")).toContainText("model.step");
   await expect(reason("futur")).toContainText("Mettez l'application à jour");
   await expect(homeScreen(start).getByRole("button", { name: /^Ouvrir (?!le dossier)/ })).toHaveCount(2);
@@ -185,6 +186,11 @@ test("damaged projects are explained, and do not disturb the others", async ({ a
   await card(start, "sain").click();
   await opened(start, "sain");
   await expect(start.getByRole("alert")).toHaveCount(0);
+
+  // What the message advises.
+  await goHome(start);
+  await chooseFile(start, join(app.projectsDir, "coupé", "model.step"));
+  await opened(start, "model");
 });
 
 test("projects are renamed, duplicated and deleted on the home screen", async ({ app, start, parts }) => {

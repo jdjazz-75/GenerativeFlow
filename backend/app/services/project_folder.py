@@ -17,7 +17,7 @@ from app.core.files import when_free, write_atomically
 from app.core.windows import RecycleBinUnavailableError
 from app.schemas.common import ErrorCode
 from app.schemas.project import ProjectFile, ProjectState, ProjectSummary
-from app.services.project_names import check_name, numbered
+from app.services.project_names import check_name, numbered, with_usual_accents
 from app.services.project_versions import (
     CURRENT_VERSION,
     TooRecentProject,
@@ -49,14 +49,14 @@ class ProjectFolder:
     def __init__(self, root: Path, is_new: bool = True) -> None:
         self.root = root
         self._is_new = is_new
-        """It may not be there yet. Otherwise it held projects: never say that there is none."""
+        """It may not be there yet, if its parent is. Otherwise it held projects: never say there is none."""
 
     def list(self) -> list[ProjectSummary]:
         """From the last modified to the oldest. A damaged project never hides the others."""
         try:
             entries = [Path(entry.path) for entry in os.scandir(self.root) if entry.is_dir()]
         except OSError as error:
-            if self._is_new and isinstance(error, FileNotFoundError):
+            if self._is_new and isinstance(error, FileNotFoundError) and self.root.parent.is_dir():
                 return []  # created with the first project
             raise self._unavailable() from error
         found = [summary for path in entries if (summary := _summary(path)) is not None]
@@ -110,6 +110,7 @@ class ProjectFolder:
         path = self._find_project(name)
         if new_name == name:
             return path
+        new_name = with_usual_accents(new_name)
         check_name(new_name)
         target = self.root / new_name
         with self._movable(path):

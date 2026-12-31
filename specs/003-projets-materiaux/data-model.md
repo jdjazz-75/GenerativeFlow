@@ -59,7 +59,7 @@ Fichier `materials.json` : `schema_version` et la liste des `Material`.
 |---|---|---|
 | `name` | texte | Nom du dossier |
 | `state` | `ready`, `unreadable`, `part_missing`, `too_recent` | Seul `ready` s'ouvre |
-| `has_previous` | booléen | `project.previous.json` existe : le message explique comment le reprendre |
+| `has_previous` | booléen | `project.previous.json` existe : le message explique comment le reprendre. Sinon, il conseille d'importer de nouveau `model.step` |
 | `modified_at` | date | Celle de `project.json`, ou celle du fichier s'il est illisible ou trop récent |
 | `note` | texte | Vide si le fichier est illisible |
 | `thumbnail` | texte ou vide | Change avec l'image, pour que le navigateur la relise |
@@ -85,10 +85,9 @@ Gagne `project_revision` : entier qui augmente quand le projet ouvert ou la list
 
 | Champ | Règle |
 |---|---|
-| `id`, `revision` | Ceux du serveur au dernier échange réussi |
-| `content` | Ce qui est affiché |
-| `status` | `saved`, `saving` (changement pas encore confirmé) ou `failed` |
-| `error` | Raison du dernier échec |
+| `opened` | `OpenProject` du dernier échange réussi, avec le contenu affiché. Vide : aucun projet ouvert. Indéfini : le serveur n'a pas encore répondu |
+| `unsaved` | Un changement n'est pas encore confirmé par le serveur |
+| `saveError` | Raison du dernier échec, jusqu'à ce qu'un enregistrement réussisse ou que l'état du serveur soit repris |
 | `past`, `future` | Études précédentes et annulées, 100 au plus chacune |
 
 ## Vie d'un projet
@@ -112,7 +111,7 @@ aucun ────────────────────────�
 |---|---|---|
 | `project_not_found` | `name` | Dossier absent de l'emplacement des projets |
 | `project_changed` | | Projet fermé ou modifié ailleurs entre-temps |
-| `project_damaged` | `name` | Fichier illisible, pièce absente ou qui n'est plus la même |
+| `project_damaged` | `name` | `project.json` illisible ou pièce absente. Une pièce présente mais illisible, ou qui n'est plus la même, donne `step_unreadable` à la fin de l'ouverture |
 | `project_too_recent` | `name` | Version de fichier inconnue |
 | `project_in_use` | `name` | Windows refuse : un autre programme utilise le dossier |
 | `project_folder_missing` | `name` | Le dossier du projet ouvert a disparu |

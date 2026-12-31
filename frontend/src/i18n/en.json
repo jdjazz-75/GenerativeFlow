@@ -288,6 +288,7 @@
       "too_recent": "This project comes from a later version of GenerativeFlow. Update the application to open it."
     },
     "previous": "To go back to the previous save, replace it with project.previous.json, in the same folder.",
+    "no_previous": "To start again from its part, import the model.step file of its folder, if it is still there.",
     "note": "Project note",
     "note_hint": "Optional. It is also shown on the home screen.",
     "saved": "Saved",

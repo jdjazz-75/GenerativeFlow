@@ -288,6 +288,7 @@
       "too_recent": "Ce projet vient d'une version plus récente de GenerativeFlow. Mettez l'application à jour pour l'ouvrir."
     },
     "previous": "Pour revenir à l'enregistrement précédent, remplacez-le par project.previous.json, dans le même dossier.",
+    "no_previous": "Pour repartir de sa pièce, importez le fichier model.step de son dossier, s'il y est encore.",
     "note": "Note du projet",
     "note_hint": "Facultative. Elle s'affiche aussi dans l'accueil.",
     "saved": "Enregistré",

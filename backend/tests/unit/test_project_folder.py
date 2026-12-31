@@ -138,15 +138,27 @@ def test_a_place_that_windows_protects_is_explained(folder, step, monkeypatch, e
     assert _code(lambda: folder.create("part", project_file(), step)) == ("projects_folder_protected", 409)
 
 
-def test_a_disk_that_is_not_there_is_not_taken_for_a_protection(step):
-    missing = next(f"{letter}:/" for letter in "QRSTUVWXYZ" if not Path(f"{letter}:/").exists())
-    folder = ProjectFolder(Path(missing) / "projects")
+@pytest.fixture
+def missing_disk() -> Path:
+    return next(disk for letter in "QRSTUVWXYZ" if not (disk := Path(f"{letter}:/")).exists())
+
+
+def test_a_disk_that_is_not_there_is_not_taken_for_a_protection(missing_disk, step):
+    folder = ProjectFolder(missing_disk / "projects")
     assert _code(lambda: folder.create("part", project_file(), step)) == ("projects_folder_unavailable", 409)
 
 
 def test_a_place_that_does_not_exist_yet_has_no_project(folder):
     assert folder.list() == []
     assert not folder.root.exists()
+
+
+def test_a_place_that_cannot_exist_yet_may_hide_projects(tmp_path, missing_disk):
+    """The documents may be on a disk that is unplugged: never as if there were no project."""
+    for parent in (missing_disk, missing_disk / "Documents", tmp_path / "Documents"):
+        assert _code(ProjectFolder(parent / "GenerativeFlow").list) == ("projects_folder_unavailable", 409)
+    (tmp_path / "Documents").mkdir()
+    assert ProjectFolder(tmp_path / "Documents" / "GenerativeFlow").list() == []
 
 
 def test_projects_are_listed_from_the_latest(folder, step):
@@ -353,6 +365,21 @@ def test_the_case_of_a_name_can_change_alone(folder, step):
     folder.rename("équerre", "Équerre")
     assert _names(folder.root) == ["Équerre"]
     folder.rename("Équerre", "Équerre")
+    assert _names(folder.root) == ["Équerre"]
+
+
+def test_an_accent_typed_in_two_ways_gives_the_same_name(folder, step):
+    folder.create("Équerre", project_file(), step)
+    folder.create("Bride", project_file(), step)
+    apart = "E\u0301querre"  # the accent apart from its letter, as in a text copied from a Mac
+    assert _code(lambda: folder.rename("Bride", apart)) == ("name_taken", 409)
+    assert folder.rename("Bride", f"{apart} 2").name == "Équerre 2"
+    assert _names(folder.root) == ["Équerre", "Équerre 2"]
+
+
+def test_a_folder_named_on_a_mac_can_take_the_usual_accents(folder, step):
+    (folder.create("Bride", project_file(), step)).rename(folder.root / "E\u0301querre")
+    folder.rename("E\u0301querre", "Équerre")
     assert _names(folder.root) == ["Équerre"]
 
 

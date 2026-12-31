@@ -186,3 +186,11 @@ T020, T022                                  après T019
 1. **MVP** : phases 1 à 3, puis arrêt pour essai. À ce stade, rien ne se perd entre deux séances.
 2. **Ensuite** : une user story à la fois, avec un arrêt pour essai après chacune.
 3. **Format figé dès le MVP** : `project.json` contient déjà la note et la matière. Les projets créés pendant les essais restent valables.
+
+## Phase 9: Convergence
+
+- [X] T050 CRITICAL Dire comment récupérer un projet dont `project.json` est illisible et qui n'a pas de `project.previous.json` : importer de nouveau le `model.step` de son dossier, dans `ProjectCard.tsx`, `fr.json` et `en.json` ; cas ajouté d'abord à `Home.test.tsx` per Constitution VI, FR-014 (partial)
+- [X] T051 Signaler `projects_folder_unavailable` dans l'accueil quand l'emplacement par défaut est sur un disque ou dans un dossier Documents absent, au lieu de « Aucun projet pour l'instant », sans gêner un premier lancement où seul le dossier `GenerativeFlow` manque : `ProjectFolder.list` de `project_folder.py`, test d'abord dans `test_project_folder.py` per spec: cas limite « dossier des projets inaccessible » (partial)
+- [X] T052 Garder l'emplacement choisi quand un autre programme tient `projects.json` au lancement : `read_location` de `projects_location.py` attend avec `when_free`, comme la bibliothèque de matières ; test d'abord dans `test_projects_location.py`, avec un fichier tenu puis libéré per FR-024 (partial)
+- [X] T053 Ramener les accents d'un nouveau nom à une seule écriture (NFC) au renommage, comme à l'import, pour que deux noms identiques à l'œil ne coexistent pas : `project_names.py` et `ProjectFolder.rename`, test d'abord dans `test_project_folder.py` per FR-019, plan: R4 (partial)
+- [X] T054 Aligner les documents sur le code : code `step_unreadable` d'une pièce qui n'est plus la même (R1 de `research.md`, `project_damaged` dans `data-model.md`), état du store dans l'interface (`data-model.md`), erreurs de l'emplacement pour `duplicate` et `show`, et d'écriture pour la vignette (`contracts/api.md`) per plan: R1, contrats (contradicts)

@@ -9,9 +9,9 @@ Complète les contrats des features [001](../../001-socle-application/contracts/
 | GET | `/api/projects` | | 200 `ProjectList` | |
 | POST | `/api/projects/open` | `{ name }` | 202 `Job` | 404 `project_not_found`, 409 `job_busy`, `project_damaged` ou `project_too_recent` |
 | POST | `/api/projects/rename` | `{ name, new_name }` | 204 | 404, 409 `job_busy`, `name_taken` ou `project_in_use`, 422 `name_…` |
-| POST | `/api/projects/duplicate` | `{ name }` | 200 `{ name }`, celui de la copie | 404, 409 `project_damaged`, `project_too_recent` ou `project_in_use`, 507 `disk_full` |
+| POST | `/api/projects/duplicate` | `{ name }` | 200 `{ name }`, celui de la copie | 404, 409 `project_damaged`, `project_too_recent`, `project_in_use`, `projects_folder_unavailable` ou `projects_folder_protected`, 507 `disk_full` |
 | POST | `/api/projects/delete` | `{ name }` | 204 | 404, 409 `job_busy`, `project_in_use` ou `recycle_bin_unavailable` |
-| POST | `/api/projects/show` | `{ name }`, vide pour l'emplacement lui-même | 204 | 404 |
+| POST | `/api/projects/show` | `{ name }`, vide pour l'emplacement lui-même, créé s'il manque | 204 | 404, 409 `projects_folder_unavailable` ou `projects_folder_protected`, 507 `disk_full` |
 | PUT | `/api/projects/location` | `{ folder }`, vide pour l'emplacement par défaut | 204 | 409 `job_busy`, `projects_folder_unavailable` ou `projects_folder_protected`, 422 `projects_folder_relative` |
 | GET | `/api/projects/thumbnail?name=…&version=…` | | 200 `image/png` | 404 |
 
@@ -21,7 +21,7 @@ Complète les contrats des features [001](../../001-socle-application/contracts/
 |---|---|---|---|---|
 | GET | `/api/project` | | 200 `OpenProject` ou `null` | |
 | PUT | `/api/project/content` | `{ project_id, revision, content }` | 200 `OpenProject` | 409 `project_changed`, `project_folder_missing` ou `project_not_saved`, 507 `disk_full` |
-| PUT | `/api/project/thumbnail?part_id=…` | PNG, 1 Mo au plus | 204 | 409 `project_changed` ou `project_folder_missing`, 413, 422 |
+| PUT | `/api/project/thumbnail?part_id=…` | PNG, 1 Mo au plus | 204 | 409 `project_changed`, `project_folder_missing` ou `project_not_saved`, 413, 422, 507 `disk_full` |
 | DELETE | `/api/project` | | 204 | 409 `job_busy` |
 
 ## Matières
