@@ -143,13 +143,13 @@
 
 ### Tests
 
-- [ ] T043 [P] [US5] Tests dans `backend/tests/integration/test_workspace.py` : vignette reçue, servie, refusée (trop grosse, pas un PNG, mauvais projet), effacée quand l'unité change, copiée avec le projet
-- [ ] T044 [P] [US5] Parcours Playwright dans `frontend/e2e/projects.spec.ts` : vignette non vide et sans la grille après un import, image neutre si le fichier est abîmé, accueil avec 100 projets en moins de 2 s (`@alone`)
+- [X] T043 [P] [US5] Tests dans `backend/tests/integration/test_thumbnails.py` : vignette reçue, servie, refusée (trop grosse, pas un PNG, mauvais projet), effacée quand l'unité change, copiée avec le projet
+- [X] T044 [P] [US5] Parcours Playwright dans `frontend/e2e/projects.spec.ts` : vignette non vide et sans la grille après un import, image neutre si le fichier est abîmé, accueil avec 100 projets en moins de 2 s (`@alone`)
 
 ### Implémentation
 
-- [ ] T045 [US5] Compléter `workspace.py`, `project_folder.py`, `api/project.py` et `api/projects.py` : `OpenProject.needs_thumbnail` et `ProjectSummary.thumbnail` de `data-model.md`, réception et envoi de l'image ; régénérer les types
-- [ ] T046 [US5] Créer `frontend/src/viewer/thumbnail.ts` (R12 de `research.md`), l'appeler depuis `Viewer.tsx`, et afficher l'image dans `ProjectCard.tsx`
+- [X] T045 [US5] Créer `thumbnails.py`, compléter `workspace.py`, `project_folder.py`, `api/project.py` et `api/projects.py` : `OpenProject.needs_thumbnail` et `ProjectSummary.thumbnail` de `data-model.md`, réception et envoi de l'image ; régénérer les types
+- [X] T046 [US5] Créer `frontend/src/viewer/thumbnail.ts` (R12 de `research.md`), l'appeler depuis `Viewer.tsx`, et afficher l'image dans `ProjectCard.tsx`
 
 **Checkpoint**: chaque projet se reconnaît d'un coup d'œil. Arrêt pour essai.
 

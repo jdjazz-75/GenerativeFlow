@@ -1,4 +1,4 @@
-import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Page } from "@playwright/test";
@@ -32,6 +32,30 @@ const dialog = (page: Page) => page.getByRole("dialog");
 const recycled = (app: RunningApp) => {
   const folder = join(app.dataDir, "recycled");
   return existsSync(folder) ? readdirSync(folder).map((name) => join(folder, name)) : [];
+};
+const thumbnail = (app: RunningApp, name: string) => join(app.projectsDir, name, "thumbnail.png");
+const drawn = (app: RunningApp, name: string) => expect.poll(() => existsSync(thumbnail(app, name))).toBe(true);
+/** What the picture of a project shows: how many points on its border, which part of it is covered, and all of it. */
+const picture = async (page: Page, name: string) => {
+  const image = card(page, name).locator("img");
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(320);
+  return image.evaluate((element: HTMLImageElement) => {
+    const { naturalWidth: width, naturalHeight: height } = element;
+    const canvas = Object.assign(document.createElement("canvas"), { width, height });
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("no canvas");
+    context.drawImage(element, 0, 0);
+    const { data } = context.getImageData(0, 0, width, height);
+    let [onBorder, covered] = [0, 0];
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (data[4 * (y * width + x) + 3] === 0) continue;
+        covered += 1;
+        if (x === 0 || y === 0 || x === width - 1 || y === height - 1) onBorder += 1;
+      }
+    }
+    return { onBorder, covered: covered / (width * height), content: canvas.toDataURL() };
+  });
 };
 /** The user comes back to the browser from another window. */
 const comeBack = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event("focus")));
@@ -373,6 +397,49 @@ test("a project whose folder has disappeared is explained, and can be left", asy
   expect(existsSync(join(app.projectsDir, "bracket"))).toBe(false);
 });
 
+test("each project is known by the picture of its part", async ({ app, start, parts }) => {
+  await chooseFile(start, parts("drilled_block.step"));
+  await opened(start, "drilled_block");
+  await drawn(app, "drilled_block");
+  // While the next one is read, the view still shows this part: it must not become its picture.
+  await chooseFile(start, parts("bracket.step"));
+  await opened(start, "bracket");
+  await drawn(app, "bracket");
+  await chooseFile(start, parts("tiny.step"));
+  await opened(start, "tiny");
+  await drawn(app, "tiny");
+  const before = statSync(thumbnail(app, "tiny")).mtimeMs;
+  await start.getByRole("button", { name: "pouces" }).click();
+  await expect(properties(start)).toContainText("12,7 × 7,62 × 5,08 mm");
+  await expect.poll(() => existsSync(thumbnail(app, "tiny")) && statSync(thumbnail(app, "tiny")).mtimeMs > before).toBe(true);
+
+  await goHome(start);
+  const pictures = [];
+  for (const name of ["drilled_block", "bracket", "tiny"]) pictures.push(await picture(start, name));
+  for (const { onBorder, covered } of pictures) {
+    expect(onBorder).toBe(0); // the whole part, and no grid behind it
+    expect(covered).toBeGreaterThan(0.2);
+    expect(covered).toBeLessThan(0.9);
+  }
+  expect(new Set(pictures.map(({ content }) => content)).size).toBe(3);
+});
+
+test("a project without a picture that can be read has an icon, until it is opened", async ({ app, start, parts }) => {
+  await app.createProject(parts("bracket.step"));
+  await opened(start, "bracket"); // the page shows it, and gives the picture
+  await drawn(app, "bracket");
+  await goHome(start);
+  writeFileSync(thumbnail(app, "bracket"), "damaged");
+  await comeBack(start);
+  await expect(card(start, "bracket").locator("img")).toHaveCount(0);
+  await expect(card(start, "bracket").locator("svg")).toBeVisible();
+  await card(start, "bracket").click();
+  await opened(start, "bracket");
+  await expect.poll(() => statSync(thumbnail(app, "bracket")).size).toBeGreaterThan(1000);
+  await goHome(start);
+  expect((await picture(start, "bracket")).onBorder).toBe(0);
+});
+
 test("nothing stays in French on the home screen in English", async ({ app, start, parts }) => {
   const french = /[éèêàçù]|\b(projet|dossier|ouvrir|enregistr|fichier|pièce)\b/i;
   await start.getByRole("button", { name: "Passer en anglais" }).click();
@@ -422,4 +489,29 @@ test("a project of 500 faces opens in less than 5 s, even right after the start"
   expect(duration).toBeLessThan(5000);
   await settled(start);
   await expect(properties(start)).toContainText("Perçages484");
+});
+
+test("a hundred projects are listed with their pictures in less than 2 s", { tag: "@alone" }, async ({ app, start, parts }) => {
+  await chooseFile(start, parts("drilled_block.step"));
+  await opened(start, "drilled_block");
+  await drawn(app, "drilled_block");
+  await goHome(start);
+  const folder = join(app.projectsDir, "drilled_block");
+  for (let i = 2; i <= 100; i++) cpSync(folder, `${folder} (${i})`, { recursive: true });
+  await start.goto("about:blank");
+  const begin = Date.now();
+  await start.goto(app.url);
+  await expect(cards(start)).toHaveCount(100);
+  const waiting = () =>
+    start.evaluate(() => {
+      const seen = [...document.querySelectorAll("li img")].filter((image) => image.getBoundingClientRect().top < innerHeight);
+      const missing = seen.filter((image) => !(image as HTMLImageElement).complete || (image as HTMLImageElement).naturalWidth === 0);
+      return seen.length === 0 ? "nothing yet" : missing.length;
+    });
+  await expect.poll(waiting, { intervals: [20] }).toBe(0);
+  const duration = Date.now() - begin;
+  console.log(`100 projects: ${duration} ms`);
+  expect(duration).toBeLessThan(2000);
+  await cards(start).last().scrollIntoViewIfNeeded(); // the others come when they are looked at
+  await expect.poll(() => cards(start).last().locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(320);
 });

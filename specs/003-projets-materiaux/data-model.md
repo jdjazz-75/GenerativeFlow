@@ -72,7 +72,8 @@ Fichier `materials.json` : `schema_version` et la liste des `Material`.
 | `name` | texte | |
 | `revision` | entier | Celle du contenu seulement (R8 de `research.md`) |
 | `content` | `ProjectContent` | |
-| `needs_thumbnail` | booléen | La vue 3D doit en fournir une |
+| `part_id` | texte | Sa pièce, comme dans `ModelState`. Change avec l'unité |
+| `needs_thumbnail` | booléen | Aucune image lisible de cette pièce : la vue 3D doit en fournir une |
 
 **ProjectContent** : `note`, `study`. C'est ce que l'utilisateur modifie et que l'interface envoie.
 

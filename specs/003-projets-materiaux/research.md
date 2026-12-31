@@ -100,7 +100,9 @@ Mesures faites le 2026-12-30 sur la machine de référence, avec Python 3.13 et 
 
 - **Décision** : image de 320 × 200, prise par la vue 3D quand le serveur dit que le projet n'en a pas. La pièce est dessinée seule, dans une image à part : orientation de départ, matière neutre, fond transparent.
 - **Pourquoi** : copier la vue affichée prendrait aussi la grille, le cube, la sélection et le plan de coupe. Le fond transparent convient aux deux thèmes.
-- **Renouvelée** quand la pièce change : le serveur efface l'ancienne.
+- **Rattachée à la pièce, pas au projet** : le serveur annonce le nouveau projet un instant avant que la vue ne montre sa pièce. La vue enverrait sinon l'image de la pièce précédente. `OpenProject` donne donc `part_id`, et l'image n'est acceptée que pour cette pièce.
+- **Renouvelée** quand la pièce change : le serveur efface l'ancienne. Une image manquante ou abîmée est refaite à l'ouverture suivante.
+- **Dessin** : par le moteur de rendu déjà ouvert, dans une cible à part. Un second contexte graphique coûterait un chargement complet de la pièce.
 - **Sans carte graphique** : pas de vignette, l'accueil montre une icône.
 
 ## R13. Accueil

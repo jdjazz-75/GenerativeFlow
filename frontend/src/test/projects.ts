@@ -18,6 +18,7 @@ export const openedProject: OpenProject = {
       },
     },
   },
+  part_id: "part",
   needs_thumbnail: false,
 };
 

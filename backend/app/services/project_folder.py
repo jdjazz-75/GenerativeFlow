@@ -26,6 +26,7 @@ from app.services.project_versions import (
     read_project,
     version_of,
 )
+from app.services.thumbnails import THUMBNAIL_FILE, thumbnail_version
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +35,7 @@ PREVIOUS_FILE = "project.previous.json"
 MODEL_FILE = "model.step"
 UNFINISHED = re.compile(r"\.generativeflow-[0-9a-f]{32}")
 """Name of a folder that is not a project yet. Whole: a user may choose a name that only looks like it."""
-UNFINISHED_FILES = frozenset({"project.tmp", "project.previous.tmp"})
+UNFINISHED_FILES = frozenset({"project.tmp", "project.previous.tmp", "thumbnail.tmp"})
 """What a save is writing. See write_atomically."""
 DISK_FULL = frozenset({39, 112})  # Windows has two codes for it
 NOT_FOUND = 2  # a missing disk or parent folder is 3
@@ -228,6 +229,11 @@ def save_project(path: Path, project: ProjectFile, previous: ProjectFile) -> Non
         write_atomically(path / PROJECT_FILE, _text(project), create_folder=False)
 
 
+def save_thumbnail(path: Path, content: bytes) -> None:
+    with _explained(path):
+        write_atomically(path / THUMBNAIL_FILE, content, create_folder=False)
+
+
 def upgrade_project(path: Path, project: ProjectFile) -> None:
     """Write the current version of an older project. Its file stays, with the number of its version."""
     with _explained(path):
@@ -307,7 +313,7 @@ def _summary(path: Path) -> ProjectSummary | None:
         has_previous=previous is not None,
         modified_at=date,
         note=note,
-        thumbnail=None,
+        thumbnail=thumbnail_version(path),
     )
 
 

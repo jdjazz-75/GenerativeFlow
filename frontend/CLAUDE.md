@@ -36,6 +36,7 @@
 - Textes en 3D : `textTexture` ou `Label`. Le `Text` de drei télécharge une police, or l'application est hors ligne.
 - Cube de vue : forme et zones dans `cubeShape.ts`, aspect dans `CubeMaterial.tsx`. Les deux partagent la même formule.
 - Libérer géométries et matériaux quand un modèle est remplacé.
+- Vignette d'un projet : `viewer/thumbnail.ts`, dessinée dans une cible à part. `useThumbnail` l'envoie quand `needs_thumbnail` et `part_id` désignent la pièce montrée.
 - Maillages et grands tableaux : hors de l'état React.
 
 ## Tests

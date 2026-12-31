@@ -76,7 +76,10 @@ class OpenProject(BaseModel, frozen=True):
     revision: NonNegativeInt
     """Changes with the content only: a page that is late must not overwrite it."""
     content: ProjectContent
+    part_id: str
+    """Its part, as in ModelState, which may still show the one of the previous project for a moment."""
     needs_thumbnail: bool
+    """There is no picture of this part yet: the 3D view has to give one."""
 
 
 class ProjectName(BaseModel):

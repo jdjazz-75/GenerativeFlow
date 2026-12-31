@@ -193,6 +193,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Thumbnail */
+        get: operations["read_thumbnail_api_projects_thumbnail_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/open": {
         parameters: {
             query?: never;
@@ -338,6 +355,26 @@ export interface paths {
         get?: never;
         /** Save Content */
         put: operations["save_content_api_project_content_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Thumbnail
+         * @description The picture of a part, for the project it belongs to.
+         */
+        put: operations["save_thumbnail_api_project_thumbnail_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -668,6 +705,8 @@ export interface components {
             /** Revision */
             revision: number;
             content: components["schemas"]["ProjectContent"];
+            /** Part Id */
+            part_id: string;
             /** Needs Thumbnail */
             needs_thumbnail: boolean;
         };
@@ -1258,6 +1297,38 @@ export interface operations {
             };
         };
     };
+    read_thumbnail_api_projects_thumbnail_get: {
+        parameters: {
+            query: {
+                name: string;
+                version: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
     open_project_api_projects_open_post: {
         parameters: {
             query?: never;
@@ -1525,6 +1596,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OpenProject"];
                 };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    save_thumbnail_api_project_thumbnail_put: {
+        parameters: {
+            query: {
+                part_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/png": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Default Response */
             default: {

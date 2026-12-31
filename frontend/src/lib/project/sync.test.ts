@@ -125,6 +125,17 @@ describe("the open project", () => {
     expect(note()).toBe("from elsewhere");
   });
 
+  it("follows what is not written by the user, and keeps what is being written", async () => {
+    write("not saved yet");
+    engine = { ...openedProject, name: "Équerre renommée", part_id: "in inches", needs_thumbnail: true };
+    announce(2);
+    await wait(0);
+    const content = { ...openedProject.content, note: "not saved yet" };
+    expect(project()).toMatchObject({ opened: { ...engine, content }, unsaved: true });
+    await wait(SAVE_DELAY_MS);
+    expect(engine.content.note).toBe("not saved yet");
+  });
+
   it("never replaces a more recent change", async () => {
     engine = { ...openedProject, revision: 1, content: { ...openedProject.content, note: "more recent" } };
     write("late");

@@ -1,11 +1,12 @@
 import { Box, EllipsisVertical, TriangleAlert } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, FOCUS } from "@/components/Button";
 import { MenuButton } from "@/components/MenuButton";
 import { Tooltip } from "@/components/Tooltip";
 import type { Language } from "@/i18n";
-import type { ProjectSummary } from "@/lib/api/client";
+import { type ProjectSummary, thumbnailUrl } from "@/lib/api/client";
 import { useEngineBlock } from "@/lib/engine/useEngineBlock";
 import { formatDateTime } from "@/lib/format";
 import { useImports } from "@/lib/model/importStore";
@@ -47,8 +48,8 @@ function ReadyProject({ project }: { project: ProjectSummary }) {
           }}
           {...help}
         >
-          <span className="flex h-28 w-full items-center justify-center rounded-t-md border-b border-line bg-panel text-muted">
-            <Box size={40} strokeWidth={1} aria-hidden />
+          <span className="flex h-28 w-full items-center justify-center rounded-t-md border-b border-line bg-panel p-1 text-muted">
+            <Thumbnail project={project} />
           </span>
           <span className="block w-full p-3">
             <Summary project={project} />
@@ -57,6 +58,21 @@ function ReadyProject({ project }: { project: ProjectSummary }) {
         </button>
       )}
     </Tooltip>
+  );
+}
+
+/** Its part, or an icon that stands for any part. */
+function Thumbnail({ project: { name, thumbnail } }: { project: ProjectSummary }) {
+  const [unreadable, setUnreadable] = useState<string | null>(null);
+  if (thumbnail === null || thumbnail === unreadable) return <Box size={40} strokeWidth={1} aria-hidden />;
+  return (
+    <img
+      src={thumbnailUrl(name, thumbnail)}
+      alt="" // the name of the project is next to it
+      loading="lazy"
+      className="h-full object-contain"
+      onError={() => setUnreadable(thumbnail)}
+    />
   );
 }
 

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -58,6 +58,17 @@ describe("the home screen", () => {
     expect(screen.getByText(/Exportez une pièce de Fusion/)).toBeVisible();
     expect(screen.getAllByRole("button", { name: "Importer un STEP" })).toHaveLength(1);
     expect(screen.queryByRole("listitem")).toBeNull();
+  });
+
+  it("shows the picture of each part, and an icon when there is none that can be read", async () => {
+    await show(projectList(summary("Équerre & co", { thumbnail: "12" }), summary("Bride")));
+    const picture = card("Équerre & co").querySelector("img");
+    expect(picture).toHaveAttribute("src", "/api/projects/thumbnail?name=%C3%89querre+%26+co&version=12");
+    expect(card("Bride").querySelector("img")).toBeNull();
+    expect(card("Bride").querySelector("svg")).toBeVisible();
+    if (picture) fireEvent.error(picture);
+    expect(card("Équerre & co").querySelector("img")).toBeNull();
+    expect(card("Équerre & co").querySelector("svg")).toBeVisible();
   });
 
   it("lists the projects as the engine sorts them, and opens one with a click", async () => {

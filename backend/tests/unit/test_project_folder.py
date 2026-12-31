@@ -438,12 +438,14 @@ def test_a_copy_is_complete_and_independent(folder, step):
     (path / "results" / "first" / "mesh.bin").write_bytes(b"\x00\x01")
     (path / "results" / "empty").mkdir()
     (path / "à moi.txt").write_text("written by hand", encoding="utf-8")
-    (path / "project.tmp").write_text("a save that did not end")
+    (path / "thumbnail.png").write_bytes(b"its picture")
+    for name in ("project.tmp", "thumbnail.tmp"):
+        (path / name).write_text("a save that did not end")
     original = _content(path)
 
     copy = folder.duplicate("Équerre")
     assert copy == folder.root / "Équerre (2)"
-    assert _content(copy) == {name: text for name, text in original.items() if name != "project.tmp"}
+    assert _content(copy) == {name: text for name, text in original.items() if not name.endswith(".tmp")}
     assert (copy / "results" / "empty").is_dir()
     save_project(copy, project_file("other"), previous=project_file("later"))
     shutil.rmtree(copy / "results")

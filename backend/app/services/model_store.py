@@ -48,8 +48,9 @@ DESCRIPTION_FILE = "description.json"
 class _Import:
     id: str
     file_name: str
-    settle: Callable[[ModelSource, Path], None]
-    """Create, open or change the project, just before its part becomes visible."""
+    settle: Callable[[ModelSource, Path, str], None]
+    """Create, open or change the project, just before its part becomes visible. Given: how to read the
+    part again, its file and its identifier."""
     solid_index: int | None = None
     unit: LengthUnit | None = None
     kind: JobKind = JobKind.IMPORT_STEP
@@ -134,8 +135,8 @@ class ModelStore:
         if project is None:
             raise AppError(ErrorCode.PROJECT_CHANGED, status=409)
 
-        def settle(model: ModelSource, _: Path) -> None:
-            self._workspace.change_model(project.id, model)
+        def settle(model: ModelSource, _: Path, new_part_id: str) -> None:
+            self._workspace.change_model(project.id, model, new_part_id)
 
         return self._read_again(origin, unit=unit, settle=settle, kind=JobKind.IMPORT_STEP)
 
@@ -147,7 +148,7 @@ class ModelStore:
         source = _Import(
             uuid.uuid4().hex,
             model.file_name,
-            lambda _, __: self._workspace.open(name),
+            lambda _, __, part_id: self._workspace.open(name, part_id),
             model.solid_index,
             model.unit,
             JobKind.OPEN_PROJECT,
@@ -255,7 +256,7 @@ class ModelStore:
         else:
             choice, part = None, Part.model_validate(description)
             model = ModelSource(file_name=source.file_name, solid_index=source.solid_index, unit=source.unit)
-            source.settle(model, self._folder(source.id) / SOURCE_FILE)
+            source.settle(model, self._folder(source.id) / SOURCE_FILE, source.id)
         with self._lock:
             before = self._state
             if part is not None:

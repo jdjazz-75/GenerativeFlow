@@ -21,7 +21,7 @@ Complète les contrats des features [001](../../001-socle-application/contracts/
 |---|---|---|---|---|
 | GET | `/api/project` | | 200 `OpenProject` ou `null` | |
 | PUT | `/api/project/content` | `{ project_id, revision, content }` | 200 `OpenProject` | 409 `project_changed`, `project_folder_missing` ou `project_not_saved`, 507 `disk_full` |
-| PUT | `/api/project/thumbnail?project_id=…` | PNG, 1 Mo au plus | 204 | 409 `project_changed`, 413, 422 |
+| PUT | `/api/project/thumbnail?part_id=…` | PNG, 1 Mo au plus | 204 | 409 `project_changed` ou `project_folder_missing`, 413, 422 |
 | DELETE | `/api/project` | | 204 | 409 `job_busy` |
 
 ## Matières
@@ -48,6 +48,8 @@ Complète les contrats des features [001](../../001-socle-application/contracts/
 - Changer l'emplacement ferme le projet ouvert et ne déplace rien. L'emplacement est essayé avant : refusé, il ne change rien. Donner celui qui est déjà utilisé ne ferme rien.
 - Renommer ou supprimer le projet ouvert passe par les mêmes routes. Renommé, il garde son identifiant et sa révision. Supprimé, il est fermé.
 - Renommer et supprimer peuvent aussi échouer avec `projects_folder_protected`.
+- L'image d'un projet n'est acceptée que pour la pièce du projet ouvert. S'il en a déjà une, la nouvelle est ignorée sans erreur : un autre onglet a été plus rapide.
+- Une image se demande avec la `version` donnée par la liste, et le navigateur la garde. Une autre version, ou une image abîmée, donne 404.
 
 ## Flux `/api/events`
 

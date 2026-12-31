@@ -65,8 +65,9 @@ function adopt(answer: OpenProject | null) {
   const { opened } = state();
   // The echo of our own changes: what was written since stays.
   if (answer && opened?.id === answer.id && answer.revision <= opened.revision) {
-    // The name has no revision: it is not part of what is written.
-    if (answer.name !== opened.name) useProject.setState({ opened: { ...opened, name: answer.name } });
+    // The revision is the one of the content: the rest, such as the name, may have changed.
+    const { content, revision } = opened;
+    useProject.setState({ opened: { ...answer, content, revision } });
     return;
   }
   // Undoing over the work of another tab would erase it.

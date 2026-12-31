@@ -9,6 +9,9 @@ export type NavigationMode = "select" | "orbit" | "pan" | "zoom";
 
 export type Direction = readonly [number, number, number];
 
+/** The usual side: front, right and top. */
+export const HOME_DIRECTION: Direction = [1, -1, 0.9];
+
 /** A press that moves less than this is a click. */
 export const CLICK_TOLERANCE_PX = 3;
 

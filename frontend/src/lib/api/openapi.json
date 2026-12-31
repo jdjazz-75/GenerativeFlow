@@ -469,6 +469,53 @@
         }
       }
     },
+    "/api/projects/thumbnail": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Read Thumbnail",
+        "operationId": "read_thumbnail_api_projects_thumbnail_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/projects/open": {
       "post": {
         "tags": [
@@ -788,6 +835,53 @@
                 "schema": {
                   "$ref": "#/components/schemas/ErrorInfo"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/project/thumbnail": {
+      "put": {
+        "tags": [
+          "project"
+        ],
+        "summary": "Save Thumbnail",
+        "description": "The picture of a part, for the project it belongs to.",
+        "operationId": "save_thumbnail_api_project_thumbnail_put",
+        "parameters": [
+          {
+            "name": "part_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Part Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
               }
             }
           }
@@ -1658,6 +1752,10 @@
           "content": {
             "$ref": "#/components/schemas/ProjectContent"
           },
+          "part_id": {
+            "type": "string",
+            "title": "Part Id"
+          },
           "needs_thumbnail": {
             "type": "boolean",
             "title": "Needs Thumbnail"
@@ -1669,6 +1767,7 @@
           "name",
           "revision",
           "content",
+          "part_id",
           "needs_thumbnail"
         ],
         "title": "OpenProject"

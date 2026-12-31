@@ -25,9 +25,16 @@ from app.schemas.project import (
     Study,
 )
 from app.services.materials import default_material
-from app.services.project_folder import ProjectFolder, save_project, upgrade_project
+from app.services.project_folder import ProjectFolder, save_project, save_thumbnail, upgrade_project
 from app.services.project_names import name_from_file
 from app.services.projects_location import complete_path, read_location, save_location
+from app.services.thumbnails import (
+    MAX_THUMBNAIL_BYTES,
+    forget_thumbnail,
+    is_thumbnail,
+    read_thumbnail,
+    thumbnail_version,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +47,8 @@ class StoredProject:
 class _Opened:
     id: str
     stored: StoredProject
+    part_id: str
+    has_thumbnail: bool = False
     revision: int = 0
 
 
@@ -69,7 +78,8 @@ class Workspace:
             name=opened.stored.path.name,
             revision=opened.revision,
             content=ProjectContent(note=file.note, study=file.study),
-            needs_thumbnail=False,
+            part_id=opened.part_id,
+            needs_thumbnail=not opened.has_thumbnail,
         )
 
     def projects(self) -> ProjectList:
@@ -94,27 +104,37 @@ class Workspace:
     def find(self, name: str) -> StoredProject:
         return StoredProject(self._folder.find(name), self._folder.read(name))
 
+    def thumbnail(self, name: str, version: str) -> bytes:
+        """The picture that the list announced, and no other: the browser keeps it."""
+        path = self._folder.find(name)
+        content = read_thumbnail(path) if thumbnail_version(path) == version else None
+        if content is None:
+            raise AppError(ErrorCode.PROJECT_NOT_FOUND, {"name": name}, status=404)
+        return content
+
     # The part has just been read: called just before it becomes visible
 
-    def create(self, model: ModelSource, step: Path) -> None:
+    def create(self, model: ModelSource, step: Path, part_id: str) -> None:
         study = Study(material=default_material(self._settings))
         file = ProjectFile(app_version=app_version(), modified_at=datetime.now(UTC), model=model, study=study)
         path = self._folder.create(name_from_file(model.file_name), file, step)
         with self._lock:
-            self._opened = _Opened(uuid.uuid4().hex, StoredProject(path, file))
+            self._opened = _Opened(uuid.uuid4().hex, StoredProject(path, file), part_id)
         self._changed()
 
-    def open(self, name: str) -> None:
+    def open(self, name: str, part_id: str) -> None:
         with self._lock:  # read again: it may be the open one, saved since the reading started
             project = self.find(name)
             upgrade_project(project.path, project.file)
-            self._opened = _Opened(uuid.uuid4().hex, project)
+            has_thumbnail = read_thumbnail(project.path) is not None
+            self._opened = _Opened(uuid.uuid4().hex, project, part_id, has_thumbnail)
         self._changed()
 
-    def change_model(self, project_id: str, model: ModelSource) -> None:
+    def change_model(self, project_id: str, model: ModelSource, part_id: str) -> None:
         with self._lock:
             opened = self._expect(project_id)
-            self._save(opened, opened.revision, model=model)
+            self._save(replace(opened, part_id=part_id, has_thumbnail=False), model=model)
+            forget_thumbnail(opened.stored.path)
 
     # Requests of the interface
 
@@ -125,10 +145,27 @@ class Workspace:
                 raise AppError(ErrorCode.PROJECT_CHANGED, status=409)
             content, before = change.content, opened.stored.file
             if (content.note, content.study) != (before.note, before.study):
-                self._save(opened, opened.revision + 1, note=content.note, study=content.study)
+                later = replace(opened, revision=opened.revision + 1)
+                self._save(later, note=content.note, study=content.study)
             state = self.state
         assert state is not None
         return state
+
+    def save_thumbnail(self, part_id: str, content: bytes) -> None:
+        """Known by the part, not by the project: a page may still show the part of the previous one."""
+        if len(content) > MAX_THUMBNAIL_BYTES:
+            raise AppError(ErrorCode.FILE_TOO_LARGE, {"limit_mb": MAX_THUMBNAIL_BYTES / 1e6}, status=413)
+        if not is_thumbnail(content):
+            raise AppError(ErrorCode.INVALID_REQUEST, {"field": "thumbnail"}, status=422)
+        with self._lock:
+            opened = self._opened
+            if opened is None or opened.part_id != part_id:
+                raise AppError(ErrorCode.PROJECT_CHANGED, status=409)
+            if opened.has_thumbnail:
+                return  # another page was faster
+            save_thumbnail(opened.stored.path, content)
+            self._opened = replace(opened, has_thumbnail=True)
+        self._changed()
 
     def rename(self, name: str, new_name: str) -> None:
         """The open project stays open, with the same content and the same revision."""
@@ -190,13 +227,13 @@ class Workspace:
             raise AppError(ErrorCode.PROJECT_CHANGED, status=409)
         return self._opened
 
-    def _save(self, opened: _Opened, revision: int, **changes: object) -> None:
+    def _save(self, opened: _Opened, **changes: object) -> None:
         """Nothing changes here when the disk refuses: the interface tries again."""
         path, before = opened.stored.path, opened.stored.file
         update = {**changes, "modified_at": datetime.now(UTC), "app_version": app_version()}
         after = before.model_copy(update=update)
         save_project(path, after, previous=before)
-        self._opened = _Opened(opened.id, StoredProject(path, after), revision)
+        self._opened = replace(opened, stored=StoredProject(path, after))
         self._changed()
 
     def _changed(self) -> None:

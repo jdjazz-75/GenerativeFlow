@@ -9,7 +9,7 @@ Documents\GenerativeFlow\
     project.previous.json      l'enregistrement d'avant
     project.v1.json            seulement après une mise à jour : le fichier de l'ancienne version
     model.step                 le STEP d'origine, octet pour octet
-    thumbnail.png              image de la pièce, facultative
+    thumbnail.png              image de la pièce, 320 × 200, facultative
     results\                   réservé aux features de calcul
 ```
 

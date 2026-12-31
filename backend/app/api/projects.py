@@ -1,6 +1,6 @@
 import os
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 
 from app.api.dependencies import Model, Projects
 from app.schemas.jobs import Job
@@ -18,6 +18,13 @@ router = APIRouter(prefix="/projects", tags=["projects"])
 @router.get("")
 def read_projects(projects: Projects) -> ProjectList:
     return projects.projects()
+
+
+@router.get("/thumbnail", response_class=Response, responses={200: {"content": {"image/png": {}}}})
+def read_thumbnail(name: str, version: str, projects: Projects) -> Response:
+    # Another picture has another version.
+    headers = {"cache-control": "private, max-age=31536000, immutable"}
+    return Response(projects.thumbnail(name, version), media_type="image/png", headers=headers)
 
 
 @router.post("/open", status_code=202)

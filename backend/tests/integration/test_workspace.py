@@ -99,7 +99,8 @@ def test_a_project_gives_back_the_part_the_user_saw(importer):
     project = importer.project()
     correction = {"part_id": importer.state()["part"]["id"], "unit": "cm"}
     assert importer.wait(importer.client.post("/api/model/unit", json=correction))["status"] == "succeeded"
-    assert importer.project() == project  # still the same one
+    part_id = importer.state()["part"]["id"]
+    assert importer.project() == project | {"part_id": part_id}  # still the same project
     assert _file(importer, "two_solids")["model"] == {
         "file_name": "two_solids.step",
         "solid_index": selection["index"],
@@ -259,7 +260,7 @@ def test_what_is_written_while_a_part_is_read_again_is_kept(importer):
     response = importer.client.post("/api/model/unit", json=correction)
     saved = importer.save(project, note="meanwhile")
     assert importer.wait(response)["status"] == "succeeded"
-    assert importer.project() == saved.json()
+    assert importer.project() == saved.json() | {"part_id": importer.state()["part"]["id"]}
     assert importer.save(saved.json(), note="and after").status_code == 200
     written = _file(importer, "tiny")
     assert (written["note"], written["model"]["unit"]) == ("and after", "inch")
