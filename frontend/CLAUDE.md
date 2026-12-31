@@ -20,7 +20,8 @@
 - Liste qui défile d'elle-même vers ce qui est choisi : jamais quand la souris est sur son panneau (`data-panel-body`), sinon le second clic d'un double-clic tombe sur une autre ligne.
 - Question sur un projet : `Dialog`, jamais pendant un calcul.
 - Modifier l'étude : toujours par `changeStudy` de `lib/study/edit`, qui change l'étude active et passe par `lib/project/projectStore` pour l'historique et l'enregistrement. Un geste de l'utilisateur = un seul appel, sinon il faut plusieurs `Ctrl + Z` pour en revenir.
-- Outil de l'étude : la saisie vit dans `lib/study/studyStore`, et ses faces sont la sélection elle-même. Rien n'atteint l'étude avant `confirm`. La vue dessine `withInput` : l'étude avec ce qui est en train d'être saisi.
+- Créer, dupliquer, supprimer ou afficher une étude : `lib/study/studies`. Une copie reçoit des identifiants neufs partout. Une réponse du moteur gardée en attendant la suivante (`placeholderData`) doit porter sur la même étude.
+- Outil de l'étude : la saisie vit dans `lib/study/studyStore`, et ses faces sont la sélection elle-même (`hasFaces` dit s'il en a). Rien n'atteint l'étude avant `confirm`. La vue dessine `withInput` : l'étude avec ce qui est en train d'être saisi.
 - Cas de charge affiché : `shownCase` de `lib/study/model`, qui retombe sur le premier cas. Ne pas lire `shownCaseId` seul : son cas a pu être supprimé ou annulé.
 - Élément de l'étude : `elementsOf` les donne tous, `faceElementsOf` seulement ceux qui sont posés sur des faces. Une boîte interdite n'en a aucune.
 - Zone interdite : `lib/study/obstacles` dit où elle est, comme `cylinder_ends` dans le moteur. Les mêmes cas (`backend/tests/fixtures/obstacles.json`) vérifient les deux.

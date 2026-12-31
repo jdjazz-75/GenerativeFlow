@@ -18,7 +18,7 @@ const store = () => useStudyStore.getState();
 const project = () => useProject.getState();
 const problem = () => {
   const { tool } = store();
-  return tool && problemOf(i18next.t, tool, chosen(), part, currentStudy())?.code;
+  return tool && problemOf(i18next.t, tool, chosen(), part, currentStudy(), [currentStudy()])?.code;
 };
 
 describe("a new element", () => {

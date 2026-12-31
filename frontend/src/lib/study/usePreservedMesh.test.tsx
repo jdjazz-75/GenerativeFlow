@@ -52,6 +52,14 @@ it("asks for the matter of the study, and only again when it changes", async () 
   expect(ask).toHaveBeenCalledTimes(2);
 });
 
+it("never shows the matter of another study", async () => {
+  const { result, rerender } = show(simpleStudy);
+  await waitFor(() => expect(result.current).not.toBeNull());
+  rerender({ study: { ...simpleStudy, id: "other", preserved: [region] } });
+  expect(result.current).toBeNull();
+  await waitFor(() => expect(result.current).not.toBeNull());
+});
+
 it("several changes in a row are one question", async () => {
   const { result, rerender } = show(simpleStudy);
   await waitFor(() => expect(result.current).not.toBeNull());

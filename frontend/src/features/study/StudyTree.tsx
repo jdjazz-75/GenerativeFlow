@@ -6,7 +6,6 @@ import {
   Copy,
   Eye,
   EyeOff,
-  Layers,
   Lock,
   Palette,
   Shield,
@@ -32,7 +31,7 @@ import { thicknessOf } from "@/lib/study/preserved";
 import { useStudyStore } from "@/lib/study/studyStore";
 import { usePick } from "@/viewer/pickStore";
 
-/** What the study is made of. */
+/** What the study that is shown is made of. */
 export function StudyTree({ part }: { part: Part }) {
   const { t, i18n } = useTranslation();
   const study = useStudy();
@@ -41,11 +40,7 @@ export function StudyTree({ part }: { part: Part }) {
   const percent = formatPercent(study.target_mass_percent / 100, i18n.language as Language, 2);
   return (
     <section aria-label={studyName(t, study)}>
-      <h3 className="flex items-center gap-1.5 font-semibold">
-        <Layers size={16} aria-hidden className="shrink-0" />
-        {studyName(t, study)}
-      </h3>
-      <ul className="mt-1">
+      <ul>
         <TreeRow
           icon={Palette}
           label={t("study.tree.material")}

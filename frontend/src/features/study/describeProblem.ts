@@ -26,7 +26,8 @@ export function describeProblem(t: TFunction, problem: Problem, unit: ForceUnit,
     case "place":
       return t(`study.problems.${problem.code}`, { max: formatNumber(MAX_MM, language) });
     case "name_taken":
-      return t("study.problems.name_taken", { name: problem.name });
+    case "study_name_taken":
+      return t(`study.problems.${problem.code}`, { name: problem.name });
     case "weight":
       return t("study.problems.weight", {
         min: formatNumber(WEIGHT.min, language, 1),

@@ -13,17 +13,17 @@ import { useStillness } from "./useStillness";
 /** The matter that this study preserves, around the origin of the part. Null when there is none. */
 export function usePreservedMesh(part: Part | null, study: Study | null): BufferGeometry | null {
   const regions = useMemo(() => (study ? keptRegions(study) : []), [study]);
-  const partId = part?.id;
+  const [partId, studyId] = [part?.id, study?.id];
   const isPartOfProject = useProject(({ opened }) => opened?.part_id === partId);
   const instanceId = useEngine((state) => state.instanceId);
   const isReady = useEngine((state) => state.status === "ready");
   const isStill = useStillness(JSON.stringify(regions));
   const isEmpty = regions.length === 0;
   const { data } = useQuery({
-    queryKey: ["preserved-mesh", instanceId, partId, regions],
+    queryKey: ["preserved-mesh", instanceId, partId, studyId, regions],
     queryFn: ({ signal }) => (partId ? api.preservedMesh(partId, regions, signal) : null),
     enabled: isReady && isPartOfProject && partId !== undefined && !isEmpty && isStill,
-    placeholderData: (previous, of) => (of?.queryKey[2] === partId ? previous : undefined),
+    placeholderData: (previous, of) => (of?.queryKey[2] === partId && of?.queryKey[3] === studyId ? previous : undefined),
     staleTime: Infinity,
     gcTime: 0, // may be large, and the engine remembers the last one
     structuralSharing: false,

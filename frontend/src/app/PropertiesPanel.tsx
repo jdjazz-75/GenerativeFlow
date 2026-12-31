@@ -12,6 +12,7 @@ import { ToolPanel } from "@/features/study/ToolPanel";
 import { useStudyActions } from "@/features/study/useStudyActions";
 import type { Part } from "@/lib/api/client";
 import { useModel } from "@/lib/model/useModel";
+import { useStudy } from "@/lib/study/model";
 import { useStudyStore } from "@/lib/study/studyStore";
 
 import type { Step } from "./steps";
@@ -56,7 +57,7 @@ function StudyProperties({ part, onMaterials }: { part: Part; onMaterials: () =>
         <SelectionInfo part={part} stepActions={actions} />
       </Section>
       <SectionPanel part={part} />
-      <TargetMass part={part} />
+      <TargetMass key={useStudy()?.id} part={part} /* what is being written is about one study */ />
       <StudyMaterial onLibrary={onMaterials} />
     </div>
   );

@@ -456,8 +456,16 @@
       "display": "Afficher {{name}}",
       "duplicate": "Dupliquer {{name}}",
       "last_case": "Une étude garde au moins un cas de charge.",
+      "rename": "Renommer {{name}}",
+      "last_study": "Un projet garde au moins une étude.",
       "preserved": "Conserver",
       "obstacle": "Interdire l'espace devant"
+    },
+    "name": "Nom",
+    "studies": {
+      "title": "Études",
+      "new": "Nouvelle étude",
+      "new_hint": "Une étude vide, à côté des autres. Pour partir d'une étude, dupliquez-la."
     },
     "tree": {
       "material": "Matière",
@@ -557,6 +565,8 @@
       "thickness": "L'épaisseur doit être plus grande que 0, et de {{max}} mm au plus.",
       "no_name": "Donnez un nom à ce cas.",
       "name_taken": "Un autre cas s'appelle déjà « {{name}} ».",
+      "no_study_name": "Donnez un nom à cette étude.",
+      "study_name_taken": "Une autre étude s'appelle déjà « {{name}} ».",
       "weight": "L'importance doit être comprise entre {{min}} et {{max}}."
     },
     "target": {
@@ -613,7 +623,6 @@
     },
     "case": {
       "help": "Les efforts d'un cas agissent ensemble. Décrivez chaque situation à part : le poids, un choc, un serrage.",
-      "name": "Nom",
       "weight": "Importance",
       "weight_hint": "De 0,1 à 10. Dans la recherche de la forme, un cas à 2 compte deux fois plus qu'un cas à 1.",
       "weight_only": "Elle ne change ni les efforts, ni la vérification de la résistance."

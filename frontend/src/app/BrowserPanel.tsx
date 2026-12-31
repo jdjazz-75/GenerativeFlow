@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { SidePanel } from "@/components/SidePanel";
 import { HoleList } from "@/features/model/HoleList";
 import { CheckBadge, CheckList } from "@/features/study/CheckList";
+import { StudyList } from "@/features/study/StudyList";
 import { StudyTree } from "@/features/study/StudyTree";
 import { useModel } from "@/lib/model/useModel";
 
@@ -27,7 +28,10 @@ export function BrowserPanel({ step }: { step: Step }) {
           </p>
           {isStudy && (
             <div className="mt-4 border-t border-line pt-3">
-              <StudyTree part={part} />
+              <StudyList part={part} />
+              <div className="mt-2 border-t border-line pt-2">
+                <StudyTree part={part} />
+              </div>
             </div>
           )}
           {/* While a solid is being chosen, the 3D view shows something else. */}

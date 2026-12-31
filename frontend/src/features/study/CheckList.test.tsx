@@ -7,6 +7,7 @@ import "@/i18n";
 import { api, ApiError, type Check, type Study, type StudyReport } from "@/lib/api/client";
 import { useEngine } from "@/lib/engine/engineStore";
 import { changeStudy, withoutElement } from "@/lib/study/edit";
+import { addStudy, showStudy } from "@/lib/study/studies";
 import { useStudyStore } from "@/lib/study/studyStore";
 import { examplePart as part } from "@/test/parts";
 import { check, currentStudy, openStudy, simpleStudy } from "@/test/studies";
@@ -85,6 +86,20 @@ describe("the check list", () => {
     expect(readyLines()).toBe("Prêt : Efforts, Masse visée, Zones");
     expect(checkStudy).toHaveBeenCalledTimes(2); // for two places that show it
     expect(checkStudy.mock.lastCall?.[1]).toEqual(currentStudy());
+  });
+
+  it("never says of a study what is wrong with another", async () => {
+    answer(check("face_missing", { elements: ["wall"] }));
+    show();
+    await screen.findByText("1 point à corriger");
+    answer(LONELY);
+    act(() => addStudy(currentStudy().material));
+    expect(summary()).toHaveTextContent("Contrôle en cours…");
+    expect(screen.queryByText(/désigne une face/)).toBeNull();
+    expect(await screen.findByText("L'étude est prête.")).toBeVisible();
+    act(() => showStudy(simpleStudy.id));
+    expect(await screen.findByText("1 point à corriger")).toBeVisible(); // its answer is still known
+    expect(checkStudy).toHaveBeenCalledTimes(2);
   });
 
   it("only sends the last of several changes", async () => {

@@ -32,6 +32,18 @@ export const areSameStudies = (one: Studies, other: Studies) => hashKey(one.stud
 
 const studiesOf = ({ studies, active_study_id }: ProjectContent): Studies => ({ studies, active_study_id });
 
+/**
+ * A step of the history, on the study that it brings back or changes: otherwise, nothing would seem to
+ * happen. When it only takes a study away, what is on the screen stays, if it can.
+ */
+function shownStep(step: Studies, now: Studies): Studies {
+  const known = new Set(now.studies.map((study) => hashKey([study])));
+  const shown =
+    step.studies.find((study) => !known.has(hashKey([study]))) ??
+    step.studies.find((study) => study.id === now.active_study_id);
+  return shown ? { ...step, active_study_id: shown.id } : step;
+}
+
 const withChanges = (opened: OpenProject, changes: Partial<ProjectContent>) => ({
   opened: { ...opened, content: { ...opened.content, ...changes } },
   unsaved: true,
@@ -57,13 +69,13 @@ export const useProject = create<ProjectState>()((set) => ({
       const studies = past.at(-1);
       if (!opened || !studies) return {};
       const undone = studiesOf(opened.content);
-      return { ...withChanges(opened, studies), past: past.slice(0, -1), future: [...future, undone] };
+      return { ...withChanges(opened, shownStep(studies, undone)), past: past.slice(0, -1), future: [...future, undone] };
     }),
   redo: () =>
     set(({ opened, past, future }) => {
       const studies = future.at(-1);
       if (!opened || !studies) return {};
       const before = studiesOf(opened.content);
-      return { ...withChanges(opened, studies), past: [...past, before], future: future.slice(0, -1) };
+      return { ...withChanges(opened, shownStep(studies, before)), past: [...past, before], future: future.slice(0, -1) };
     }),
 }));

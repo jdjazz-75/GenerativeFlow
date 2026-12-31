@@ -149,12 +149,12 @@
 
 ### Tests
 
-- [ ] T043 [P] [US5] Tests Vitest dans `frontend/src/lib/study/studies.test.ts` : créer, dupliquer (tous les identifiants changent), renommer (vide, déjà pris, majuscules), supprimer, dernière étude, annulation qui revient sur l'étude concernée, changement d'étude active hors de l'historique, outil fermé ; et 50 modifications de tous types annulées puis rétablies (SC-010)
-- [ ] T044 [P] [US5] Parcours Playwright dans `frontend/e2e/study-cases.spec.ts` : dupliquer, modifier la copie, revenir, supprimer, annuler, étude active retrouvée après un redémarrage, étude modifiée dans un autre onglet, textes anglais
+- [X] T043 [P] [US5] Tests Vitest dans `frontend/src/lib/study/studies.test.ts` : créer, dupliquer (tous les identifiants changent), renommer (vide, déjà pris, majuscules), supprimer, dernière étude, annulation qui revient sur l'étude concernée, changement d'étude active hors de l'historique, outil fermé ; et 50 modifications de tous types annulées puis rétablies (SC-010)
+- [X] T044 [P] [US5] Parcours Playwright dans `frontend/e2e/study-cases.spec.ts` : dupliquer, modifier la copie, revenir, supprimer, annuler, étude active retrouvée après un redémarrage, étude modifiée dans un autre onglet, textes anglais
 
 ### Implémentation
 
-- [ ] T045 [US5] Compléter `frontend/src/lib/study/edit.ts` et créer `frontend/src/features/study/StudyNameTool.tsx` ; choix et actions des études en tête de `StudyTree.tsx` ; nom selon `Study.name` de `data-model.md` ; captures d'écran
+- [X] T045 [US5] Créer `frontend/src/lib/study/studies.ts` et `frontend/src/features/study/StudyNameTool.tsx` ; choix et actions des études dans `StudyList.tsx`, au-dessus de `StudyTree.tsx` ; nom selon `Study.name` de `data-model.md` ; captures d'écran
 
 **Checkpoint**: deux idées se comparent sans perdre la première. Arrêt pour essai.
 

@@ -456,8 +456,16 @@
       "display": "Show {{name}} in the view",
       "duplicate": "Duplicate {{name}}",
       "last_case": "A study keeps at least one load case.",
+      "rename": "Rename {{name}}",
+      "last_study": "A project keeps at least one study.",
       "preserved": "Preserve",
       "obstacle": "Keep the space in front empty"
+    },
+    "name": "Name",
+    "studies": {
+      "title": "Studies",
+      "new": "New study",
+      "new_hint": "An empty study, next to the others. To start from a study, duplicate it."
     },
     "tree": {
       "material": "Material",
@@ -557,6 +565,8 @@
       "thickness": "The thickness must be greater than 0, and at most {{max}} mm.",
       "no_name": "Give a name to this case.",
       "name_taken": "Another case is already called “{{name}}”.",
+      "no_study_name": "Give a name to this study.",
+      "study_name_taken": "Another study is already called “{{name}}”.",
       "weight": "The importance must be between {{min}} and {{max}}."
     },
     "target": {
@@ -613,7 +623,6 @@
     },
     "case": {
       "help": "The loads of a case act together. Describe each situation apart: the weight, a shock, a tightening.",
-      "name": "Name",
       "weight": "Importance",
       "weight_hint": "From 0.1 to 10. In the search of the shape, a case at 2 counts twice as much as a case at 1.",
       "weight_only": "It changes neither the loads nor the check of the strength."

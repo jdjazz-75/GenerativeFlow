@@ -15,19 +15,37 @@ type Named = Pick<LoadCase, "number"> & Partial<Pick<LoadCase, "name">>;
 export const studyName = (t: TFunction, { name, number }: Named) => name ?? t("study.names.study", { number });
 export const caseName = (t: TFunction, { name, number }: Named) => name ?? t("study.names.case", { number });
 
-/** The other case that already has this name on the screen, in the current language. */
-export const findCaseNamed = (t: TFunction, study: Study, name: string, ownId: string | null) =>
-  study.load_cases.find((one) => one.id !== ownId && isSameName(caseName(t, one), name));
+type Namer = typeof caseName;
 
-/** The usual name that comes with this number is free: another case may have been called “Case 3”. */
-export function freeCaseNumber(t: TFunction, study: Study): number {
-  let number = nextNumber(study.load_cases);
-  while (findCaseNamed(t, study, caseName(t, { number }), null)) number++;
+/** The other one that already has this name on the screen, in the current language. */
+function findNamed<T extends Named & { id: string }>(
+  t: TFunction,
+  items: readonly T[],
+  nameIt: Namer,
+  name: string,
+  ownId: string | null,
+) {
+  return items.find((one) => one.id !== ownId && isSameName(nameIt(t, one), name));
+}
+
+/** The usual name that comes with this number is free: something else may have been called “Case 3”. */
+function freeNumber(t: TFunction, items: readonly (Named & { id: string })[], nameIt: Namer): number {
+  let number = nextNumber(items);
+  while (findNamed(t, items, nameIt, nameIt(t, { number }), null)) number++;
   return number;
 }
 
-/** The name of anything that has an identifier in the study. */
+export const findCaseNamed = (t: TFunction, { load_cases }: Study, name: string, ownId: string | null) =>
+  findNamed(t, load_cases, caseName, name, ownId);
+export const findStudyNamed = (t: TFunction, studies: readonly Study[], name: string, ownId: string | null) =>
+  findNamed(t, studies, studyName, name, ownId);
+
+export const freeCaseNumber = (t: TFunction, { load_cases }: Study) => freeNumber(t, load_cases, caseName);
+export const freeStudyNumber = (t: TFunction, studies: readonly Study[]) => freeNumber(t, studies, studyName);
+
+/** The name of anything that has an identifier in the study, and of the study itself. */
 export function nameOf(t: TFunction, study: Study, id: string): string {
+  if (study.id === id) return studyName(t, study);
   const loadCase = study.load_cases.find((one) => one.id === id);
   if (loadCase) return caseName(t, loadCase);
   const kinds = { support: study.supports, load: allLoads(study), preserved: study.preserved, obstacle: study.obstacles };

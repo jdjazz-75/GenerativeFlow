@@ -102,7 +102,9 @@ Rouvrir un effort sans toucher à sa valeur ne la change pas : le nombre n'est r
 
 - Les faces d'un outil **sont** la sélection en cours : mêmes gestes, mêmes extensions (semblables, tangentes), aucune règle nouvelle.
 - Une saisie abandonnée ne laisse rien : annuler, changer d'étape, fermer le projet, ou Ctrl + Z.
-- L'historique garde la liste des études et celle qui est active. Annuler ramène donc sur l'étude concernée. Changer d'étude active est enregistré, mais n'entre pas dans l'historique.
+- L'historique garde la liste des études et celle qui est active. Changer d'étude active est enregistré, mais n'entre pas dans l'historique.
+- Annuler et rétablir montrent l'étude qui change ou qui revient, même si une autre était affichée : sans cela, la modification se ferait hors de vue.
+- Changer d'étude ferme l'outil ouvert, vide l'élément choisi et oublie les réponses du moteur sur l'autre étude : une liste de contrôle ou une matière conservée ne parle jamais d'une étude qui n'est pas affichée.
 - Montré ou masqué, cas affiché et élément sélectionné restent dans la page : ils ne sont ni enregistrés ni annulables.
 
 ## R10. Dessin

@@ -8,7 +8,7 @@ import { forceDirection, surfacesOf } from "./direction";
 import { withCase, withLoad, withObstacle, withoutElement, withPreserved, withSupport } from "./edit";
 import type { ForceInput } from "./force";
 import { allLoads, type FaceElement, findCase, nextNumber } from "./model";
-import { caseName, findCaseNamed } from "./names";
+import { caseName, findCaseNamed, findStudyNamed, studyName } from "./names";
 import { given, type NumberInput, type VectorInput } from "./numberInput";
 import { type ObstacleInput, obstacleOf, type ObstacleProblem, obstacleProblem } from "./obstacles";
 import { thicknessOf } from "./preserved";
@@ -43,20 +43,33 @@ export interface PreservedInput extends CommonInput {
   kind: "preserved";
 }
 
-/** A situation. It has no face: only its loads do. */
-export interface LoadCaseInput {
-  kind: "load_case";
-  id: string | null;
+interface NameInput {
   number: number;
   /** Null for the usual name, which follows the number and the language. */
   name: string | null;
+}
+
+/** A situation. It has no face: only its loads do. */
+export interface LoadCaseInput extends NameInput {
+  kind: "load_case";
+  id: string | null;
   weight: NumberInput;
+}
+
+/** The name of the study that is shown. Another study is created at once, without any tool. */
+export interface StudyNameInput extends NameInput {
+  kind: "study";
+  id: string;
 }
 
 /** A tool for faces, which are the selection. */
 export type FaceInput = SupportInput | LoadInput | PreservedInput;
 
-export type ToolInput = FaceInput | LoadCaseInput | ObstacleInput;
+export type ToolInput = FaceInput | LoadCaseInput | ObstacleInput | StudyNameInput;
+
+/** For the others, the selection is not their own: they leave it as it is. */
+export const hasFaces = (input: ToolInput): input is FaceInput | ObstacleInput =>
+  input.kind !== "load_case" && input.kind !== "study";
 
 const ZERO: LoadInput["components"] = [given(0), given(0), given(0)];
 
@@ -84,6 +97,8 @@ export const caseInputOf = ({ id, number, name = null, weight }: LoadCase): Load
   weight: given(weight),
 });
 
+export const nameInputOf = ({ id, number, name = null }: Study): StudyNameInput => ({ kind: "study", id, number, name });
+
 export function inputOf(item: FaceElement): FaceInput {
   const { kind, element } = item;
   const common = { id: element.id, thickness: given(thicknessOf(item)) };
@@ -104,7 +119,7 @@ export function directionOf({ direction: kind, components, isReversed }: LoadInp
 export type Problem =
   | ObstacleProblem
   | { code: "already_fixed"; other: Support }
-  | { code: "name_taken"; name: string }
+  | { code: "name_taken" | "study_name_taken"; name: string }
   | {
       code:
         | "no_face"
@@ -116,6 +131,7 @@ export type Problem =
         | "vector_null"
         | "thickness"
         | "no_name"
+        | "no_study_name"
         | "weight";
     };
 
@@ -148,11 +164,25 @@ export function nameProblem(t: TFunction, { id, number, name }: LoadCaseInput, s
   return other ? { code: "name_taken", name: caseName(t, other) } : null;
 }
 
+export function studyNameProblem(t: TFunction, input: StudyNameInput, studies: readonly Study[]): Problem | null {
+  if (input.name?.trim() === "") return { code: "no_study_name" };
+  const other = findStudyNamed(t, studies, studyName(t, input), input.id);
+  return other ? { code: "study_name_taken", name: studyName(t, other) } : null;
+}
+
 export const weightProblem = ({ value }: NumberInput): Problem | null =>
   value !== null && value >= WEIGHT.min && value <= WEIGHT.max ? null : { code: "weight" };
 
-/** The first reason to refuse the input, from the top of the tool to the bottom. */
-export function problemOf(t: TFunction, input: ToolInput, faces: Faces, part: Part, study: Study): Problem | null {
+/** The first reason to refuse the input, from the top of the tool to the bottom. `studies` are those of the project. */
+export function problemOf(
+  t: TFunction,
+  input: ToolInput,
+  faces: Faces,
+  part: Part,
+  study: Study,
+  studies: readonly Study[],
+): Problem | null {
+  if (input.kind === "study") return studyNameProblem(t, input, studies);
   if (input.kind === "load_case") return nameProblem(t, input, study) ?? weightProblem(input.weight);
   if (input.kind === "obstacle") return obstacleProblem(input, part, faces);
   const about = facesProblem(input, faces, study);
@@ -179,6 +209,7 @@ interface Written {
  * read yet is replaced by a harmless one, which `problemOf` never lets into the project.
  */
 export function withInput(study: Study, input: ToolInput, { part, faces, newElementId, caseId }: Written): Study {
+  if (input.kind === "study") return { ...study, name: input.name?.trim() ?? null };
   if (input.kind === "load_case") {
     const { number, name, weight } = input;
     const id = input.id ?? newElementId;

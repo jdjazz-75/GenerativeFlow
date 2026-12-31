@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import type { Part, Study } from "@/lib/api/client";
-import { withInput } from "@/lib/study/input";
+import { hasFaces, withInput } from "@/lib/study/input";
 import { allLoads, shownCase, useStudy } from "@/lib/study/model";
 import { useStudyStore } from "@/lib/study/studyStore";
 import { usePreservedMesh } from "@/lib/study/usePreservedMesh";
@@ -22,7 +22,7 @@ export function useStudyDrawing(part: Part | null): Overlay | null {
   const hidden = useStudyStore((state) => state.hidden);
   const wantedCaseId = useStudyStore((state) => state.shownCaseId);
   const selected = useSelected(part?.id ?? "");
-  const faces = tool && tool.kind !== "load_case" ? selected : null; // otherwise, a mere selection would draw everything again
+  const faces = tool && hasFaces(tool) ? selected : null; // otherwise, a mere selection would draw everything again
   const drawn = useMemo(() => {
     if (!part || !study) return null;
     const shownCaseId = shownCase(study, wantedCaseId).id;

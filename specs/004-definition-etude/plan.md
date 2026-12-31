@@ -120,16 +120,16 @@ backend/
     └── integration/                test_study_checks, test_workspace
 frontend/src/
 ├── app/                     étape active, ruban et panneaux selon l'étape
-├── lib/study/               model (étude active, noms, numéros), edit (changements), force, direction,
+├── lib/study/               model (étude active, noms, numéros), edit (changements d'une étude),
+│                            studies (créer, dupliquer, supprimer, afficher une étude), force, direction,
 │                            input (saisie d'un outil), numberInput, studyStore (outil, affichage), names, mass,
 │                            useStudyReport, checks (code → texte et outil), useWantedField,
 │                            preserved (ce qui est conservé, choisi ou d'office), usePreservedMesh, useStillness,
 │                            obstacles (place, départ et poignées des zones interdites)
-├── lib/format/naming.ts     nom déjà pris, premier nom libre : matières et cas de charge
-├── features/study/          StudyTree, StudyTools (ruban), ToolPanel, SupportTool, LoadTool, LoadCaseTool,
-│                            PreservedTool, ObstacleTool, StudyNameTool, FacesField, ThicknessField,
-│                            VectorField, TargetMass,
-│                            CheckList, scene/
+├── lib/format/naming.ts     nom déjà pris, premier nom libre : matières, cas de charge et études
+├── features/study/          StudyList, StudyTree, StudyTools (ruban), ToolPanel, SupportTool, LoadTool,
+│                            LoadCaseTool, PreservedTool, ObstacleTool, StudyNameTool, NameField, FacesField,
+│                            ThicknessField, VectorField, TargetMass, CheckList, scene/
 ├── components/              Tree, ChoiceField
 └── viewer/                  Viewer accepte un contenu et des teintes de faces ; useSelectionActions ; probe
 frontend/e2e/                study.spec.ts, study-cases.spec.ts, study-zones.spec.ts, study-obstacles.spec.ts ; studies.ts (aides communes)

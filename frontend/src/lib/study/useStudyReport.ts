@@ -9,7 +9,7 @@ import { useStudy } from "./model";
 import { useStillness } from "./useStillness";
 
 interface CheckedStudy {
-  /** The last one received. It may be about the study as it was before the last change. */
+  /** The last one received. It may be about the study as it was before the last change, but never about another. */
   report: StudyReport | null;
   state: "current" | "pending" | "failed";
   error: unknown;
@@ -26,10 +26,11 @@ export function useStudyReport(): CheckedStudy {
   const isStill = useStillness(study);
   const partId = part?.id;
   const query = useQuery({
-    queryKey: ["study-report", instanceId, partId, study],
+    queryKey: ["study-report", instanceId, partId, study] as const,
     queryFn: ({ signal }) => (partId && study ? api.checkStudy(partId, study, signal) : null),
     enabled: isReady && isPartOfProject && partId !== undefined && study !== undefined && isStill,
-    placeholderData: (previous, of) => (of?.queryKey[2] === partId ? previous : undefined),
+    placeholderData: (previous, of) =>
+      of?.queryKey[2] === partId && of?.queryKey[3]?.id === study?.id ? previous : undefined,
     staleTime: Infinity,
     gcTime: 60_000, // undoing a change finds its answer again
     retry: (_, error) => error instanceof ApiError && error.code === "engine_unreachable",

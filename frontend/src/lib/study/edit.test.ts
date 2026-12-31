@@ -21,7 +21,7 @@ const shown = () => shownCase(currentStudy(), store().shownCaseId).id;
 const names = () => currentStudy().load_cases.map((one) => caseName(t, one));
 const problem = () => {
   const { tool } = store();
-  return tool ? problemOf(t, tool, chosen(), part, currentStudy()) : null;
+  return tool ? problemOf(t, tool, chosen(), part, currentStudy(), [currentStudy()]) : null;
 };
 
 beforeEach(() => openStudy(simpleStudy));
