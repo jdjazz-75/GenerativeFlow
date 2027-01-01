@@ -1,12 +1,13 @@
 import { TransformControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { type ComponentRef, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { type Group, Quaternion, Vector3 } from "three";
+import { Color, type Group, Line, type Material, Mesh, type Object3D, Quaternion, Vector3 } from "three";
 
 import type { Obstacle, Part } from "@/lib/api/client";
 import { type Grabbed, movedBy, type ObstacleInput, resizedBy, spaceOf, stepOf } from "@/lib/study/obstacles";
 import { useStudyStore } from "@/lib/study/studyStore";
 import { usePick } from "@/viewer/pickStore";
+import { type ThemeColors, useThemeColors } from "@/viewer/themeColors";
 import { useViewer } from "@/viewer/viewerStore";
 
 import { anchorOf, turnOf } from "./pose";
@@ -15,6 +16,19 @@ type Handles = ComponentRef<typeof TransformControls>;
 
 /** Compared with the usual size of these handles. */
 const SIZE = 0.8;
+
+/**
+ * The colours of the axes in the corner of the view. By itself, this control draws X and Y in a pure red and
+ * a pure green, too close to those of the zones. It keeps the colour to come back to in `tempColor`.
+ */
+function paint(controls: Handles, colors: ThemeColors) {
+  const colorOf = new Map([["X", colors["axis-x"]], ["Y", colors["axis-y"]], ["Z", colors["axis-z"]]]);
+  (controls as unknown as Object3D).traverse((handle) => {
+    const color = colorOf.get(handle.name);
+    if (!color || !(handle instanceof Mesh || handle instanceof Line)) return;
+    (handle.material as Material & { tempColor?: Color }).tempColor = new Color(color);
+  });
+}
 
 interface ObstacleHandlesProps {
   part: Part;
@@ -31,6 +45,7 @@ export function ObstacleHandles({ part, input, obstacle }: ObstacleHandlesProps)
   // Where the view listens to the mouse. The handles must be warned after it.
   const element = useThree(({ events, gl }) => (events.connected as HTMLElement | undefined) ?? gl.domElement);
   const invalidate = useThree((state) => state.invalidate);
+  const colors = useThemeColors();
   const step = stepOf(part);
   const pose = useMemo(() => {
     const space = spaceOf(part, obstacle);
@@ -45,6 +60,11 @@ export function ObstacleHandles({ part, input, obstacle }: ObstacleHandlesProps)
     target.current.scale.set(1, 1, 1);
     invalidate();
   });
+
+  useLayoutEffect(() => {
+    if (handles.current) paint(handles.current, colors);
+    invalidate();
+  }, [colors, invalidate]);
 
   useEffect(() => {
     const controls = handles.current;

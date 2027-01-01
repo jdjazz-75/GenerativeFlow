@@ -8,6 +8,7 @@ import {
   checks,
   choose,
   clickAt,
+  distanceTo,
   fixWall,
   handleAt,
   hole,
@@ -147,6 +148,19 @@ test("a box is placed with its handles or the keyboard, with the same result", a
   await expect(place(start, "X")).not.toHaveValue("75");
   await start.keyboard.press("Escape");
   await expect.poll(() => studyOf(app).obstacles).toEqual([dragged]);
+});
+
+test("the handles have the colours of X, Y and Z, never those of the zones", async ({ app, start, parts }) => {
+  await openStudy(app, start, parts("bracket.step"));
+  await newObstacle(start, "Boîte");
+  await expect.poll(() => redAround(start, [79, 3, 15])).toBeGreaterThan(0.8);
+  for (const name of ["sombre", "clair"]) {
+    await button(start, `Passer au thème ${name}`).click();
+    for (const [axis, token] of (["x", "y", "z"] as const).entries()) {
+      const tip = await handleAt(start, BESIDE, axis as 0 | 1 | 2, 1);
+      await expect.poll(() => distanceTo(start, tip, `--app-axis-${token}`), `${token}, ${name}`).toBeLessThan(4);
+    }
+  }
 });
 
 test("an obstacle on what is kept is named with it, and one click leads to it", async ({ app, start, parts }) => {

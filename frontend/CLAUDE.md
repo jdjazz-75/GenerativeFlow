@@ -27,7 +27,7 @@
 - Zone interdite : `lib/study/obstacles` dit où elle est, comme `cylinder_ends` dans le moteur. Les mêmes cas (`backend/tests/fixtures/obstacles.json`) vérifient les deux.
 - Matière conservée : `keptRegions` de `lib/study/preserved` réunit ce qui est choisi et ce qui l'est d'office. Le moteur en fait un maillage, jamais l'interface.
 - Nom donné par l'utilisateur : `lib/format/naming` pour comparer et trouver un nom libre. Un nom par défaut est enregistré `null`, pour suivre la langue.
-- Liste de contrôle : les règles sont dans le moteur, l'interface ne fait que traduire ses codes (`lib/study/checks`). Ne jamais refaire un contrôle ici.
+- Liste de contrôle : les règles sont dans le moteur, l'interface ne fait que traduire ses codes (`lib/study/checks`). Ne jamais refaire un contrôle ici. En attendant la réponse suivante, `withoutLost` retire ce qui parle d'un élément supprimé.
 - `Ctrl + Z` hors d'un champ : Edge y annule la dernière frappe de la page. `UndoButtons` l'en empêche.
 
 ## Vue 3D
@@ -46,7 +46,7 @@
 - Couleurs en WebGL : `useThemeColors`, qui lit les jetons `--app-*` et suit le thème.
 - Dessins posés sur la pièce : `overlay` de `Viewer`, avec les teintes des faces. Ils doivent laisser passer la souris (`raycast` vide), sinon la face de derrière ne peut plus être choisie.
 - Ordre de dessin (`renderOrder`) : pièce et comptes de sa coupe 0, coupe et matière conservée 1, faces colorées 2, coupe de la matière conservée 2 et 3, zones interdites 4, flèches 5. Un dessin transparent passe toujours après un opaque.
-- Poignées dans la vue : `TransformControls` de drei. Appeler `suspend` du `controller` pendant le geste, et `setOnHandle` quand la souris est dessus, sinon la face de derrière serait choisie. Avant de réagir à la souris, la pièce demande `isPicking`.
+- Poignées dans la vue : `TransformControls` de drei. Appeler `suspend` du `controller` pendant le geste, et `setOnHandle` quand la souris est dessus, sinon la face de derrière serait choisie. Avant de réagir à la souris, la pièce demande `isPicking`. Ses couleurs d'origine sont proches de celles des zones : `paint` lui donne celles du repère X, Y, Z.
 - Question sur la forme de la pièce (« cette direction est-elle libre ? ») : `viewer/probe`, qui interroge la surface montrée.
 - Couleur d'une face sous un dessin transparent : `PartView` redessine par-dessus les faces teintées, survolées ou choisies (`PartGeometry.copyOf`).
 - Textes en 3D : `textTexture`, `Label`, ou `Html` de drei pour ce qu'un lecteur d'écran doit lire. Le `Text` de drei télécharge une police, or l'application est hors ligne.

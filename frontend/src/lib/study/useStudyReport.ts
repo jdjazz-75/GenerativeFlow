@@ -5,11 +5,15 @@ import { useEngine } from "@/lib/engine/engineStore";
 import { useModel } from "@/lib/model/useModel";
 import { useProject } from "@/lib/project/projectStore";
 
+import { withoutLost } from "./checks";
 import { useStudy } from "./model";
 import { useStillness } from "./useStillness";
 
 interface CheckedStudy {
-  /** The last one received. It may be about the study as it was before the last change, but never about another. */
+  /**
+   * The last one received. It may be about the study as it was before the last change, but never about
+   * another, nor about an element that is gone.
+   */
   report: StudyReport | null;
   state: "current" | "pending" | "failed";
   error: unknown;
@@ -38,5 +42,6 @@ export function useStudyReport(): CheckedStudy {
   });
   const isCurrent = query.isSuccess && !query.isPlaceholderData;
   const state = isCurrent ? "current" : query.isError && !query.isFetching ? "failed" : "pending";
-  return { report: query.data ?? null, state, error: query.error, retry: () => void query.refetch() };
+  const report = query.data && study ? withoutLost(query.data, study) : null;
+  return { report, state, error: query.error, retry: () => void query.refetch() };
 }

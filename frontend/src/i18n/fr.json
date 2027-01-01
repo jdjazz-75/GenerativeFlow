@@ -539,7 +539,6 @@
         "mixed": "Ces faces n'ont pas la même orientation. Choisissez X, Y, Z ou un vecteur, ou faites un effort par face.",
         "curved": "Ni plane, ni un perçage : choisissez X, Y, Z ou un vecteur."
       },
-      "component": "Composante {{axis}}",
       "reverse": "Inverser",
       "way": {
         "onto": "L'effort appuie sur la face.",

@@ -2,12 +2,12 @@
 import type { TFunction } from "i18next";
 
 import type { Language } from "@/i18n";
-import type { Check, CheckCode, Movement, Study } from "@/lib/api/client";
+import type { Check, CheckCode, Movement, Study, StudyReport } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
 
 import type { Vector } from "./direction";
 import { describeMass } from "./mass";
-import { findElement } from "./model";
+import { findElement, isInStudy } from "./model";
 import { nameOf } from "./names";
 
 export const LINES = ["supports", "loads", "target_mass", "zones"] as const;
@@ -58,6 +58,24 @@ export function destinationOf({ code, elements: [first = ""] }: Check, study: St
     default:
       return findElement(study, first) ? { edit: first } : null;
   }
+}
+
+/** They are about several elements, without naming them: they still hold for those that are left. */
+const ABOUT_SEVERAL: ReadonlySet<CheckCode> = new Set(["part_free", "obstacles_too_large"]);
+
+/**
+ * What an earlier report can still say of the study, while the next one is awaited. An element that was
+ * deleted since has no name any more, and nothing to correct.
+ */
+export function withoutLost(report: StudyReport, study: Study): StudyReport {
+  const isLost = (id: string) => !isInStudy(study, id);
+  if (!report.checks.some(({ elements }) => elements.some(isLost))) return report;
+  const checks = report.checks.flatMap((check) => {
+    if (!check.elements.some(isLost)) return [check];
+    const elements = check.elements.filter((id) => !isLost(id));
+    return ABOUT_SEVERAL.has(check.code) && elements.length > 0 ? [{ ...check, elements }] : [];
+  });
+  return { ...report, checks };
 }
 
 export function describeCheck(t: TFunction, check: Check, study: Study, language: Language): string {

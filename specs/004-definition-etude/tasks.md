@@ -190,3 +190,9 @@ T025, T026    après T024
 2. **Contrôle avant dessin** : dans US1, les règles (T011 à T022) sont validées sur des études fausses avant toute interface.
 3. **Ensuite** : une user story à la fois, avec un arrêt pour essai après chacune.
 4. **Format figé dès les fondations** : cas, zones et études multiples sont déjà dans `project.json`. Les projets créés pendant les essais restent valables.
+
+## Phase 9: Convergence
+
+- [X] T049 Ne plus montrer, en attendant la réponse suivante du moteur, une ligne de contrôle dont un élément n'existe plus dans l'étude : aujourd'hui, supprimer une fixation laisse lire un instant « Effort 1 agit sur une face de  : … », dans la liste et dans l'infobulle de l'étape Calcul. Une seule règle dans `frontend/src/lib/study/useStudyReport.ts` ou `checks.ts`, pour `CheckList.tsx` et `StepTabs.tsx` ; test d'abord dans `CheckList.test.tsx` per FR-041, FR-036 (partial)
+- [X] T050 Donner aux poignées d'une zone interdite les couleurs du repère X, Y, Z (jetons `--app-axis-x`, `--app-axis-y` et `--app-axis-z`, qui suivent le thème) à la place du rouge et du vert purs de `TransformControls`, proches des couleurs réservées aux zones, dans `frontend/src/features/study/scene/ObstacleHandles.tsx` ; captures d'écran en clair et en sombre per FR-044 (partial)
+- [X] T051 Supprimer le texte `study.load.component` de `frontend/src/i18n/fr.json` et `en.json`, que rien n'utilise per tasks: T028 (unrequested)

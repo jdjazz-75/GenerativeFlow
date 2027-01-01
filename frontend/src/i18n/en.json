@@ -539,7 +539,6 @@
         "mixed": "These faces do not look the same way. Choose X, Y, Z or a vector, or make one load for each face.",
         "curved": "Neither flat nor a hole: choose X, Y, Z or a vector."
       },
-      "component": "Component {{axis}}",
       "reverse": "Reverse",
       "way": {
         "onto": "The load pushes on the face.",

@@ -31,30 +31,46 @@ export async function clickAt(page: Page, point: Point, button: "left" | "right"
   await page.mouse.click(x, y, { button });
 }
 
-/**
- * Share of the pixels around a point of the part that are green, as the matter that is kept, or red, as a
- * space to keep empty. Nothing else is, in the light theme.
- */
-export async function shareAround(page: Page, point: Point, color: "green" | "red", width = 6) {
+type Pixel = readonly [red: number, green: number, blue: number];
+
+/** The pixels of the view around a point of the part, without the mouse. */
+async function pixelsAround(page: Page, point: Point, width: number): Promise<Pixel[]> {
   const { x, y } = await onScreen(page, point);
   await page.mouse.move(5, 5);
   const image = await page.screenshot({ clip: { x: x - width / 2, y: y - width / 2, width, height: width } });
   return page.evaluate(
-    async ({ data, main }) => {
+    async (data) => {
       const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
       const canvas = new OffscreenCanvas(picture.width, picture.height).getContext("2d");
       if (!canvas) throw new Error("no canvas");
       canvas.drawImage(picture, 0, 0);
       const { data: pixels } = canvas.getImageData(0, 0, picture.width, picture.height);
-      let colored = 0;
-      for (let at = 0; at < pixels.length; at += 4) {
-        const [value = 0, ...others] = [main, (main + 1) % 3, (main + 2) % 3].map((channel) => pixels[at + channel] ?? 0);
-        if (others.every((other) => value > other + 15)) colored++;
-      }
-      return colored / (pixels.length / 4);
+      return Array.from({ length: pixels.length / 4 }, (_, index) => {
+        const [red = 0, green = 0, blue = 0] = pixels.subarray(4 * index);
+        return [red, green, blue] as const;
+      });
     },
-    { data: image.toString("base64"), main: color === "red" ? 0 : 1 },
+    image.toString("base64"),
   );
+}
+
+/**
+ * Share of the pixels around a point of the part that are green, as the matter that is kept, or red, as a
+ * space to keep empty. Nothing else is, in the light theme.
+ */
+export async function shareAround(page: Page, point: Point, color: "green" | "red", width = 6) {
+  const pixels = await pixelsAround(page, point, width);
+  const isColored = ([red, green, blue]: Pixel) =>
+    color === "red" ? red > Math.max(green, blue) + 15 : green > Math.max(red, blue) + 15;
+  return pixels.filter(isColored).length / pixels.length;
+}
+
+/** How far this colour of the theme is from the closest pixel around a point: 0 when it is there. */
+export async function distanceTo(page: Page, point: Point, token: string, width = 16) {
+  const written = await page.evaluate((name) => getComputedStyle(document.documentElement).getPropertyValue(name), token);
+  const wanted = [1, 3, 5].map((at) => parseInt(written.trim().slice(at, at + 2), 16));
+  const pixels = await pixelsAround(page, point, width);
+  return Math.min(...pixels.map((pixel) => Math.max(...wanted.map((value, i) => Math.abs(value - (pixel[i] ?? 0))))));
 }
 
 type Axis = 0 | 1 | 2;
@@ -69,7 +85,7 @@ const moved = (point: Point, axis: Axis, by: number): Point => {
 const HANDLE = { size: 0.8, share: 0.8 };
 
 /** Where to take the handle of X, Y or Z, for something that has its handles on `anchor`. */
-export async function handleAt(page: Page, anchor: Point, axis: Axis) {
+export async function handleAt(page: Page, anchor: Point, axis: Axis, share = HANDLE.share) {
   const { azimuth, polar, distance, target } = await readCamera(page);
   const toEye = [
     target[0] + distance * Math.sin(polar) * Math.cos(azimuth),
@@ -78,7 +94,7 @@ export async function handleAt(page: Page, anchor: Point, axis: Axis) {
   ].map((place, i) => place - (anchor[i] ?? 0));
   // It has the same length on the screen at any distance, and turns towards the eye.
   const length = (HANDLE.size * Math.hypot(...toEye) * 1.9 * Math.tan((Math.PI * 35) / 360)) / 7;
-  return moved(anchor, axis, Math.sign(toEye[axis] ?? 0) * length * HANDLE.share);
+  return moved(anchor, axis, Math.sign(toEye[axis] ?? 0) * length * share);
 }
 
 /** Drag from a point of the part to another. */

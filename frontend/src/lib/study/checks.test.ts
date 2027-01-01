@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import i18next from "@/i18n";
-import type { CheckCode, Movement } from "@/lib/api/client";
+import type { Check, CheckCode, Movement } from "@/lib/api/client";
 import openapi from "@/lib/api/openapi.json";
 import { box, check, simpleStudy, twoCases } from "@/test/studies";
 
-import { describeAxis, describeCheck, destinationOf, LINES, lineOf } from "./checks";
+import { describeAxis, describeCheck, destinationOf, LINES, lineOf, withoutLost } from "./checks";
+import { withoutElement } from "./edit";
 
 const { t } = i18next;
 const CODES = openapi.components.schemas.CheckCode.enum as CheckCode[];
@@ -72,6 +73,38 @@ describe("what the engine says", () => {
     const found = check("preserved_too_heavy", { params: { preserved_mm3: 100_000, target_mm3: 5000 } });
     const text = describeCheck(t, found, simpleStudy, "fr");
     expect(plain(text)).toContain("pèsent 124 g, plus que la masse visée de 6,2 g");
+  });
+});
+
+describe("what was said before an element was deleted", () => {
+  const reportOf = (...checks: Check[]) => ({ checks, preserved_volume_mm3: 1, available_volume_mm3: 1 });
+
+  it.each(CODES)("%s never has a hole in its sentence", (code) => {
+    const { found, study } = example(code);
+    for (const id of found.elements) {
+      const left = withoutElement(study, id);
+      const later = { ...left, load_cases: left.load_cases.filter((one) => one.id !== id) };
+      expect(withoutLost(reportOf(found), later).checks).toEqual([]);
+    }
+  });
+
+  it("stays as it is when nothing is gone", () => {
+    const report = reportOf(check("no_support"), check("load_on_support", { elements: ["weight", "wall"] }));
+    expect(withoutLost(report, simpleStudy)).toBe(report);
+  });
+
+  it("still holds for the elements that are left, when it is about several", () => {
+    const study = { ...simpleStudy, obstacles: [box] };
+    const checks = [
+      check("part_free", { elements: ["gone", "wall"] }),
+      check("obstacles_too_large", { elements: ["gone", "tool"] }),
+    ];
+    const left = withoutLost(reportOf(...checks), study).checks;
+    expect(left.map(({ code, elements }) => [code, elements])).toEqual([
+      ["part_free", ["wall"]],
+      ["obstacles_too_large", ["tool"]],
+    ]);
+    expect(destinationOf(left[0] as Check, study)).toEqual({ edit: "wall" });
   });
 });
 

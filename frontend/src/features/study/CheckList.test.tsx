@@ -88,6 +88,17 @@ describe("the check list", () => {
     expect(checkStudy.mock.lastCall?.[1]).toEqual(currentStudy());
   });
 
+  it("says nothing more about an element as soon as it is deleted", async () => {
+    answer(check("load_on_support", { elements: ["weight", "wall"], is_blocking: false }), check("part_free", { elements: ["wall"] }));
+    show();
+    expect(await screen.findByText(/Effort 1 agit sur une face de Fixation 1/)).toBeVisible();
+    answer(check("no_support"));
+    act(() => changeStudy((study) => withoutElement(study, "wall")));
+    expect(summary()).toHaveTextContent("Contrôle en cours…");
+    expect(screen.queryByText(/agit sur une face|n'est pas tenue/)).toBeNull();
+    expect(await screen.findByText(/Aucune fixation/)).toBeVisible();
+  });
+
   it("never says of a study what is wrong with another", async () => {
     answer(check("face_missing", { elements: ["wall"] }));
     show();

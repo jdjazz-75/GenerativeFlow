@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 import i18next from "@/i18n";
-import type { LoadCase, Part, Study } from "@/lib/api/client";
+import type { LoadCase, Part } from "@/lib/api/client";
 import { firstFreeName } from "@/lib/format/naming";
 import type { Faces } from "@/lib/model/selection";
 import { useProject } from "@/lib/project/projectStore";
@@ -23,7 +23,7 @@ import {
   USUAL_THICKNESS_MM,
   withInput,
 } from "./input";
-import { activeStudy, caseOfLoad, facesOf, findCase, findElement, newId, nextNumber, shownCase } from "./model";
+import { activeStudy, caseOfLoad, facesOf, findCase, findElement, isInStudy, newId, nextNumber, shownCase } from "./model";
 import { findCaseNamed, freeCaseNumber } from "./names";
 import { newObstacleInput, type ObstacleInput, obstacleInputOf } from "./obstacles";
 import { facesOfHolesToKeep } from "./preserved";
@@ -207,9 +207,6 @@ export const useStudyStore = create<StudyState>()((set, get) => {
   };
 });
 
-const isThere = (study: Study, id: string) =>
-  study.id === id || findElement(study, id) !== undefined || findCase(study, id) !== undefined;
-
 /** What is written in a tool only makes sense for the study, the part and the element it was opened on. */
 useProject.subscribe(({ opened }, { opened: before }) => {
   if (opened === before) return;
@@ -222,9 +219,10 @@ useProject.subscribe(({ opened }, { opened: before }) => {
   const isOtherStudy = opened.content.active_study_id !== before?.content.active_study_id;
   if (isOtherStudy && selectedId !== null) usePick.getState().clear(); // its element is no longer on the screen
   if (!tool) return;
+  const study = activeStudy(opened.content);
   if (opened.part_id !== tool.part.id) useStudyStore.setState({ tool: null });
   else if (isOtherStudy) cancel();
-  else if (tool.id !== null && !isThere(activeStudy(opened.content), tool.id)) cancel();
+  else if (tool.id !== null && tool.id !== study.id && !isInStudy(study, tool.id)) cancel();
 });
 
 /** The selection is no longer the one of the element that was chosen. */

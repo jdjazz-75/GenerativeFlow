@@ -50,6 +50,10 @@ export const findElement = (study: Study, id: string) => elementsOf(study).find(
 
 export const findCase = (study: Study, id: string) => study.load_cases.find((one) => one.id === id);
 
+/** An element or a load case that is still there. */
+export const isInStudy = (study: Study, id: string) =>
+  findElement(study, id) !== undefined || findCase(study, id) !== undefined;
+
 export const caseOfLoad = (study: Study, loadId: string) =>
   study.load_cases.find(({ loads }) => loads.some(({ id }) => id === loadId));
 
