@@ -52,7 +52,7 @@ L'étape Calcul s'ouvre ensuite. Une analyse est un travail du processus de calc
 | IV. Moteur indépendant | Tout est dans `engine/`, sans Pydantic ni `app/`. Calcul dans le processus existant, avec progression et annulation à chaque itération. L'API ne charge ni Numba ni SciPy. |
 | V. Contrat typé | Analyse, vérification et codes d'erreur sont des schémas Pydantic. Types générés. Le fichier binaire est décrit dans un contrat. |
 | VI. Ergonomie | Deux échelles de couleurs, lisibles par un daltonien et distinctes du vert et du rouge des zones. Annulation visible partout. Textes en `fr` et `en`. |
-| VII. Tests utiles | `tests/validation` est créé. Chaque noyau a un équivalent simple. Un test par user story au moins, écrit avant le code. |
+| VII. Tests utiles | `tests/validation` est créé. Chaque noyau a un équivalent simple. Un test par user story au moins, écrit avant le code. La suite rapide se lance en trois parts simultanées (`tests/fast.py`) pour rester sous 60 s. |
 
 Résultat : conforme, sans dérogation.
 

@@ -34,12 +34,14 @@
 - Rien dans la console après le démarrage : un clic dans la fenêtre figerait le serveur. Utiliser le journal.
 - Noyaux Numba : petites fonctions `@njit(cache=True)`, sans objet Python, avec un équivalent NumPy simple dans les tests.
 - Nom des variables avec l'unité quand elle n'est pas évidente : `voxel_mm`, `force_n`, `stress_mpa`.
+- Calcul de structure : `engine/fem/simulation.py` ne connaît que des triangles, des fixations et des efforts. `engine/fem/analysis.py` y mène depuis l'étude. Un calcul qui échoue a un code précis (`part_cut`, `no_convergence`, `out_of_memory`), jamais un résultat douteux.
 
 ## Tests
 
+- Suite rapide : `python -m tests.fast`, moins de 60 s. Un nouveau fichier y est pris sans rien faire.
 - `tests/unit` : rapides, sans serveur ni processus. Le moteur s'y teste par appel direct.
 - `tests/integration` : API complète avec `httpx`, projets dans `tmp_path`. Les vrais Documents et la vraie corbeille ne servent que dans `Settings.from_env`, sans `GENERATIVEFLOW_DATA_DIR`.
-- `tests/validation` : comparaison à des solutions connues. Ne jamais élargir une tolérance pour faire passer un test : chercher la cause.
+- `tests/validation` : comparaison à des solutions connues. Ne jamais élargir une tolérance pour faire passer un test : chercher la cause. Les cas montrés dans « À propos » sont définis une seule fois, dans `engine/fem/reference.py`.
 - Marquer `@pytest.mark.slow` tout test de plus de 2 s.
 - `test_launch.py` démarre la vraie application : l'interface doit être construite.
 - Pièces STEP de test : générées par `tests/fixtures/make_parts.py`, disponibles par la fixture `parts`. Seule exception stockée : `noisy_countersink.step`, un défaut de Fusion impossible à reproduire.

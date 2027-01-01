@@ -15,6 +15,7 @@ Pour ne pas mélanger ces essais avec de vrais projets, lancer l'application ave
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m pytest tests\validation -v    # cas de référence : lire les écarts affichés
+.\.venv\Scripts\python.exe -m tests.fast                    # suite rapide, en trois parts simultanées
 ```
 
 Les autres commandes sont celles de la [feature 001](../001-socle-application/quickstart.md#contrôles-automatiques).
@@ -145,3 +146,38 @@ Contrôle 16, sur `ribbed_plate` (plaque de 6 mm, nervure de 1,5 mm), écrite pa
 - **Fixations et efforts** : ils conservent 3 mm par défaut. Sur une pièce d'environ 400 cm³, 2 voxels font déjà 3,1 mm en Standard : l'avertissement les nomme et propose Fin.
 - **Aucune pièce réelle** n'a de paroi trop mince, même en Aperçu : la plus mince fait 2,5 mm, pour 1,9 mm demandés.
 - **Limites des features 002 et 003** : `plate_500` s'affiche ou s'ouvre en 6,5 s, pour 5 s demandées, comme avant cette story.
+
+## Rejeu complet (finition, 01/01/2027)
+
+Les 17 contrôles à la main ont été rejoués dans Edge, sur la version construite et un dossier de données vide. **Tous sont conformes.** Le PC était bridé.
+
+| # | Ce qui a été relevé |
+|---|---|
+| 1 | Accueil affiché en 1,5 s au premier lancement comme au suivant |
+| 2 | Cinq cas dans leur tolérance : −1,09 %, −0,03 %, +0,01 %, −1,04 % et 0 %. Lancée dès l'ouverture, pendant la première compilation, la vérification dure 55 s |
+| 3 | Arrêt en 0,3 s, résultat précédent gardé |
+| 6 | 60 images/s en tournant, 59 avec le plan de coupe |
+| 7 | Équerre, 10 kg : 1,36 mm, 10,8 MPa, pic écarté de 16,2 MPa, 39,7 g |
+| 8 | 1,36 mm avec 10 kg, 2,72 mm avec 20 kg |
+| 11 | D'un cas à l'autre en 0,05 s au plus |
+| 13 | Question posée, puis arrêt et fermeture en 0,4 s |
+| 14 | Côté du plateau : 0,64 mm et 1,03 MPa près du mur, 2,25 mm et 0,63 MPa au bout (20 kg) |
+| 15 | Facteur écrit dans la légende, le plateau descend, la pièce reprend sa forme à l'étape Étude |
+| 17 | Aucun texte français en anglais, ni dans « À propos » ni à l'étape Calcul |
+
+Les contrôles 4, 5, 9, 10, 12 et 16 n'ont pas de valeur à relever.
+
+| Mesure | Résultat | Limite |
+|---|---|---|
+| Vérification complète, noyaux déjà compilés | 5,5 s | 2 min |
+| Équerre, 100 000 voxels, deux cas, du clic à l'affichage | 3,5 s | 30 s |
+| Plaque de 500 faces, 125 000 voxels, deux cas | 12,8 s | 30 s |
+| Mémoire, équerre à 1 034 000 voxels, deux cas | 1,6 Go, en 18 s | 4 Go |
+| Mémoire, plaque de 112 × 112 × 10 mm à 1 061 000 voxels, deux cas | 1,7 Go, en 28 s | 4 Go |
+| Réponse de l'API pendant un calcul (612 demandes) | 8 ms au pire | 200 ms |
+| Suite rapide du backend, 848 tests | 46 s | 60 s |
+
+- **Suite rapide** : lancée d'un seul bloc, elle prend 98 s, quand celle de `main` en prend 65 dans les mêmes conditions. Les 203 tests ajoutés font la différence. `python -m tests.fast` la lance en trois parts simultanées, sans rien retirer.
+- **Couverture** : `engine/` 94 %, `app/` 95 %. Une fois compilés, les noyaux Numba échappent à la mesure, et `engine/` tombe à 82 % : leurs tests ont été relancés sans compilation pour les compter.
+- **Autres contrôles** : 78 cas de référence, 27 tests lents, 772 tests de l'interface et 119 parcours Edge passent.
+- **Limites des features 002 et 003, toujours dépassées** : `plate_500` s'affiche en 7,0 s et son projet s'ouvre en 6,5 s, pour 5 s demandées. Cette feature n'y est pour rien : l'import seul, juste après un démarrage, prend 5,97 s sur `main` et 5,92 s ici (trois mesures alternées). À mesurer de nouveau quand le PC ne sera plus bridé.

@@ -151,9 +151,9 @@
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T045 Vérifier la couverture (`engine/` 85 %, `app/` 75 %), la durée des tests rapides (moins de 60 s), `ruff`, `mypy`, `eslint`, `check:api`, les tests de référence, les tests lents et tous les parcours Edge
-- [ ] T046 Mettre à jour la documentation : `README.md`, `CLAUDE.md` (racine, `backend/`, `frontend/`), `docs/etude-technique.md`
-- [ ] T047 Rejouer `quickstart.md` en entier et y noter les mesures
+- [X] T045 Vérifier la couverture (`engine/` 85 %, `app/` 75 %), la durée des tests rapides (moins de 60 s), `ruff`, `mypy`, `eslint`, `check:api`, les tests de référence, les tests lents et tous les parcours Edge
+- [X] T046 Mettre à jour la documentation : `README.md`, `CLAUDE.md` (racine, `backend/`, `frontend/`), `docs/etude-technique.md`
+- [X] T047 Rejouer `quickstart.md` en entier et y noter les mesures
 
 ---
 

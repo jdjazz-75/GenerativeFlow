@@ -102,9 +102,29 @@ Mesuré le 31 décembre 2026 dans l'application, avec la feature 004.
 
 Une zone conservée est un vrai solide, construit par le moteur à partir des triangles de la face. Le même sert au dessin, à la masse et aux contrôles ; les features 005 et 007 partiront de lui. Savoir si la pièce est assez tenue ne demande aucun calcul de structure : il suffit de regarder quels mouvements les fixations arrêtent. Les choix sont dans la [recherche de la feature 004](../specs/004-definition-etude/research.md).
 
+## Calcul et analyse statique
+
+Mesuré le 1er janvier 2027 dans l'application, avec la feature 005, PC bridé. « Équerre » est une pièce d'essai de 60 mm.
+
+| Mesure | Résultat |
+|---|---|
+| Vérification du moteur sur cinq cas connus | 5 s |
+| Flèche d'une poutre, comparée à la théorie | 1,1 % d'écart |
+| Contrainte dans une poutre, puis au bord d'un trou | 0,03 %, puis 1,0 % d'écart |
+| Équerre, 100 000 voxels, du clic aux couleurs | 2,4 s |
+| Pièce de 490 faces, 125 000 voxels, deux cas de charge | 12 à 16 s |
+| Équerre, puis grande plaque, à 1 million de voxels, deux cas | 18 s et 1,6 Go, puis 28 s et 1,7 Go |
+| Changer de cas ou de couleurs | 0,1 à 0,3 s |
+| Vue 3D pendant un calcul | 57 à 60 images/s |
+| Préparation du calcul au tout premier lancement, puis aux suivants | 32 s, puis 1,3 s |
+
+Le prototype comptait chaque voxel comme plein ou vide. Le moteur connaît la matière exacte de ceux que la surface traverse, et c'est ce qui rend le résultat juste dès quelques voxels d'épaisseur. À la fin de chaque calcul, il relit les forces dans les fixations et les compare aux efforts demandés : au-delà de 0,1 % d'écart, il annonce un échec au lieu d'un résultat.
+
+Une forme lui convient mal : une boîte creuse à parois minces demande 25 à 30 s par cas à 100 000 voxels, contre 2 s pour un bloc. C'est à surveiller dans la feature 006, qui répète ce calcul à chaque étape. Les choix sont dans la [recherche de la feature 005](../specs/005-analyse-statique/research.md).
+
 ## Durées de calcul à attendre
 
-Pièce de test, 2 cas de charge, 50 étapes, avec le prototype non optimisé :
+Pour l'optimisation de la feature 006, estimées avec le prototype non optimisé : pièce de test, 2 cas de charge, 50 étapes.
 
 | Qualité | Voxels | Taille de voxel | Durée | Origine du chiffre |
 |---|---|---|---|---|
@@ -115,6 +135,7 @@ Pièce de test, 2 cas de charge, 50 étapes, avec le prototype non optimisé :
 | Très fin | 1 000 000 | 0,8 mm | 15 à 25 min | extrapolée |
 
 La durée augmente en proportion du nombre de voxels et de cas de charge.
+Le moteur de la feature 005 est différent : ces durées sont à mesurer de nouveau dans la feature 006.
 Une piste d'accélération est prévue dans la feature 006 : commencer sur une grille grossière, puis affiner.
 
 ## Architecture
@@ -147,5 +168,6 @@ Moteur Python pur (engine/)
 ## Limites assumées
 
 - Calcul linéaire statique : pas de choc, de fatigue, de flambage, ni de tenue à la chaleur (le PLA se ramollit vers 60 °C).
-- La grille arrondit les surfaces en escalier pendant le calcul. La forme finale est lissée, mais les contraintes locales restent approchées.
+- Les contraintes locales restent approchées. Au bord d'un trou de 8 voxels, la valeur est 10 % trop faible ; à partir de 12 voxels, l'écart est de moins de 5 %. Tout près d'une fixation ou d'un effort, elle dépend surtout de la finesse, et l'application la dit peu fiable.
+- Deux parois séparées par moins d'un voxel peuvent être comptées comme collées.
 - Le calcul suppose de la matière pleine. Un remplissage de 15 % ne donnera pas la résistance affichée.

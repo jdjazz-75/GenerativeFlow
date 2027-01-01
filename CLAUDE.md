@@ -23,14 +23,14 @@ En cas de contradiction : constitution, puis spec de la feature, puis ce fichier
 ```text
 backend/
   app/        API FastAPI : api/, schemas/, services/, jobs/, core/ ; launcher/ (démarrage), tools/ (export OpenAPI)
-  engine/     moteur pur : geometry/, validation/ (contrôle de l'étude) ; puis fem/, topopt/
+  engine/     moteur pur : geometry/, validation/ (contrôle de l'étude), fem/ (calcul de structure) ; puis topopt/
   tests/      unit/, integration/, validation/ (cas de référence), fixtures/
 frontend/src/
   app/        disposition, étapes
-  features/   un dossier par domaine (system, jobs, preferences, model, projects, materials, study ; puis solve, result, export)
+  features/   un dossier par domaine (system, jobs, preferences, model, projects, materials, study, solve ; puis result, export)
   viewer/     vue 3D, sélection, plan de coupe
   components/ composants d'interface réutilisables
-  lib/        api/ (client et types générés), engine/ (état du moteur), model/ (pièce, sélection), project/, study/, material/, preferences/, format/
+  lib/        api/ (client et types générés), engine/ (état du moteur), model/ (pièce, sélection), project/, study/, analysis/, material/, preferences/, format/
   i18n/       fr.json, en.json
 frontend/e2e/ parcours Playwright dans Edge
 prototypes/   preuves de faisabilité, à lire mais jamais à importer
@@ -47,9 +47,9 @@ Sens des dépendances : `frontend → API → services → engine`. `engine/` n'
 .\start.bat                                                # application complète (port 8421, sinon 8422 à 8430)
 cd backend; .\.venv\Scripts\Activate.ps1                   # environnement Python
 uvicorn --factory app.main:create_app --reload --port 8421 # API seule (dans backend/)
-pytest -m "not slow"                                       # tests rapides
-pytest -m slow                                             # lancement réel et plantages (interface construite)
-pytest tests/validation                                    # cas de référence du moteur (à partir de la 005)
+python -m tests.fast                                       # tests rapides, en trois parts simultanées (dans backend/)
+pytest -m slow                                             # lancement réel, plantages (interface construite) et cas de référence
+pytest tests/validation                                    # cas de référence du moteur seuls
 ruff check . ; ruff format --check . ; mypy app engine     # qualité Python
 python tests\fixtures\make_parts.py DOSSIER                # écrire les pièces STEP d'essai (dans backend/)
 npm run dev                                                # dans frontend/ : port 5173, relaie /api vers 8421
@@ -85,7 +85,7 @@ Développement :
 - **Remplacer un fichier** : Windows refuse tant qu'un autre programme le lit (second lancement, antivirus). Passer par `write_atomically`, qui réessaie.
 - **Écrire dans les Documents** : l'accès contrôlé aux dossiers de Windows peut bloquer `python.exe`, avec « fichier introuvable » pour seule erreur. Lire le journal de Windows Defender (événement 1123), et choisir un autre emplacement dans les réglages.
 - **Copier un dossier dans un parcours e2e** : `cpSync` de Node 22.17 abîme les accents (`coupé` devient `coupÃ©`). Copier fichier par fichier vers un nom accentué.
-- **Couverture** : le code exécuté dans le processus de calcul n'est pas mesuré. Tester `engine/` directement.
+- **Couverture** : le code exécuté dans le processus de calcul n'est pas mesuré. Tester `engine/` directement. Les noyaux Numba ne le sont pas non plus une fois compilés : lancer leurs tests avec `NUMBA_DISABLE_JIT=1`.
 - **TypeScript** : rester en 5.9. `openapi-typescript` 7 et `typescript-eslint` 8 refusent la version 7.
 - **jsdom** : rester en 29. Les versions 30 et 31 refusent Node 22.17.
 
@@ -107,13 +107,21 @@ Opérations sur les solides (`manifold3d`), constatés dans la feature 004 :
 - **Python bloqué** : une opération peut durer 1,7 s, pendant laquelle rien d'autre ne tourne. Toujours dans un processus de travail, jamais dans celui de l'API.
 - **Épaisseur sous une face** : décaler la face entière donne un volume négatif sur un congé, et 12 % de trop sur une bille. Passer par `engine/geometry/layers.py`.
 - **Solides qui se touchent** : l'écart du maillage les fait se recouvrir un peu. Réduire l'un de 0,1 mm avant de les comparer.
+- **Lancer un rayon** : le garder aussi court que possible. À travers une plaque de 484 perçages, 20 000 rayons prennent 16 s ; arrêtés à la plus grande épaisseur utile, 0,5 s.
 
-Calcul, constatés dans les prototypes :
+Calcul, constatés dans la feature 005 :
 
-- **Fixations** : ressorts raides, pas d'élimination de degrés de liberté, sinon les petits perçages disparaissent des grilles grossières.
+- **Fixations** : ressorts raides répartis sur la face. Pas d'élimination de degrés de liberté, sinon les petits perçages disparaissent des grilles grossières. Pas de ressorts aux nœuds proches : 7 % d'écart sur une barre.
+- **Voxel traversé par la surface** : lui donner la raideur de la matière exacte qu'il contient. « Plein ou vide » se trompe jusqu'à 22 % sur la flèche d'une poutre, et « en proportion » jusqu'à 43 %.
+- **Simple précision** : l'arrondi d'une matrice 24 × 24 crée des efforts qui n'existent pas, et une plaque souple plie alors dans le mauvais sens. Écrire la raideur sur les 18 déformations du cube (`engine/fem/element.py`).
+- **Résidu** : il peut être parfait et le résultat faux. Comparer les réactions aux efforts après chaque calcul.
+- **Contrainte** : ne jamais la lire sur un appui. Au bord d'un trou de 8 voxels, elle est sous-estimée de 10 %.
+- **Boîte creuse à parois minces** : 84 itérations au lieu de 8, donc un calcul dix fois plus long.
+- **Numba** : la première exécution compile (plusieurs secondes). Ne pas la compter dans les mesures de durée. Un noyau qui reçoit un autre type de tableau est compilé de nouveau : le déclarer dans `engine/fem/warmup.py`.
+
+Forme finale et export, constatés dans les prototypes :
+
 - **Marching cubes** : passer de `[z, y, x]` à `(x, y, z)` retourne les triangles. Vérifier que le volume est positif.
-- **Voxelisation** : décaler légèrement les rayons, sinon ils passent pile sur les arêtes.
 - **Perçages** : un cylindre STEP peut être découpé en plusieurs faces.
 - **3MF** : utiliser `lib3mf`. L'export 3MF de trimesh demande `lxml`.
 - **STEP de sortie** : environ 2,5 Mo pour 1 000 facettes. Toujours simplifier avant.
-- **Numba** : la première exécution compile (plusieurs secondes). Ne pas la compter dans les mesures de durée.

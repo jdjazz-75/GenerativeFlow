@@ -1,5 +1,7 @@
 """The surface that carries the values: as fine as the cells, and still the one of the part."""
 
+from functools import lru_cache
+
 import build123d as bd
 import numpy as np
 import pytest
@@ -9,6 +11,12 @@ from engine.geometry.fine_surface import fine_surface
 from engine.geometry.part import weld
 
 PARTS = ["bracket", "drilled_block", "fillets", "split_holes", "clevis"]
+
+
+@pytest.fixture(scope="module")
+def surface_of(known_part):
+    """The surface of a known part. It is made once for all the tests, which only read it."""
+    return lru_cache(maxsize=None)(lambda name, step=0.6: fine_surface(known_part(name), step))
 
 
 def open_sides(points, triangles) -> int:
@@ -32,9 +40,8 @@ def area(points, triangles) -> float:
 
 @pytest.mark.parametrize("step", [0.6, 2.5])
 @pytest.mark.parametrize("name", PARTS)
-def test_it_stays_closed_and_keeps_the_shape_of_the_part(known_part, name, step):
-    part = known_part(name)
-    surface = fine_surface(part, step)
+def test_it_stays_closed_and_keeps_the_shape_of_the_part(known_part, surface_of, name, step):
+    part, surface = known_part(name), surface_of(name, step)
     assert open_sides(surface.points, surface.triangles) == 0
     assert volume(surface.points, surface.triangles) == pytest.approx(part.volume_mm3, rel=2e-3)
     assert area(surface.points, surface.triangles) == pytest.approx(
@@ -43,9 +50,9 @@ def test_it_stays_closed_and_keeps_the_shape_of_the_part(known_part, name, step)
 
 
 @pytest.mark.parametrize("name", PARTS)
-def test_it_is_as_fine_as_the_cells_without_needles_by_the_thousand(known_part, name):
+def test_it_is_as_fine_as_the_cells_without_needles_by_the_thousand(known_part, surface_of, name):
     part, step = known_part(name), 0.6
-    surface = fine_surface(part, step)
+    surface = surface_of(name, step)
     corners = surface.points[surface.triangles]
     assert np.linalg.norm(corners - np.roll(corners, -1, axis=1), axis=2).max() < 2 * step
     useful = 2 * sum(face.area_mm2 for face in part.faces) / step**2
@@ -53,8 +60,8 @@ def test_it_is_as_fine_as_the_cells_without_needles_by_the_thousand(known_part, 
 
 
 @pytest.mark.parametrize("name", PARTS)
-def test_normals_look_outwards(known_part, name):
-    surface = fine_surface(known_part(name), 0.6)
+def test_normals_look_outwards(surface_of, name):
+    surface = surface_of(name)
     a, b, c = surface.points[surface.triangles].swapaxes(0, 1)
     across = np.cross(b - a, c - a)
     sides = np.einsum("tcx,tx->tc", surface.normals[surface.triangles], across)
@@ -62,10 +69,9 @@ def test_normals_look_outwards(known_part, name):
     np.testing.assert_allclose(np.linalg.norm(surface.normals, axis=1), 1)
 
 
-def test_a_cylinder_keeps_its_radius_and_the_normals_of_its_axis(known_part):
-    part = known_part("bracket")
+def test_a_cylinder_keeps_its_radius_and_the_normals_of_its_axis(known_part, surface_of):
+    part, surface = known_part("bracket"), surface_of("bracket")
     hole = part.holes[0]
-    surface = fine_surface(part, 0.6)
     axis, center = np.array(hole.axis), np.array(hole.center) - part.origin
     spokes = surface.points - center
     spokes -= np.outer(spokes @ axis, axis)
@@ -75,9 +81,9 @@ def test_a_cylinder_keeps_its_radius_and_the_normals_of_its_axis(known_part):
     np.testing.assert_allclose(surface.normals[is_inside], towards_axis, atol=0.02)
 
 
-def test_edges_are_cut_at_the_points_of_the_surface(known_part):
+def test_edges_are_cut_at_the_points_of_the_surface(surface_of):
     """Otherwise they would leave it once deformed."""
-    surface = fine_surface(known_part("bracket"), 0.6)
+    surface = surface_of("bracket")
     places = {tuple(point) for point in surface.points}
     assert all(tuple(point) in places for point in surface.edges)
     segments = surface.edges.reshape(-1, 2, 3)
