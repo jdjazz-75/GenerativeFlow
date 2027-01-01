@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { House } from "lucide-react";
 import { memo, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { Group, PerspectiveCamera } from "three";
+import type { Group, PerspectiveCamera, Ray } from "three";
 
 import { IconButton } from "@/components/Button";
 
@@ -39,6 +39,8 @@ export interface Overlay {
   values?: ShownValues | null;
   /** Its faces can neither be hovered nor chosen, and the selection is not drawn. */
   isInert?: boolean;
+  /** For a tool that aims at a point of an inert part. The line of sight is in the coordinates of the file. */
+  onAim?: ((sight: Ray) => void) | undefined;
   /** Drawn with it, in the coordinates of the file. */
   scene: ReactNode;
 }
@@ -54,8 +56,9 @@ export function Viewer({ overlay = null }: { overlay?: Overlay | null }) {
   const shownOverlay = overlay?.contentId === part?.id ? overlay : null;
   const onMissed = (event: MouseEvent) => {
     // Also called for the right button. With Ctrl, the user aims at something to add.
-    const isPlainClick = event.type === "click" && !event.ctrlKey;
-    if (isPlainClick && isPicking() && !part?.isChoice && !shownOverlay?.isInert) usePick.getState().clear();
+    if (event.type !== "click" || event.ctrlKey || !isPicking()) return;
+    if (shownOverlay?.onAim && controller) shownOverlay.onAim(controller.rayThrough(event.clientX, event.clientY));
+    else if (!part?.isChoice && !shownOverlay?.isInert) usePick.getState().clear();
   };
 
   if (!available) {
@@ -72,6 +75,7 @@ export function Viewer({ overlay = null }: { overlay?: Overlay | null }) {
       data-mode={mode}
       data-part={part?.id}
       data-colored={Boolean(shownOverlay?.values)}
+      data-aiming={Boolean(shownOverlay?.onAim)}
       className="viewer relative h-full overflow-hidden"
     >
       {/* By default, the view waits until the edge of a panel stops moving before it follows. */}

@@ -779,6 +779,16 @@
       "compression": "Squeezed (compression)",
       "beyond": "Beyond the scale: up to {{value}}, near a support or a load. Unreliable."
     },
+    "probe": {
+      "tool": "Probe",
+      "tool_hint": "Click a point of the part to read its three values",
+      "blocked": "The part must be analysed first.",
+      "hint": "Click a point of the part to read its values. Esc to finish.",
+      "title": "Probed point",
+      "stress": "Stress",
+      "neither": "Neither stretched nor squeezed",
+      "unreliable": "Unreliable stress: less than 2 voxels from a fixed or loaded face."
+    },
     "marks": {
       "maximum": "Max. {{value}}",
       "tension": "Max. tension {{value}}",

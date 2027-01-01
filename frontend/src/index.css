@@ -117,3 +117,7 @@ body {
 .viewer[data-mode="zoom"] canvas {
   cursor: zoom-in;
 }
+
+.viewer[data-mode="select"][data-aiming="true"] canvas {
+  cursor: crosshair;
+}

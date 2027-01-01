@@ -36,7 +36,7 @@ Les autres commandes sont celles de la [feature 001](../001-socle-application/qu
 | 11 | Ajouter un cas latéral, relancer, passer de l'un à l'autre | Sans attente | FR-022, SC-010 |
 | 12 | Fermer et rouvrir le projet | Analyse retrouvée | FR-033, SC-011 |
 | 13 | Fermer le projet pendant un calcul | Confirmation, puis annulation | FR-015 |
-| 14 | Sonder le haut d'une paroi, près puis loin de la fixation | La contrainte baisse, « peu fiable » au bord | US3 |
+| 14 | Sonder le côté du plateau, près puis loin du mur, puis le bord d'un perçage fixé | La contrainte baisse et le déplacement monte. « Peu fiable » au bord du perçage, et partout sur la face chargée | US3, FR-025, FR-026 |
 | 15 | Déformée, facteur, animation, puis étape Étude | L'équerre plie dans le sens de l'effort, puis reprend sa forme | US4 |
 | 16 | Plaque à nervure mince, qualité Aperçu | Avertissement, et la qualité proposée le fait disparaître | US5 |
 | 17 | Passer en anglais et en thème sombre, refaire 2 et 7 | Aucun texte français, couleurs lisibles | FR-036 |
@@ -102,3 +102,17 @@ Même PC, noyaux déjà compilés. Du clic aux couleurs :
 - **Légende de la traction et de la compression** : un dégradé de plus de huit couleurs bloquait l'écran 0,25 à 0,43 s à sa première apparition, le temps qu'Edge prépare un programme graphique. Il est dessiné en deux moitiés.
 - **Suite rapide** : 802 tests en 109 s, le PC étant très bridé ce jour-là. Dans les mêmes conditions, les 738 tests de la user story 1 prennent 158 s. À mesurer de nouveau à pleine vitesse, la limite étant de 60 s.
 - **Limites des features 002 et 003** : même constat que pour la user story 1. `plate_200` s'affiche en 5,5 s, `plate_500` en 6,5 s, et son projet s'ouvre en 6,6 s, pour 5 s demandées. Le noyau CAO met à lui seul 3,0 s à se charger ; l'analyse y ajoute 0,02 s.
+
+## Résultats (user story 3, 01/01/2027)
+
+Même PC, toujours bridé.
+
+| Mesure | Résultat |
+|---|---|
+| Du clic à l'étiquette, plaque de 500 faces | 0,11 s au premier clic, puis 0,03 à 0,04 s |
+| Chercher le point parmi 500 000, puis 2 millions de triangles | 26 ms, puis 100 ms |
+
+- **Point visible jugé caché** : dans un perçage de 3 mm, l'étiquette était parfois pâle alors que le point venait d'être cliqué. Le contrôle partait de 0,25 mm hors de la matière, ce qui suffit à passer sous le bord du trou. Il essaie maintenant aussi le long du regard : aucune erreur sur 60 clics dans des perçages. Quand le point passe vraiment derrière la pièce, son repère pâlit et son texte reste lisible.
+- **Face chargée** : toute une face qui reçoit un effort est dans la bande de 2 voxels, donc peu fiable partout. L'étiquette en donne la raison.
+- **Suite rapide** : 802 tests en 94 s, toujours PC bridé.
+- **Limites des features 002 et 003** : `plate_200` s'affiche en 4,4 s. `plate_500` en 6,5 s et son projet en 6,5 s, pour 5 s demandées, comme à la user story 2.

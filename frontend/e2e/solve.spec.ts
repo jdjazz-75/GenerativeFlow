@@ -263,6 +263,78 @@ test("a computation that dies is a failure, and keeps the previous results", asy
   expect(storedAnalyses(app)).toHaveLength(1);
 });
 
+test("the probe gives the values at a point, whatever the load case, until Escape", async ({ app, start, parts }) => {
+  test.setTimeout(90_000);
+  await openReady(app, start, parts("bracket.step"));
+  await button(start, "Cas de charge").click();
+  await start.keyboard.press("Enter");
+  await button(start, "Effort").click();
+  await clickAt(start, END);
+  await start.keyboard.type("50");
+  await start.keyboard.press("Enter");
+  await button(start, "Cas 1").click();
+  await ready(start);
+  await openStep(start, "Calcul");
+  await expect(button(start, "Sonde")).toHaveAttribute("aria-disabled", "true");
+  await analyse(start).click();
+  await colored(start);
+
+  const label = panel(start, "Point sondé");
+  const valueOf = async (name: string) => {
+    const text = await label.getByText(name, { exact: true }).locator("xpath=following-sibling::*").innerText();
+    return Number.parseFloat(text.replace(",", "."));
+  };
+  const readAt = async (point: Point) => {
+    await clickAt(start, point);
+    await expect(label).toBeVisible();
+    await start.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    return { displacement: await valueOf("Déplacement"), stress: await valueOf("Contrainte") };
+  };
+
+  await clickAt(start, [30, 0, 8]);
+  await expect(label).toHaveCount(0);
+  await button(start, "Sonde").click();
+  await expect(start.getByText(/^Cliquez un point de la pièce/)).toBeVisible();
+
+  // Along the top of the plate: the further from the wall, the more it moves and the less it works.
+  const near = await readAt([12, 0, 8]);
+  await expect(label).toContainText("Étirée (traction)");
+  const middle = await readAt([32, 0, 8]);
+  const end = await readAt([57, 0, 8]);
+  expect(middle.displacement).toBeGreaterThan(near.displacement);
+  expect(end.displacement).toBeGreaterThan(middle.displacement);
+  expect(middle.stress).toBeLessThan(near.stress);
+  expect(end.stress).toBeLessThan(middle.stress);
+
+  // The same point in the other case, where the end of the plate is pushed instead of its top.
+  await choose(start, "Cas 2");
+  await expect.poll(() => valueOf("Déplacement")).not.toBe(end.displacement);
+  await choose(start, "Cas 1");
+  await expect.poll(() => valueOf("Déplacement")).toBe(end.displacement);
+
+  await readAt([8, 12, 32]); // at the edge of a hole that is held
+  await expect(label).toContainText("Contrainte peu fiable");
+  await readAt([8, 0, 22]);
+  await expect(label).not.toContainText("peu fiable");
+
+  await start.keyboard.press("Escape");
+  await expect(label).toHaveCount(0);
+
+  // The front half is hidden: a click there falls on the matter that was cut. The other half still answers.
+  await button(start, "Plan de coupe").click();
+  await choose(start, "Y");
+  await clickAt(start, [30, -20, 4]);
+  await expect(start.getByText(/^Cliquez un point de la pièce/)).toBeVisible();
+  await expect(label).toHaveCount(0);
+  await readAt([30, 12, 8]);
+
+  await start.keyboard.press("Escape");
+  await start.keyboard.press("Escape");
+  await expect(button(start, "Sonde")).toHaveAttribute("aria-pressed", "false");
+  await clickAt(start, [30, 12, 8]);
+  await expect(label).toHaveCount(0);
+});
+
 test("a part of 500 faces with two load cases is analysed in less than 30 s, in a view that stays fluid", { tag: "@alone" }, async ({
   app,
   start,

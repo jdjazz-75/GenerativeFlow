@@ -779,6 +779,16 @@
       "compression": "Comprimée (compression)",
       "beyond": "Au-delà de l'échelle : jusqu'à {{value}}, près d'une fixation ou d'un effort. Peu fiable."
     },
+    "probe": {
+      "tool": "Sonde",
+      "tool_hint": "Cliquez un point de la pièce pour y lire les trois valeurs",
+      "blocked": "Il faut d'abord analyser la pièce.",
+      "hint": "Cliquez un point de la pièce pour lire ses valeurs. Échap pour finir.",
+      "title": "Point sondé",
+      "stress": "Contrainte",
+      "neither": "Ni étirée ni comprimée",
+      "unreliable": "Contrainte peu fiable : à moins de 2 voxels d'une face fixée ou chargée."
+    },
     "marks": {
       "maximum": "Max. {{value}}",
       "tension": "Traction max. {{value}}",

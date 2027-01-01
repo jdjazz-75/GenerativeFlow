@@ -31,6 +31,7 @@
 - Action qui ferait perdre un calcul (fermer, importer, changer l'unité) : `mayInterrupt` de `lib/engine/interruption` pose la question, annule et attend la fin. Le bouton utilise alors `useImportBlock({ canInterrupt: true })`, et reste actif pendant une analyse.
 - Étape Calcul : `useShownAnalysis` de `lib/analysis` dit quelle analyse montrer, pour quel cas, et si elle est périmée. Cela se déduit de l'étude en cours (`isOutdated`), et n'est jamais enregistré. Un nouveau champ de l'étude doit être ajouté, ou non, à cette comparaison.
 - Valeur calculée : `formatResult` (trois chiffres significatifs), jamais un nombre fixe de décimales.
+- Point sondé : `lib/analysis/probe` garde un endroit de la pièce, relatif à l'origine de son maillage, et non un triangle : il survit à une nouvelle analyse. `useProbe` y lit les valeurs du cas affiché.
 - `Ctrl + Z` hors d'un champ : Edge y annule la dernière frappe de la page. `UndoButtons` l'en empêche.
 
 ## Vue 3D
@@ -53,6 +54,8 @@
 - Question sur la forme de la pièce (« cette direction est-elle libre ? ») : `viewer/probe`, qui interroge la surface montrée.
 - Couleur d'une face sous un dessin transparent : `PartView` redessine par-dessus les faces teintées, survolées ou choisies (`PartGeometry.copyOf`).
 - Pièce colorée par valeur : `overlay.values` de `Viewer`, dessinée par `ValueSurface` à la place de la pièce. Les couleurs viennent de `viewer/colorScale`, et la légende utilise les mêmes. `isInert` : la souris ne désigne plus de face.
+- Outil qui vise un point d'une pièce inerte : `overlay.onAim` de `Viewer` reçoit la ligne du regard, dans le repère du fichier. Avec un plan de coupe, n'en garder que `keptStretch`.
+- Marque et texte sur la surface colorée : `SurfaceMark` de `features/solve`. Il passe de l'autre côté au bord de la vue, pâlit derrière la pièce (`isInSight` de `viewer/probe`) et disparaît avec la partie coupée.
 - Textes en 3D : `textTexture`, `Label`, ou `Html` de drei pour ce qu'un lecteur d'écran doit lire. Le `Text` de drei télécharge une police, or l'application est hors ligne.
 - Cube de vue : forme et zones dans `cubeShape.ts`, aspect dans `CubeMaterial.tsx`. Les deux partagent la même formule.
 - Libérer géométries et matériaux quand un modèle est remplacé.

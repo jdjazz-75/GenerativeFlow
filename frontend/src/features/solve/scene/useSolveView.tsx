@@ -13,7 +13,9 @@ import { ValueGeometry } from "@/viewer/valueGeometry";
 import type { Overlay } from "@/viewer/Viewer";
 
 import type { LegendContent } from "../Legend";
-import { ExtremeMark } from "./ExtremeMark";
+import { ProbeLabel } from "../ProbeLabel";
+import { SurfaceMark } from "./SurfaceMark";
+import { useProbe } from "./useProbe";
 
 interface SolveView {
   /** Null outside the step of the computation. */
@@ -42,6 +44,7 @@ export function useSolveView(part: Part | null): SolveView {
     const shownValues = valuesOf(field, values);
     const scale = scaleOf(field, result);
     return {
+      result,
       values: shownValues,
       scale,
       beyond: beyondScale(shownValues, scale),
@@ -53,6 +56,7 @@ export function useSolveView(part: Part | null): SolveView {
     };
   }, [surface, caseIndex, result, field]);
 
+  const { onAim, reading } = useProbe(part, shown, surface);
   const loadCase = shown?.analysis.study.load_cases[shown.caseIndex];
   const name = loadCase && shown.analysis.cases.length > 1 ? caseName(t, loadCase) : null;
   const overlay = useMemo((): Overlay | null => {
@@ -60,21 +64,33 @@ export function useSolveView(part: Part | null): SolveView {
     const plain = { contentId: part.id, isInert: true, scene: null };
     if (!content || !geometry) return plain;
     const radius = Math.hypot(...part.size_mm) / 2;
+    const inFile = ([x, y, z]: Vector): Vector => [x + part.origin_mm[0], y + part.origin_mm[1], z + part.origin_mm[2]];
     return {
       ...plain,
+      onAim,
       values: { geometry, values: content.values, scale: field === "pull" ? "signed" : "level", ...content.scale },
-      scene: content.places.map(({ extreme, at, outwards }) => (
-        <ExtremeMark
-          key={extreme.kind}
-          partId={part.id}
-          radius={radius}
-          at={[at[0] + part.origin_mm[0], at[1] + part.origin_mm[1], at[2] + part.origin_mm[2]]}
-          outwards={outwards}
-          text={<ExtremeText field={field} extreme={extreme} />}
-        />
-      )),
+      scene: (
+        <>
+          {content.places.map(({ extreme, at, outwards }) => (
+            <SurfaceMark key={extreme.kind} partId={part.id} radius={radius} at={inFile(at)} outwards={outwards}>
+              <ExtremeText field={field} extreme={extreme} />
+            </SurfaceMark>
+          ))}
+          {reading && (
+            <SurfaceMark
+              partId={part.id}
+              radius={radius}
+              at={inFile(reading.place.at)}
+              outwards={reading.place.outwards}
+              isChosen
+            >
+              <ProbeLabel values={reading.values} result={content.result} />
+            </SurfaceMark>
+          )}
+        </>
+      ),
     };
-  }, [part, content, geometry, field]);
+  }, [part, content, geometry, field, onAim, reading]);
   if (!overlay) return NOTHING;
   const { scale, beyond } = content ?? {};
   const isOutdated = shown?.isOutdated ?? false;

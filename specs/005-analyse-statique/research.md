@@ -234,3 +234,15 @@ Le tout est écrit dans un fichier binaire du projet, `analyses/<identifiant>/su
 **Décision** : des points répartis sur la surface lancent chacun un rayon vers l'intérieur, avec `manifold3d`, dans le processus de contrôle de l'étude. La distance jusqu'à l'autre face est l'épaisseur. Elle ne dépend pas de la qualité : une seule mesure par pièce.
 
 **Écarté** : compter les voxels (il faudrait refaire la grille à chaque qualité).
+
+## R16. Sonde (user story 3)
+
+**Décision** : tout se lit dans la page, sans rien demander au serveur. Au clic, le rayon du regard est essayé sur chaque triangle de la surface, et les valeurs des trois coins sont mélangées selon la place du point dans le triangle.
+
+- **Pas d'arbre de recherche** : un clic demande un seul rayon. L'essayer partout prend 26 ms pour 500 000 triangles, et 100 ms pour 2 millions, PC bridé. L'arbre de la vue 3D ne sert pas : il est fait sur les triangles d'origine, qui n'ont pas de valeurs.
+- **Le point appartient à la pièce**, pas à l'analyse : on garde sa position et le côté extérieur. Après une nouvelle analyse, dont les triangles diffèrent, il est cherché à moins d'un voxel, sur une face tournée du même côté. Une paroi mince ne fait donc pas passer le point sur l'autre face.
+- **Plan de coupe** : seule la partie gardée du rayon compte. Si le rayon arrive sur le dos d'une face, il est entré par la matière coupée, où aucune valeur n'est connue : rien n'est sondé.
+- **Peu fiable** : il suffit qu'un des trois coins du triangle soit dans la bande de 2 voxels. Une face entièrement chargée est donc peu fiable partout, et l'étiquette en donne la raison.
+- **Près de zéro** : en dessous d'un dix-millième du maximum, l'étiquette écrit 0, et « ni étirée ni comprimée ». Un reste de calcul n'a pas de sens, ni de signe.
+
+**Écarté** : lire la valeur au sommet le plus proche, qui saute d'un voxel à l'autre ; une requête au serveur, inutile puisque tout est déjà là.

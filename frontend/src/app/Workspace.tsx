@@ -7,6 +7,7 @@ import { SelectionMenu } from "@/features/model/SelectionMenu";
 import { UnitNotice } from "@/features/model/UnitNotice";
 import { ActionNotice } from "@/features/projects/ActionNotice";
 import { Legend } from "@/features/solve/Legend";
+import { ProbeHint } from "@/features/solve/ProbeHint";
 import { useSolveView } from "@/features/solve/scene/useSolveView";
 import { useStudyDrawing } from "@/features/study/scene/useStudyDrawing";
 import { useStudyActions } from "@/features/study/useStudyActions";
@@ -41,6 +42,7 @@ export function Workspace({ step, onLocation }: WorkspaceProps) {
           <ActionNotice />
           <ImportNotice onLocation={onLocation} />
           <UnitNotice />
+          {solved.legend && part && <ProbeHint partId={part.id} />}
         </div>
         {solved.legend && <Legend {...solved.legend} />}
         {part && (step === "study" ? <StudyMenu part={part} /> : <SelectionMenu part={part} />)}

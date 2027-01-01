@@ -133,11 +133,11 @@ backend/
     │                               test_stress, test_walls, test_surface_file, test_fine_surface
     └── integration/                test_verification, test_analyses, test_worker_warmup
 frontend/src/
-├── lib/analysis/                   fichier de surface, champs, échelle, analyse périmée, qualité, état affiché
+├── lib/analysis/                   fichier de surface, champs, échelle, sonde (`probe`), analyse périmée, qualité, état affiché
 ├── features/system/Verification.tsx   section du panneau « À propos »
 ├── lib/engine/interruption.ts      demander avant de perdre un calcul ; `features/jobs/InterruptNotice.tsx` l'affiche
 ├── features/solve/                 panneau de l'étape Calcul, légende, sonde, déformée, qualité, scène 3D
-└── viewer/                         pièce colorée par valeur (`ValueSurface`), `colorScale`, coupe hachurée (`hatch`)
+└── viewer/                         pièce colorée par valeur (`ValueSurface`), `colorScale`, coupe hachurée (`hatch`), clic d'un outil (`onAim`)
 frontend/e2e/                       verification.spec.ts, solve.spec.ts
 ```
 

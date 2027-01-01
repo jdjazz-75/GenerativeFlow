@@ -114,8 +114,8 @@
 
 **Independent Test**: contrôle 14 de `quickstart.md`.
 
-- [ ] T037 [P] [US3] Tests Vitest dans `frontend/src/lib/analysis/probe.test.ts` (valeurs interpolées dans un triangle, bord peu fiable, point du côté masqué par la coupe) et `frontend/src/features/solve/ProbeLabel.test.tsx` (sens en toutes lettres, changement de cas, Échap) ; compléter `frontend/e2e/solve.spec.ts`
-- [ ] T038 [US3] Créer `frontend/src/lib/analysis/probe.ts` et `frontend/src/features/solve/ProbeLabel.tsx`, bouton de la sonde dans le ruban ; captures d'écran
+- [X] T037 [P] [US3] Tests Vitest dans `frontend/src/lib/analysis/probe.test.ts` (valeurs interpolées dans un triangle, bord peu fiable, point du côté masqué par la coupe) et `frontend/src/features/solve/ProbeLabel.test.tsx` (sens en toutes lettres, changement de cas, Échap) ; compléter `frontend/e2e/solve.spec.ts`
+- [X] T038 [US3] Créer `frontend/src/lib/analysis/probe.ts` et `frontend/src/features/solve/ProbeLabel.tsx`, bouton de la sonde dans le ruban ; captures d'écran
 
 **Checkpoint**: tout point de la pièce se lit. Arrêt pour essai.
 

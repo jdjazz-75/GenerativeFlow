@@ -94,7 +94,7 @@ export function useClippingPlane(contentId: string, radius: number) {
 }
 
 /** Distances along a ray where it is on the kept side, or null when it never is. */
-function keptStretch(ray: Ray, plane: Plane, near: number, far: number): [number, number] | null {
+export function keptStretch(ray: Ray, plane: Plane, near: number, far: number): [number, number] | null {
   const distance = plane.distanceToPoint(ray.origin);
   const approach = plane.normal.dot(ray.direction);
   if (approach === 0) return distance >= 0 ? [near, far] : null;
