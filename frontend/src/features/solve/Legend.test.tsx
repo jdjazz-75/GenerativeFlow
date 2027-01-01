@@ -10,6 +10,7 @@ const stress: LegendContent = {
   scale: { low: 0, high: 12.3456 },
   beyond: { low: null, high: null },
   caseName: null,
+  factor: null,
   isOutdated: false,
 };
 const show = (changes: Partial<LegendContent> = {}) => render(<Legend {...stress} {...changes} />);

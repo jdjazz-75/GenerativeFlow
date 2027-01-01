@@ -127,8 +127,8 @@
 
 **Independent Test**: contrôle 15 de `quickstart.md`.
 
-- [ ] T039 [P] [US4] Tests Vitest dans `frontend/src/lib/analysis/deformation.test.ts` (facteur de départ lisible pour une pièce raide, souple ou immobile, bornes) et `frontend/src/features/solve/DeformationField.test.tsx` (facteur écrit, animation arrêtée par défaut et au changement d'étape) ; compléter `frontend/e2e/solve.spec.ts`
-- [ ] T040 [US4] Créer `frontend/src/lib/analysis/deformation.ts` et `frontend/src/features/solve/DeformationField.tsx` ; déformer pièce, arêtes, coupe, marque du maximum et sonde ensemble dans `frontend/src/viewer/` ; captures d'écran ; mesurer 30 images/s pendant l'animation
+- [X] T039 [P] [US4] Tests Vitest dans `frontend/src/lib/analysis/deformation.test.ts` (facteur de départ lisible pour une pièce raide, souple ou immobile, bornes) et `frontend/src/features/solve/DeformationField.test.tsx` (facteur écrit, animation arrêtée par défaut et au changement d'étape) ; compléter `frontend/e2e/solve.spec.ts`
+- [X] T040 [US4] Créer `frontend/src/lib/analysis/deformation.ts` et `frontend/src/features/solve/DeformationField.tsx` ; déformer pièce, arêtes, coupe, marque du maximum et sonde ensemble dans `frontend/src/viewer/` ; captures d'écran ; mesurer 30 images/s pendant l'animation
 
 **Checkpoint**: on voit la pièce plier. Arrêt pour essai.
 

@@ -246,3 +246,25 @@ Le tout est écrit dans un fichier binaire du projet, `analyses/<identifiant>/su
 - **Près de zéro** : en dessous d'un dix-millième du maximum, l'étiquette écrit 0, et « ni étirée ni comprimée ». Un reste de calcul n'a pas de sens, ni de signe.
 
 **Écarté** : lire la valeur au sommet le plus proche, qui saute d'un voxel à l'autre ; une requête au serveur, inutile puisque tout est déjà là.
+
+## R17. Déformée (user story 4)
+
+**Décision** : la carte graphique ajoute à chaque point son déplacement, multiplié par un seul nombre. Le déplacement des points et des arêtes est déjà dans le fichier de résultats : rien n'est demandé au moteur. Animer la pièce ne change que ce nombre, même avec un demi-million de triangles.
+
+Pièce, arêtes et coupe lisent ce même nombre (`ValueGeometry.bend`). Le maximum et la sonde le suivent aussi, et un clic de la sonde cherche le point sur la pièce telle qu'elle est dessinée.
+
+**Facteur choisi d'office** : le plus grand mouvement est dessiné à environ 10 % de la plus grande dimension de la pièce, et le facteur n'a qu'un chiffre non nul (4, 20, 3000).
+
+| Pièce | Facteur de départ | Réglage |
+|---|---|---|
+| Raide (moins de 10 % de mouvement réel) | Environ 10 % de la pièce | De 1 à 5 fois ce facteur |
+| Souple (de 10 à 50 %) | 1 : la déformation réelle se voit déjà | Autour de 1 |
+| Beaucoup trop souple (plus de 50 %) | Moins de 1, sinon la pièce sortirait de la vue | Jusqu'à 1 |
+| Immobile | Aucun : l'application le dit | |
+
+- **1 est toujours dans le réglage** : c'est la déformation réelle (FR-027).
+- **Le facteur d'office suit le cas de charge**, pour que chacun se voie. Dès que l'utilisateur en choisit un, il vaut pour tous les cas : il peut alors les comparer à la même échelle.
+- **Le facteur est écrit dans la légende**, pas seulement dans le panneau, qui peut être replié. Une capture d'écran ne trompe donc pas.
+- **Animation** : deux secondes aller et retour. Elle part de la forme déformée, et s'arrête avec l'étape (FR-028).
+
+**Écarté** : les cibles de déformation de three.js (« morph targets »), qui recopient toute la pièce à chaque changement de cas ; recalculer les points dans la page à chaque image, trop lent ; tourner aussi les normales, alors que l'ombrage ne joue que sur 20 % de la clarté.

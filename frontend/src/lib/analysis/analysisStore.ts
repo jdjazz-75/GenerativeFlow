@@ -12,6 +12,14 @@ interface Probe {
   place: Place | null;
 }
 
+/** One part is drawn bent, as the load case bends it. */
+interface Deformation {
+  partId: string;
+  /** Null as long as the user has not chosen one: it then follows the load case. */
+  factor: number | null;
+  isMoving: boolean;
+}
+
 interface AnalysisState {
   /** What the part is coloured with. */
   field: Field;
@@ -22,6 +30,11 @@ interface AnalysisState {
   read: (place: Place | null) => void;
   /** One step at a time: forget the point, then leave the probe. */
   stepBack: () => void;
+  deformation: Deformation | null;
+  toggleDeformation: (partId: string) => void;
+  amplify: (factor: number) => void;
+  /** Back and forth, between the original shape and the bent one. */
+  animate: (isMoving: boolean) => void;
   /** The request is on its way: its job does not exist yet. */
   isStarting: boolean;
   /** Why the last request did not even start. */
@@ -37,6 +50,13 @@ export const useAnalysisStore = create<AnalysisState>()((set, get) => ({
   toggleProbe: (partId) => set(({ probe }) => ({ probe: probe?.partId === partId ? null : { partId, place: null } })),
   read: (place) => set(({ probe }) => ({ probe: probe && { ...probe, place } })),
   stepBack: () => set(({ probe }) => ({ probe: probe?.place ? { ...probe, place: null } : null })),
+  deformation: null,
+  toggleDeformation: (partId) =>
+    set(({ deformation }) => ({
+      deformation: deformation?.partId === partId ? null : { partId, factor: null, isMoving: false },
+    })),
+  amplify: (factor) => set(({ deformation }) => ({ deformation: deformation && { ...deformation, factor } })),
+  animate: (isMoving) => set(({ deformation }) => ({ deformation: deformation && { ...deformation, isMoving } })),
   isStarting: false,
   refusal: null,
   start: async (request) => {

@@ -15,6 +15,7 @@ import { useStudy } from "@/lib/study/model";
 import { caseName } from "@/lib/study/names";
 import { useStudyStore } from "@/lib/study/studyStore";
 
+import { DeformationField } from "./DeformationField";
 import { Remark } from "./Remark";
 import { Results } from "./Results";
 import { useLaunch } from "./useLaunch";
@@ -33,6 +34,7 @@ export function SolvePanel({ part }: { part: Part }) {
           <Section title={t("solve.field")}>
             <FieldChoice analysisId={shown.analysis.id} />
           </Section>
+          <DeformationField part={part} shown={shown} />
           <Section title={t("solve.results.title")}>
             <CaseChoice shown={shown} />
             <Results part={part} shown={shown} />

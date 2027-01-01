@@ -30,15 +30,18 @@ const giveAim = (onAim: Aim) => {
   aim = onAim;
 };
 
+/** How much the part is bent in the view. */
+const bend = { value: 0 };
+
 /** The label as the 3D view shows it, without the view. */
 function Probed() {
   const shown = useShownAnalysis();
   const { data: surface } = useSurface(shown ? shown.analysis.id : null);
-  const { onAim, reading } = useProbe(part, shown, surface);
+  const { onAim, reading } = useProbe(part, shown, surface, bend);
   useLayoutEffect(() => giveAim(onAim), [onAim]);
   return (
     <>
-      <SolveTools part={part} />
+      <SolveTools part={part} onToolOpened={() => undefined} />
       <ProbeHint partId={part.id} />
       {shown && reading && <ProbeLabel values={reading.values} result={shown.result} />}
     </>
@@ -76,6 +79,7 @@ beforeEach(() => {
   vi.spyOn(api, "loadSurface").mockResolvedValue(sharedSurface());
   useAnalysisStore.setState(useAnalysisStore.getInitialState(), true);
   useSection.setState(useSection.getInitialState());
+  bend.value = 0;
 });
 afterEach(() => i18next.changeLanguage("fr"));
 
@@ -96,6 +100,15 @@ describe("the probe", () => {
     expect(tool()).toHaveAttribute("aria-pressed", "true");
     expect(hint()).toBeVisible();
     expect(label()).not.toBeInTheDocument();
+  });
+
+  it("reads the part where it is drawn when it is bent", async () => {
+    await start();
+    clickAt(-20, 5);
+    expect(label()).not.toBeInTheDocument();
+    bend.value = -100; // the corner along Y comes to -25 mm along X, and the three others stay on the other side
+    clickAt(-20, 8);
+    expect(label()).toHaveTextContent("Déplacement0,2 mm");
   });
 
   it("gives the three values where the user clicks, and the way the matter works in full", async () => {

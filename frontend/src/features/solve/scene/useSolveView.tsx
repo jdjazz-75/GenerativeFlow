@@ -5,15 +5,18 @@ import type { Language } from "@/i18n";
 import { useAnalysisStore } from "@/lib/analysis/analysisStore";
 import { beyondScale, type Extreme, extremesOf, type Field, scaleOf, valuesOf } from "@/lib/analysis/fields";
 import { useShownAnalysis, useSurface } from "@/lib/analysis/useAnalyses";
+import { useDeformation } from "@/lib/analysis/useDeformation";
 import type { Part } from "@/lib/api/client";
 import { formatResult } from "@/lib/format";
 import type { Vector } from "@/lib/study/direction";
 import { caseName } from "@/lib/study/names";
+import type { ColorScale } from "@/viewer/colorScale";
 import { ValueGeometry } from "@/viewer/valueGeometry";
 import type { Overlay } from "@/viewer/Viewer";
 
 import type { LegendContent } from "../Legend";
 import { ProbeLabel } from "../ProbeLabel";
+import { Motion } from "./Motion";
 import { SurfaceMark } from "./SurfaceMark";
 import { useProbe } from "./useProbe";
 
@@ -45,6 +48,8 @@ export function useSolveView(part: Part | null): SolveView {
     const scale = scaleOf(field, result);
     return {
       result,
+      moves: values.displacement,
+      edgeMoves: values.edgeDisplacement,
       values: shownValues,
       scale,
       beyond: beyondScale(shownValues, scale),
@@ -52,36 +57,45 @@ export function useSolveView(part: Part | null): SolveView {
         extreme,
         at: pointOf(surface.positions, extreme.vertex),
         outwards: pointOf(surface.normals, extreme.vertex),
+        moves: pointOf(values.displacement, extreme.vertex),
       })),
     };
   }, [surface, caseIndex, result, field]);
 
-  const { onAim, reading } = useProbe(part, shown, surface);
+  const { onAim, reading } = useProbe(part, shown, surface, geometry?.bend);
+  const deformation = useDeformation(part, shown);
+  const { factor = 0, isMoving = false } = deformation ?? {};
+  const reach = result && deformation?.factors ? deformation.factors.most * result.max_displacement_mm : 0;
+  const partId = part?.id;
+  useEffect(() => {
+    if (partId) return () => useAnalysisStore.getState().animate(false); // nobody would see it, on another step
+  }, [partId]);
+
   const loadCase = shown?.analysis.study.load_cases[shown.caseIndex];
   const name = loadCase && shown.analysis.cases.length > 1 ? caseName(t, loadCase) : null;
-  const overlay = useMemo((): Overlay | null => {
-    if (!part) return null;
-    const plain = { contentId: part.id, isInert: true, scene: null };
-    if (!content || !geometry) return plain;
+  // Apart from the factor: while the user changes it, nothing of this is made again.
+  const drawing = useMemo(() => {
+    if (!part || !content || !geometry) return null;
+    const { values, moves, edgeMoves } = content;
     const radius = Math.hypot(...part.size_mm) / 2;
     const inFile = ([x, y, z]: Vector): Vector => [x + part.origin_mm[0], y + part.origin_mm[1], z + part.origin_mm[2]];
+    const common = { partId: part.id, radius, bend: geometry.bend };
+    const scale: ColorScale = field === "pull" ? "signed" : "level";
     return {
-      ...plain,
-      onAim,
-      values: { geometry, values: content.values, scale: field === "pull" ? "signed" : "level", ...content.scale },
-      scene: (
+      values: { geometry, values, moves, edgeMoves, reach, scale, ...content.scale },
+      marks: (
         <>
-          {content.places.map(({ extreme, at, outwards }) => (
-            <SurfaceMark key={extreme.kind} partId={part.id} radius={radius} at={inFile(at)} outwards={outwards}>
+          {content.places.map(({ extreme, at, outwards, moves }) => (
+            <SurfaceMark key={extreme.kind} {...common} at={inFile(at)} outwards={outwards} moves={moves}>
               <ExtremeText field={field} extreme={extreme} />
             </SurfaceMark>
           ))}
           {reading && (
             <SurfaceMark
-              partId={part.id}
-              radius={radius}
+              {...common}
               at={inFile(reading.place.at)}
               outwards={reading.place.outwards}
+              moves={reading.values.moved}
               isChosen
             >
               <ProbeLabel values={reading.values} result={content.result} />
@@ -90,11 +104,25 @@ export function useSolveView(part: Part | null): SolveView {
         </>
       ),
     };
-  }, [part, content, geometry, field, onAim, reading]);
+  }, [part, content, geometry, field, reach, reading]);
+  const overlay = useMemo((): Overlay | null => {
+    if (!partId) return null;
+    const plain = { contentId: partId, isInert: true };
+    if (!drawing) return { ...plain, scene: null };
+    const { values, marks } = drawing;
+    const scene = (
+      <>
+        <Motion geometry={values.geometry} factor={factor} isMoving={isMoving} />
+        {marks}
+      </>
+    );
+    return { ...plain, onAim, values, scene };
+  }, [partId, drawing, onAim, factor, isMoving]);
   if (!overlay) return NOTHING;
   const { scale, beyond } = content ?? {};
   const isOutdated = shown?.isOutdated ?? false;
-  return { overlay, legend: scale && beyond ? { field, scale, beyond, caseName: name, isOutdated } : null };
+  const legend = { field, caseName: name, factor: deformation?.factor ?? null, isOutdated };
+  return { overlay, legend: scale && beyond ? { ...legend, scale, beyond } : null };
 }
 
 const pointOf = (points: Float32Array, index: number): Vector => [

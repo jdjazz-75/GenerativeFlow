@@ -47,7 +47,7 @@ export function Ribbon({ step, onToolOpened }: RibbonProps) {
         </ToolGroup>
       ) : step === "solve" && part ? (
         <ToolGroup title={t("solve.tools")}>
-          <SolveTools part={part} />
+          <SolveTools part={part} onToolOpened={onToolOpened} />
         </ToolGroup>
       ) : (
         <ToolGroup title={t("ribbon.model")}>

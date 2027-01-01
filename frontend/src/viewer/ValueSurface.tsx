@@ -12,6 +12,11 @@ export interface ShownValues {
   geometry: ValueGeometry;
   /** One for each point. */
   values: Float32Array;
+  /** Where each point goes when the part is bent, and each end of an edge. Three numbers for each, in mm. */
+  moves: Float32Array;
+  edgeMoves: Float32Array;
+  /** How far outside the part it may be drawn, in mm. */
+  reach: number;
   scale: ColorScale;
   /** The values at both ends of the scale. Those beyond take the last colour. */
   low: number;
@@ -20,14 +25,16 @@ export interface ShownValues {
 
 const vertexShader = /* glsl */ `
   attribute float value;
+  attribute vec3 move;
+  uniform float bend;
   varying float vValue;
   varying vec3 vSide;
   #include <clipping_planes_pars_vertex>
 
   void main() {
     vValue = value;
-    vSide = normalMatrix * normal;
-    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    vSide = normalMatrix * normal; // as if it did not turn: this only gives a little shade
+    vec4 mvPosition = modelViewMatrix * vec4(position + bend * move, 1.0);
     gl_Position = projectionMatrix * mvPosition;
     #include <clipping_planes_vertex>
   }
@@ -67,7 +74,7 @@ interface ValueSurfaceProps {
 }
 
 export function ValueSurface({ shown, colors, plane, isTransparent }: ValueSurfaceProps) {
-  const { geometry, values, scale, low, high } = shown;
+  const { geometry, values, moves, edgeMoves, scale, low, high } = shown;
   const invalidate = useThree((state) => state.invalidate);
   const texture = useMemo(() => scaleTexture(scale, colors), [scale, colors]);
   useEffect(() => () => texture.dispose(), [texture]);
@@ -75,18 +82,28 @@ export function ValueSurface({ shown, colors, plane, isTransparent }: ValueSurfa
     geometry.show(values);
     invalidate();
   }, [geometry, values, invalidate]);
+  useLayoutEffect(() => {
+    geometry.moveBy(moves, edgeMoves);
+    invalidate();
+  }, [geometry, moves, edgeMoves, invalidate]);
   const shader = useMemo(
     () => ({
-      uniforms: { colors: { value: null }, low: { value: 0 }, high: { value: 1 }, opacity: { value: 1 } },
+      uniforms: {
+        colors: { value: null },
+        low: { value: 0 },
+        high: { value: 1 },
+        opacity: { value: 1 },
+        bend: geometry.bend,
+      },
       vertexShader,
       fragmentShader,
       defines,
       clipping: true,
     }),
-    [],
+    [geometry],
   );
   return (
-    <mesh geometry={geometry.surface} raycast={ignorePointer}>
+    <mesh geometry={geometry.surface} raycast={ignorePointer} frustumCulled={false} /* it can be bent into the view */>
       <shaderMaterial
         key={`${isTransparent} ${plane !== null}`} // three.js compiles some of these settings into the material
         args={[shader]}

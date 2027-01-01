@@ -55,6 +55,7 @@
 - Couleur d'une face sous un dessin transparent : `PartView` redessine par-dessus les faces teintées, survolées ou choisies (`PartGeometry.copyOf`).
 - Pièce colorée par valeur : `overlay.values` de `Viewer`, dessinée par `ValueSurface` à la place de la pièce. Les couleurs viennent de `viewer/colorScale`, et la légende utilise les mêmes. `isInert` : la souris ne désigne plus de face.
 - Outil qui vise un point d'une pièce inerte : `overlay.onAim` de `Viewer` reçoit la ligne du regard, dans le repère du fichier. Avec un plan de coupe, n'en garder que `keptStretch`.
+- Pièce déformée : `ValueGeometry.bend` est le seul nombre qui change, et `Motion` de `features/solve` est le seul à l'écrire. Tout ce qui est dessiné avec cette géométrie doit le lire (`bentBy` pour un matériau de three.js), avec `frustumCulled={false}`. Ce qui cherche un point sur la pièce passe par `bent` de `lib/analysis/deformation`.
 - Marque et texte sur la surface colorée : `SurfaceMark` de `features/solve`. Il passe de l'autre côté au bord de la vue, pâlit derrière la pièce (`isInSight` de `viewer/probe`) et disparaît avec la partie coupée.
 - Textes en 3D : `textTexture`, `Label`, ou `Html` de drei pour ce qu'un lecteur d'écran doit lire. Le `Text` de drei télécharge une police, or l'application est hors ligne.
 - Cube de vue : forme et zones dans `cubeShape.ts`, aspect dans `CubeMaterial.tsx`. Les deux partagent la même formule.

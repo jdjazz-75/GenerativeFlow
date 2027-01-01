@@ -727,6 +727,7 @@
     "cells": "Qualité {{quality}} : voxels de {{size}} mm",
     "case": "Cas de charge",
     "case_missing": "Ajouté après cette analyse. Relancez-la pour le voir.",
+    "needs_analysis": "Il faut d'abord analyser la pièce.",
     "field": "Couleurs de la pièce",
     "fields": {
       "displacement": {
@@ -782,12 +783,24 @@
     "probe": {
       "tool": "Sonde",
       "tool_hint": "Cliquez un point de la pièce pour y lire les trois valeurs",
-      "blocked": "Il faut d'abord analyser la pièce.",
       "hint": "Cliquez un point de la pièce pour lire ses valeurs. Échap pour finir.",
       "title": "Point sondé",
       "stress": "Contrainte",
       "neither": "Ni étirée ni comprimée",
       "unreliable": "Contrainte peu fiable : à moins de 2 voxels d'une face fixée ou chargée."
+    },
+    "deformation": {
+      "title": "Déformée",
+      "hint": "Dessine la pièce comme les efforts la déforment, en plus grand pour qu'on le voie",
+      "factor": "Amplification",
+      "times": "× {{factor}}",
+      "legend": "Déformée × {{factor}}",
+      "real": "C'est la déformation réelle.",
+      "larger": "Les mouvements sont dessinés {{factor}} fois plus grands qu'en réalité.",
+      "smaller": "Les mouvements sont dessinés plus petits qu'en réalité, pour rester dans la vue.",
+      "still": "La pièce ne bouge pas dans ce cas de charge.",
+      "play": "Animer",
+      "stop": "Arrêter"
     },
     "marks": {
       "maximum": "Max. {{value}}",

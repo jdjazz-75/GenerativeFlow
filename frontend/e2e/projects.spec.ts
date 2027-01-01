@@ -391,6 +391,7 @@ test("a project whose folder has disappeared is explained, and can be left", asy
   await chooseFile(start, parts("bracket.step"));
   await opened(start, "bracket");
   await saved(start);
+  await drawn(app, "bracket"); // Windows refuses to delete a folder in which the picture is being written
   rmSync(join(app.projectsDir, "bracket"), { recursive: true });
   await note(start).fill("nulle part");
   await expect(status(start).getByRole("alert")).toContainText("Non enregistré : Le dossier du projet « bracket » a disparu");

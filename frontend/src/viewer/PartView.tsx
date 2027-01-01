@@ -13,6 +13,7 @@ import { sectionRaycast, useClippingPlane } from "./section";
 import { SectionPlane } from "./SectionPlane";
 import type { ThemeColors } from "./themeColors";
 import type { ShownPart } from "./useShownPart";
+import { bentBy } from "./valueGeometry";
 import { type ShownValues, ValueSurface } from "./ValueSurface";
 import { isPicking, useViewer } from "./viewerStore";
 
@@ -100,6 +101,8 @@ export const PartView = memo(function PartView(props: PartViewProps) {
     },
   };
   const transparent = displayMode === "transparent";
+  const drawn = values?.geometry ?? geometry;
+  const bend = values?.geometry.bend;
   return (
     <>
       <group position={origin}>
@@ -139,19 +142,27 @@ export const PartView = memo(function PartView(props: PartViewProps) {
           </mesh>
         )}
         {displayMode !== "shaded" && (
-          <lineSegments geometry={(values?.geometry ?? geometry).edges} raycast={ignorePointer}>
-            <lineBasicMaterial color={colors.edge} toneMapped={false} clippingPlanes={clippingPlanes} />
+          <lineSegments geometry={drawn.edges} raycast={ignorePointer} frustumCulled={!bend}>
+            <lineBasicMaterial
+              key={drawn.edges.uuid} // three.js compiles the bend into the material
+              {...(bend && bentBy(bend))}
+              color={colors.edge}
+              toneMapped={false}
+              clippingPlanes={clippingPlanes}
+            />
           </lineSegments>
         )}
       </group>
       {plane && (
         <SectionPlane
-          surface={(values?.geometry ?? geometry).surface}
+          surface={drawn.surface}
           origin={origin}
           radius={geometry.sphere.radius}
           plane={plane}
           color={values ? colors.hatch : colors.cut}
           lineColor={values ? colors["hatch-line"] : undefined}
+          bend={bend}
+          reach={values?.reach}
           isVisibleFromBehind={transparent}
         />
       )}

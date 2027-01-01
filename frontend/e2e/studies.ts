@@ -73,6 +73,13 @@ export async function distanceTo(page: Page, point: Point, token: string, width 
   return Math.min(...pixels.map((pixel) => Math.max(...wanted.map((value, i) => Math.abs(value - (pixel[i] ?? 0))))));
 }
 
+/** The mean colour around a point of the part, to compare it with the one of another moment. */
+export async function colorAround(page: Page, point: Point, width = 6): Promise<Pixel> {
+  const pixels = await pixelsAround(page, point, width);
+  const mean = (channel: 0 | 1 | 2) => pixels.reduce((sum, pixel) => sum + pixel[channel], 0) / pixels.length;
+  return [mean(0), mean(1), mean(2)];
+}
+
 type Axis = 0 | 1 | 2;
 
 const moved = (point: Point, axis: Axis, by: number): Point => {

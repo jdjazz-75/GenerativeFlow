@@ -4,13 +4,14 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 
 import type { Analysis, ModelState, ProjectContent } from "../src/lib/api/client";
-import { expect, type RunningApp, test, turnAndCountImages } from "./fixtures";
+import { countImages, expect, type RunningApp, test, turnAndCountImages } from "./fixtures";
 import { chooseFile, message, openStep, properties, settled, viewer } from "./parts";
 import {
   button,
   checks,
   choose,
   clickAt,
+  colorAround,
   distanceTo,
   END,
   fixWall,
@@ -335,6 +336,69 @@ test("the probe gives the values at a point, whatever the load case, until Escap
   await expect(label).toHaveCount(0);
 });
 
+test("the bent shape follows the load, its factor and its animation, in this step only", async ({ app, start, parts }) => {
+  test.setTimeout(90_000);
+  await openReady(app, start, parts("bracket.step"));
+  /** Under the free end of the plate, which is pushed downwards. */
+  const UNDER: Point = [60, 0, -12];
+  const empty = await colorAround(start, UNDER);
+  const isEmpty = async () => {
+    const color = await colorAround(start, UNDER);
+    return Math.max(...color.map((value, index) => Math.abs(value - (empty[index] ?? 0)))) < 8;
+  };
+  await openStep(start, "Calcul");
+  const tool = start.getByRole("button", { name: "Déformée", exact: true });
+  await expect(tool).toHaveAttribute("aria-disabled", "true");
+  await analyse(start).click();
+  await colored(start);
+  await expect(legend(start)).not.toContainText("Déformée");
+  expect(await isEmpty()).toBe(true);
+
+  // 1.36 mm at most, on a part of 60 mm
+  await tool.click();
+  await expect(legend(start)).toContainText("Déformée × 4");
+  const factor = start.getByRole("slider", { name: "Amplification" });
+  await factor.press("End");
+  await expect(legend(start)).toContainText("Déformée × 20");
+  await expect.poll(isEmpty).toBe(false);
+
+  // The probe reads the part where it is drawn, and its point moves with it.
+  await button(start, "Sonde").click();
+  await clickAt(start, [50, 0, -6]);
+  const label = panel(start, "Point sondé");
+  await expect(label).toBeVisible();
+  const heightOf = async () => (await label.boundingBox())?.y ?? 0;
+  const bent = await heightOf();
+  await factor.press("Home");
+  await expect(legend(start)).toContainText("Déformée × 1");
+  await expect(panel(start, "Déformée")).toContainText("C'est la déformation réelle.");
+  await expect.poll(heightOf).toBeLessThan(bent - 40);
+  const real = await heightOf();
+
+  await factor.press("End");
+  await expect.poll(heightOf).toBe(bent);
+  await button(start, "Animer").click();
+  const seen: number[] = [];
+  await expect
+    .poll(async () => {
+      seen.push(await heightOf());
+      return Math.max(...seen) - Math.min(...seen);
+    }, { intervals: [60] })
+    .toBeGreaterThan(0.8 * (bent - real));
+  await button(start, "Arrêter").click();
+  await expect.poll(heightOf).toBe(bent);
+
+  await button(start, "Animer").click();
+  await openStep(start, "Étude");
+  expect(await isEmpty()).toBe(true);
+  await openStep(start, "Calcul");
+  await expect(legend(start)).toContainText("Déformée × 20");
+  await expect(button(start, "Animer")).toBeVisible();
+  await expect.poll(isEmpty).toBe(false);
+  await tool.click();
+  await expect.poll(isEmpty).toBe(true);
+});
+
 test("a part of 500 faces with two load cases is analysed in less than 30 s, in a view that stays fluid", { tag: "@alone" }, async ({
   app,
   start,
@@ -394,12 +458,34 @@ test("a part of 500 faces with two load cases is analysed in less than 30 s, in 
     await switched(() => choose(start, "Traction et compression"), "Étirée"),
     await switched(() => choose(start, "Cas 1"), "Cas 1"),
   ];
+  const onceColored = await turnAndCountImages(start);
+
+  await choose(start, "Déplacement");
+  await button(start, "Déformée").click();
+  const factor = start.getByRole("slider", { name: "Amplification" });
+  const track = await factor.boundingBox();
+  if (!track) throw new Error("no slider");
+  // The text of the maximum is moved at each image of the bent part.
+  const mark = start.getByText(/^Max\. /).locator("xpath=ancestor::*[contains(@style, 'translate3d')][last()]");
+  const along = (step: number) => ({
+    x: track.x + track.width * (0.55 + 0.4 * Math.sin(step / 25)),
+    y: track.y + track.height / 2,
+  });
+  await start.mouse.move(along(0).x, along(0).y);
+  await start.mouse.down();
+  const sliding = await countImages(start, { of: mark, attribute: "style" }, along);
+  await start.mouse.up();
+  await button(start, "Animer").click();
+  const animated = await countImages(start, { of: mark, attribute: "style" }, () => ({ x: 5, y: 5 }));
+  await button(start, "Arrêter").click();
+
   const [analysis] = await app.call<Analysis[]>("GET", "analyses");
   console.log(
     `plate_500: analysed in ${duration} ms (${analysis?.cell_count} cells), ${images.toFixed(0)} images/s meanwhile, ` +
-      `switched in ${durations.join(", ")} ms, ${(await turnAndCountImages(start)).toFixed(0)} images/s once coloured`,
+      `switched in ${durations.join(", ")} ms, ${onceColored.toFixed(0)} images/s once coloured, ` +
+      `${sliding.toFixed(0)} while its factor changes, ${animated.toFixed(0)} while it moves`,
   );
   expect(duration).toBeLessThan(30_000);
-  expect(images).toBeGreaterThan(30);
+  for (const one of [images, sliding, animated]) expect(one).toBeGreaterThan(30);
   for (const one of durations) expect(one).toBeLessThan(500);
 });

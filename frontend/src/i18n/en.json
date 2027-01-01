@@ -727,6 +727,7 @@
     "cells": "{{quality}} quality: {{size}} mm voxels",
     "case": "Load case",
     "case_missing": "Added after this analysis. Run it again to see it.",
+    "needs_analysis": "The part must be analysed first.",
     "field": "Colours of the part",
     "fields": {
       "displacement": {
@@ -782,12 +783,24 @@
     "probe": {
       "tool": "Probe",
       "tool_hint": "Click a point of the part to read its three values",
-      "blocked": "The part must be analysed first.",
       "hint": "Click a point of the part to read its values. Esc to finish.",
       "title": "Probed point",
       "stress": "Stress",
       "neither": "Neither stretched nor squeezed",
       "unreliable": "Unreliable stress: less than 2 voxels from a fixed or loaded face."
+    },
+    "deformation": {
+      "title": "Deformed shape",
+      "hint": "Draws the part as the loads bend it, enlarged to make it visible",
+      "factor": "Magnification",
+      "times": "× {{factor}}",
+      "legend": "Deformed × {{factor}}",
+      "real": "This is the real deformation.",
+      "larger": "Movements are drawn {{factor}} times larger than they really are.",
+      "smaller": "Movements are drawn smaller than they really are, to stay in the view.",
+      "still": "The part does not move in this load case.",
+      "play": "Animate",
+      "stop": "Stop"
     },
     "marks": {
       "maximum": "Max. {{value}}",

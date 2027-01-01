@@ -37,7 +37,7 @@ Les autres commandes sont celles de la [feature 001](../001-socle-application/qu
 | 12 | Fermer et rouvrir le projet | Analyse retrouvée | FR-033, SC-011 |
 | 13 | Fermer le projet pendant un calcul | Confirmation, puis annulation | FR-015 |
 | 14 | Sonder le côté du plateau, près puis loin du mur, puis le bord d'un perçage fixé | La contrainte baisse et le déplacement monte. « Peu fiable » au bord du perçage, et partout sur la face chargée | US3, FR-025, FR-026 |
-| 15 | Déformée, facteur, animation, puis étape Étude | L'équerre plie dans le sens de l'effort, puis reprend sa forme | US4 |
+| 15 | Déformée, facteur, animation, puis étape Étude | Le plateau de l'équerre descend, le facteur est écrit dans la légende, puis la pièce reprend sa forme | US4, FR-027, FR-028 |
 | 16 | Plaque à nervure mince, qualité Aperçu | Avertissement, et la qualité proposée le fait disparaître | US5 |
 | 17 | Passer en anglais et en thème sombre, refaire 2 et 7 | Aucun texte français, couleurs lisibles | FR-036 |
 
@@ -116,3 +116,17 @@ Même PC, toujours bridé.
 - **Face chargée** : toute une face qui reçoit un effort est dans la bande de 2 voxels, donc peu fiable partout. L'étiquette en donne la raison.
 - **Suite rapide** : 802 tests en 94 s, toujours PC bridé.
 - **Limites des features 002 et 003** : `plate_200` s'affiche en 4,4 s. `plate_500` en 6,5 s et son projet en 6,5 s, pour 5 s demandées, comme à la user story 2.
+
+## Résultats (user story 4, 01/01/2027)
+
+Même PC, encore plus bridé. Sur la plaque de 500 faces :
+
+| Mesure | Résultat | Limite |
+|---|---|---|
+| Images par seconde pendant l'animation | 60 | 30 |
+| Images par seconde pendant le réglage du facteur | 55 | 30 |
+| Changer de cas ou de champ (SC-010) | 0,09 à 0,34 s | 0,5 s |
+
+- **Équerre, 10 kg** : 1,36 mm de déplacement pour une pièce de 60 mm, donc un facteur de départ de 4, réglable de 1 à 20. Le plateau descend, et le mur se courbe sous les perçages.
+- **Limites des features 002 et 003** : `plate_500` s'affiche ou s'ouvre en 6,6 à 9,1 s, pour 5 s demandées. La déformée n'en est pas la cause : mesurées tour à tour, l'interface du commit précédent donne 8,1 s en moyenne et celle-ci 8,0 s (quatre mesures chacune).
+- **Parcours instable corrigé** : « un projet dont le dossier a disparu » effaçait parfois le dossier pendant l'écriture de la vignette, ce que Windows refuse. Il attend maintenant la vignette.

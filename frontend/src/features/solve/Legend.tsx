@@ -13,12 +13,14 @@ export interface LegendContent {
   beyond: { low: number | null; high: number | null };
   /** Null when there is only one. */
   caseName: string | null;
+  /** How many times larger the movements are drawn. Null for the original shape. */
+  factor: number | null;
   /** The study has changed since these values were computed. */
   isOutdated: boolean;
 }
 
 /** What the colours of the part mean. Laid on the 3D view, it lets the mouse through. */
-export function Legend({ field, scale, beyond, caseName, isOutdated }: LegendContent) {
+export function Legend({ field, scale, beyond, caseName, factor, isOutdated }: LegendContent) {
   const { t, i18n } = useTranslation();
   const language = i18n.language as Language;
   const isSigned = field === "pull";
@@ -38,6 +40,9 @@ export function Legend({ field, scale, beyond, caseName, isOutdated }: LegendCon
       )}
       <h3 className="font-semibold">{t(`solve.fields.${field}.name`)}</h3>
       {caseName !== null && <p className="text-muted">{caseName}</p>}
+      {factor !== null && (
+        <p className="text-muted">{t("solve.deformation.legend", { factor: formatResult(factor, language) })}</p>
+      )}
       <p className="text-muted">{field === "displacement" ? "mm" : "MPa"}</p>
       {isSigned && <p className="mt-1.5">{t("solve.legend.tension")}</p>}
       <div className="mt-1 flex">
