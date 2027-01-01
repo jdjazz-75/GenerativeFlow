@@ -13,7 +13,7 @@ export function ActionNotice() {
   const { failure, copied, closeUnsaved, dismiss } = useProjectActions();
   const unsaved = useProject((state) => state.unsaved);
   const openedId = useProject((state) => state.opened?.id);
-  const blocked = useImportBlock();
+  const blocked = useImportBlock({ canInterrupt: true });
   if (copied !== null && copied.originalId === openedId) {
     return (
       <Notice kind="done" title={t("projects.copied", { name: copied.name })} onClose={dismiss}>

@@ -27,7 +27,7 @@ def test_engine_does_not_import_the_application():
     assert offenders == {}
 
 
-LIGHT = {"engine", "engine.progress", "engine.study", "engine.units"}
+LIGHT = {f"engine{name}" for name in ("", ".material", ".progress", ".study", ".surface_format", ".units")}
 """What the API may load: descriptions, without any computation."""
 
 

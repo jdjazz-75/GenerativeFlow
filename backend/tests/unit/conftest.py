@@ -8,19 +8,6 @@ from engine.geometry.part import Part
 from tests.support.engine_parts import read_again
 
 
-@pytest.fixture(scope="session")
-def known_part(parts, tmp_path_factory) -> Callable[[str], Part]:
-    """A part of make_parts.py, read once for all the tests."""
-    folder, known = tmp_path_factory.mktemp("known"), {}
-
-    def read(name: str) -> Part:
-        if name not in known:
-            known[name] = read_again(parts / f"{name}.step", folder / name)
-        return known[name]
-
-    return read
-
-
 @pytest.fixture
 def part_of(tmp_path) -> Callable[[bd.Shape], Part]:
     """Any shape, written in a STEP file first."""

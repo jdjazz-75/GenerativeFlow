@@ -48,7 +48,7 @@ Un fichier absent ou illisible vaut « jamais fait ».
 
 `ProjectContent.quality` garde le choix. Un projet sans ce champ vaut `standard` : `schema_version` reste à 2. Ce n'est pas une modification de l'étude, et Ctrl + Z ne la concerne pas.
 
-### QualityInfo
+### QualityInfo (user story 5)
 
 | Champ | Type | Sens |
 |---|---|---|
@@ -92,6 +92,7 @@ Un fichier absent ou illisible vaut « jamais fait ».
 ```
 
 - Une étude a au plus une analyse : la nouvelle est écrite en entier, puis l'ancienne est effacée.
+- Le moteur écrit directement dans ce dossier, et `analysis.json` vient en dernier. Un dossier sans ce fichier est un calcul interrompu : il est retiré à l'ouverture du projet.
 - Le nom du dossier vient du serveur, jamais d'une valeur reçue. Un dossier illisible est ignoré.
 - L'analyse d'une étude supprimée est gardée jusqu'à la prochaine ouverture du projet, pour que l'annulation la retrouve.
 - Changer de pièce ou corriger son unité retire toutes les analyses du projet.

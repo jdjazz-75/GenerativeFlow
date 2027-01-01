@@ -265,3 +265,10 @@ def test_api_answers_quickly_while_every_allowed_thread_is_busy(start_server, se
     print(f"load {load} %, slowest answer {max(durations) * 1000:.1f} ms")
     assert load > 50 * default_compute_threads() / (os.cpu_count() or 1), "the test did not load the PC"
     assert max(durations) < 0.2
+
+
+@pytest.mark.parametrize("code", ["out_of_memory", "disk_full"])
+def test_what_the_pc_lacks_is_said(scenarios, code):
+    server, run = scenarios
+    job = server.wait_job(run(code))
+    assert (job["status"], job["error"]["code"]) == ("failed", code)

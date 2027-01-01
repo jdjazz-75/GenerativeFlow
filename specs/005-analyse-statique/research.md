@@ -204,9 +204,24 @@ Leurs dimensions ne tombent volontairement pas juste sur la grille, et la poutre
 
 **Décision** : les triangles de la pièce sont découpés jusqu'à la taille d'un voxel, et chaque sommet reçoit ses valeurs. Une arête est coupée en son milieu si elle est trop longue, quel que soit le triangle : deux triangles voisins restent donc jointifs, et la coupe de la vue 3D fonctionne encore.
 
+**Plans et cylindres, remplis de nouveau** : le maillage d'une pièce a des triangles en aiguille, longs comme la face entière. Les couper en deux jusqu'à un voxel donnerait 10 à 30 fois trop de triangles. Ces faces sont donc dépliées à plat, et remplies avec des points réguliers, sans toucher à leur bord. Les autres faces sont coupées telles quelles. Pour la plaque de 500 faces et deux cas, le fichier pèse 23 Mo (`engine/geometry/fine_surface.py`).
+
 Le tout est écrit dans un fichier binaire du projet, `analyses/<identifiant>/surface.bin`, à côté d'un `analysis.json` lisible. Le navigateur ne fait plus que colorier : changer de cas ou de champ ne demande rien au serveur (SC-010).
 
-**Zone peu fiable** : les sommets à moins de 2 voxels d'un point de fixation ou d'effort.
+**Zone peu fiable** : les sommets à moins de 2 voxels d'un point de fixation ou d'effort. Elle dépend du cas affiché, puisque chaque cas a ses propres efforts.
+
+**Deux échelles de couleurs**, parce qu'il y a deux sortes de valeurs :
+
+| Échelle | Champs | Couleurs |
+|---|---|---|
+| Niveau | Déplacement, von Mises | Une seule teinte (bleu-vert), du clair au foncé |
+| Signée | Traction et compression | Ocre pour étiré, bleu pour comprimé, gris neutre à zéro. Centrée sur zéro |
+
+- Une même règle se lit partout : plus c'est foncé, plus c'est fort. L'arc-en-ciel habituel des logiciels de calcul est écarté : il montre des frontières qui n'existent pas, et les daltoniens y confondent le fort et le faible.
+- Aucune de ces teintes n'est celle d'une fixation, d'un effort, d'une zone conservée ou interdite.
+- Les couleurs sont les mêmes en clair et en sombre : une capture d'écran se compare à une autre. La lumière de la vue ne change la clarté que de 20 % au plus.
+- La coupe est hachurée en gris : aucune valeur n'est connue dans la matière, et la hachure le dit.
+- `colorScale.test.ts` contrôle la clarté, qui ne fait que baisser, et l'écart entre couleurs (8 au moins, distance OKLab × 100), pour la vue ordinaire et trois sortes de daltonisme.
 
 **Écarté** : renvoyer les voxels (100 fois plus lourd, en escalier) ; une valeur par sommet de la pièce d'origine (une grande face plane n'en a que 4).
 

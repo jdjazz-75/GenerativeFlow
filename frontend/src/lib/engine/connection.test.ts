@@ -57,13 +57,13 @@ describe("followEngine", () => {
 
   it("is ready at the first message", () => {
     expect(engine().status).toBe("connecting");
-    latest().send({ instance_id: "a", model_revision: 3, project_revision: 0, job: running });
+    latest().send({ instance_id: "a", model_revision: 3, project_revision: 0, analysis_revision: 0, job: running });
     expect(engine().modelRevision).toBe(3);
     expect(engine()).toMatchObject({ status: "ready", job: running });
   });
 
   it("notices a broken connection at once and reconnects alone", () => {
-    latest().send({ instance_id: "a", model_revision: 0, project_revision: 0, job: null });
+    latest().send({ instance_id: "a", model_revision: 0, project_revision: 0, analysis_revision: 0, job: null });
     latest().fail();
     expect(engine().status).toBe("lost");
     expect(sources[0]?.close).toHaveBeenCalled();
@@ -72,14 +72,14 @@ describe("followEngine", () => {
     latest().fail(); // still stopped
     expect(engine().status).toBe("lost");
     vi.advanceTimersByTime(RETRY_MS);
-    latest().send({ instance_id: "a", model_revision: 0, project_revision: 0, job: null });
+    latest().send({ instance_id: "a", model_revision: 0, project_revision: 0, analysis_revision: 0, job: null });
     expect(sources).toHaveLength(3);
     expect(engine().status).toBe("ready");
   });
 
   it("notices a silent engine, but not a quiet one", () => {
     for (let i = 0; i < 10; i++) {
-      latest().send({ instance_id: "a", model_revision: 0, project_revision: 0, job: null });
+      latest().send({ instance_id: "a", model_revision: 0, project_revision: 0, analysis_revision: 0, job: null });
       vi.advanceTimersByTime(1000);
     }
     expect(engine().status).toBe("ready");
@@ -95,28 +95,28 @@ describe("followEngine", () => {
   });
 
   const restart = (job: Job | null) => {
-    latest().send({ instance_id: "a", model_revision: 0, project_revision: 0, job });
+    latest().send({ instance_id: "a", model_revision: 0, project_revision: 0, analysis_revision: 0, job });
     latest().fail();
     vi.advanceTimersByTime(RETRY_MS);
-    latest().send({ instance_id: "b", model_revision: 0, project_revision: 0, job: null });
+    latest().send({ instance_id: "b", model_revision: 0, project_revision: 0, analysis_revision: 0, job: null });
   };
 
   it("says that a job was lost when the engine restarted", () => {
     restart(running);
     expect(engine()).toMatchObject({ job: null, jobWasLost: true });
-    latest().send({ instance_id: "b", model_revision: 0, project_revision: 0, job: null });
+    latest().send({ instance_id: "b", model_revision: 0, project_revision: 0, analysis_revision: 0, job: null });
     expect(engine().jobWasLost).toBe(true);
-    latest().send({ instance_id: "b", model_revision: 0, project_revision: 0, job: { ...running, id: "2" } });
+    latest().send({ instance_id: "b", model_revision: 0, project_revision: 0, analysis_revision: 0, job: { ...running, id: "2" } });
     expect(engine().jobWasLost).toBe(false);
   });
 
   it("does not regret a finished job, nor a job that survived the interruption", () => {
     restart({ ...running, status: "succeeded", progress: 1 });
     expect(engine().jobWasLost).toBe(false);
-    latest().send({ instance_id: "b", model_revision: 0, project_revision: 0, job: running });
+    latest().send({ instance_id: "b", model_revision: 0, project_revision: 0, analysis_revision: 0, job: running });
     latest().fail();
     vi.advanceTimersByTime(RETRY_MS);
-    latest().send({ instance_id: "b", model_revision: 0, project_revision: 0, job: running });
+    latest().send({ instance_id: "b", model_revision: 0, project_revision: 0, analysis_revision: 0, job: running });
     expect(engine()).toMatchObject({ job: running, jobWasLost: false });
   });
 });

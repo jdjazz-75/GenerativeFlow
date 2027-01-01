@@ -23,6 +23,7 @@ export const openedProject: OpenProject = {
     note: "",
     studies: [emptyStudy],
     active_study_id: "study",
+    quality: "standard",
   },
   part_id: "part",
   needs_thumbnail: false,

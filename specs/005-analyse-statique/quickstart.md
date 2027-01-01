@@ -78,3 +78,27 @@ AMD Ryzen AI 7 350, 14 fils sur 16, noyaux déjà compilés.
 - **Grande plaque à 1 million de voxels** : 10 s de sa préparation se passent dans une seule opération de SciPy. Une annulation y arrête le processus de force, qui redémarre seul.
 - **Suite rapide** : 738 tests en 59,8 s pour une limite de 60 s, donc sans marge, et 81 s quand le PC est bridé. Les cas de référence ont leur propre commande, `pytest tests/validation`.
 - **Limites des features 002 et 003, toujours dépassées quand le PC est bridé** : `plate_500` s'affiche en 7,0 s et son projet s'ouvre en 6,6 s, pour 5 s demandées. Ce sont les durées déjà notées pour la 004. La préparation du calcul en arrière-plan n'en est pas la cause : en chargeant tout le moteur avant de se dire prêt, comme avant, et sans cette préparation, il faut 7,7 et 7,8 s (trois mesures alternées). Au premier passage, PC moins chargé : 5,4 et 5,1 s. À mesurer de nouveau à pleine vitesse.
+
+## Résultats (user story 2, 01/01/2027)
+
+Même PC, noyaux déjà compilés. Du clic aux couleurs :
+
+| Mesure | Résultat | Limite |
+|---|---|---|
+| Équerre, 100 000 voxels, un cas | 2,4 s | |
+| Plaque de 500 faces, 125 000 voxels, deux cas (SC-006) | 12,1 à 15,8 s, PC bridé | 30 s |
+| Images par seconde pendant ce calcul, puis en couleurs (SC-007) | 57 à 60, puis 60 | 30 |
+| Changer de cas ou de champ, sur cette plaque (SC-010) | 0,08 à 0,33 s, clic de l'outil de test compris | 0,5 s |
+| Arrêter une analyse en très fin et fermer le projet (SC-008) | 0,3 s | 2 s |
+| Équerre, 1 million de voxels, deux cas, moteur seul | 21,7 s, 1,8 Go | 4 Go |
+
+| Qualité, équerre, 10 kg | Déplacement | Contrainte maximale | Pic écarté |
+|---|---|---|---|
+| Standard (voxels de 0,684 mm) | 1,36 mm | 10,8 MPa | 16,2 MPa |
+| Très fin (voxels de 0,318 mm) | 1,36 mm | 13,3 MPa | 19,8 MPa |
+
+- **Déplacement de l'équerre, à la main** : deux poutres de 40 × 8 mm en PLA, tenues au bas des perçages du mur, donnent 1,39 mm au bout du plateau.
+- **La contrainte maximale monte avec la finesse**, pas le déplacement. Le maximum est au bord d'un perçage fixé : la bande ignorée fait 2 voxels, donc 1,4 mm en standard et 0,6 mm en très fin, et la contrainte grimpe près du bord. C'est la règle choisie, et la raison d'écrire le pic à côté. Comparer deux études se fait à la même qualité.
+- **Légende de la traction et de la compression** : un dégradé de plus de huit couleurs bloquait l'écran 0,25 à 0,43 s à sa première apparition, le temps qu'Edge prépare un programme graphique. Il est dessiné en deux moitiés.
+- **Suite rapide** : 802 tests en 109 s, le PC étant très bridé ce jour-là. Dans les mêmes conditions, les 738 tests de la user story 1 prennent 158 s. À mesurer de nouveau à pleine vitesse, la limite étant de 60 s.
+- **Limites des features 002 et 003** : même constat que pour la user story 1. `plate_200` s'affiche en 5,5 s, `plate_500` en 6,5 s, et son projet s'ouvre en 6,6 s, pour 5 s demandées. Le noyau CAO met à lui seul 3,0 s à se charger ; l'analyse y ajoute 0,02 s.

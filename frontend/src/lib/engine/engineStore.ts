@@ -11,6 +11,8 @@ interface EngineState {
   modelRevision: number | null;
   /** Changes with the open project, and with the list of projects. */
   projectRevision: number | null;
+  /** Changes with the analyses of the open project. */
+  analysisRevision: number | null;
   job: Job | null;
   /** The engine restarted while a job was active: that job will never finish. */
   jobWasLost: boolean;
@@ -31,6 +33,7 @@ export const useEngine = create<EngineState>()((set) => ({
   instanceId: null,
   modelRevision: null,
   projectRevision: null,
+  analysisRevision: null,
   job: null,
   jobWasLost: false,
   receive: (event) =>
@@ -42,6 +45,7 @@ export const useEngine = create<EngineState>()((set) => ({
         instanceId: event.instance_id,
         modelRevision: event.model_revision,
         projectRevision: event.project_revision,
+        analysisRevision: event.analysis_revision,
         job: event.job,
         jobWasLost,
       };

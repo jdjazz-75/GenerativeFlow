@@ -11,15 +11,23 @@ from engine.fem.cells import numbered
 from engine.fem.element import elasticity, matter_centre
 from engine.geometry.voxels import Matter
 from engine.material import Material
+from engine.progress import SILENT, RunContext
 
 DEPTH, REACH = 1.25, 2.0
 """In cells: a point of the surface looks for the strains to extend around a place at this depth, this far."""
 FLATNESS = np.array([1e-4, 1e-3])
 """For slopes, then for curvatures."""
+AT_ONCE = 50_000
+"""Points read between two looks at the cancellation: a fraction of a second."""
 
 
 def surface_stress(
-    matter: Matter, material: Material, displacement: np.ndarray, points: np.ndarray, normals: np.ndarray
+    matter: Matter,
+    material: Material,
+    displacement: np.ndarray,
+    points: np.ndarray,
+    normals: np.ndarray,
+    ctx: RunContext = SILENT,
 ) -> np.ndarray:
     """In MPa, one row per point. Points are in mm, and normals outwards."""
     share = matter.fraction
@@ -29,9 +37,22 @@ def surface_stress(
     found = np.zeros((len(points), 6))
     local = matter.grid.local(points)
     cells = kernels.nearest_cells(local, share)
-    kernels.surface_strains(
-        local, normals, cells, strains, share, number, centres, REACH, DEPTH, FLATNESS, found
-    )
+    for start in range(0, len(points), AT_ONCE):
+        ctx.checkpoint(start / len(points), "evaluating")
+        some = slice(start, start + AT_ONCE)
+        kernels.surface_strains(
+            local[some],
+            normals[some],
+            cells[some],
+            strains,
+            share,
+            number,
+            centres,
+            REACH,
+            DEPTH,
+            FLATNESS,
+            found[some],
+        )
     stress: np.ndarray = found @ elasticity(material.poisson) * (material.young_mpa / matter.grid.cell_mm)
     return stress
 

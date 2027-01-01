@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { api, ApiError, type OpenProject } from "@/lib/api/client";
+import { api, ApiError, type Job, type OpenProject } from "@/lib/api/client";
+import { useEngine } from "@/lib/engine/engineStore";
+import { useInterruption } from "@/lib/engine/interruption";
 import { openedProject } from "@/test/projects";
 
 import { deleteProject, renameProject, useProjectActions } from "./actionStore";
@@ -18,6 +20,7 @@ beforeEach(() => {
   calls.length = 0;
   stored = openedProject;
   useProjectActions.setState(useProjectActions.getInitialState(), true);
+  useEngine.setState(useEngine.getInitialState(), true);
   useProject.setState({ ...useProject.getInitialState(), opened: openedProject });
   vi.spyOn(api, "readProject").mockImplementation(() => Promise.resolve(stored));
   saveContent.mockReset().mockImplementation((change) => {
@@ -86,6 +89,43 @@ describe("duplicating", () => {
     duplicate.mockRejectedValueOnce(new ApiError("disk_full"));
     await actions().duplicate("Équerre");
     expect(actions()).toMatchObject({ copied: null, isCopying: false, failure: { action: "duplicate" } });
+  });
+});
+
+describe("closing", () => {
+  const analysis: Job = {
+    id: "1",
+    kind: "analyse",
+    status: "running",
+    progress: 0.4,
+    stage: "solving",
+    result: null,
+    error: null,
+  };
+
+  it("waits until the user has accepted to lose the analysis that runs", async () => {
+    vi.spyOn(api, "closeProject").mockImplementation(() => {
+      calls.push("close");
+      stored = null;
+      return Promise.resolve(undefined);
+    });
+    vi.spyOn(api, "cancelJob").mockResolvedValue({ ...analysis, status: "cancelling" });
+    useEngine.setState({ job: analysis });
+    useProject.getState().change({ note: "dernier mot" });
+
+    const refused = actions().close();
+    useInterruption.getState().keep();
+    await refused;
+    expect(calls).toEqual([]);
+    expect(opened()).toBeTruthy();
+
+    const closed = actions().close();
+    await useInterruption.getState().stop();
+    expect(calls).toEqual([]);
+    useEngine.setState({ job: { ...analysis, status: "cancelled" } });
+    await closed;
+    expect(calls).toEqual(["save", "close"]);
+    expect(opened()).toBeNull();
   });
 });
 

@@ -45,6 +45,9 @@ class ErrorCode(StrEnum):
     PART_CUT = "part_cut"
     NO_CONVERGENCE = "no_convergence"
     VERIFICATION_FAILED = "verification_failed"
+    OUT_OF_MEMORY = "out_of_memory"
+    STUDY_NOT_READY = "study_not_ready"
+    ANALYSIS_NOT_FOUND = "analysis_not_found"
 
 
 class ErrorInfo(BaseModel):

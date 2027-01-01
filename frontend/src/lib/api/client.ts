@@ -40,6 +40,9 @@ export type LibraryMaterial = components["schemas"]["LibraryMaterial"];
 export type MaterialLibrary = components["schemas"]["MaterialLibrary"];
 export type Verification = components["schemas"]["Verification"];
 export type ReferenceCheck = components["schemas"]["ReferenceCheck"];
+export type Analysis = components["schemas"]["Analysis"];
+export type AnalysisRequest = components["schemas"]["AnalysisRequest"];
+export type CaseResult = components["schemas"]["CaseResult"];
 type UnitCorrection = components["schemas"]["UnitCorrection"];
 
 /** Codes sent by the engine, plus those the browser finds out by itself. */
@@ -139,6 +142,17 @@ export const api = {
   /** The matter kept under these faces, in the format of the mesh of the part. */
   preservedMesh: (partId: string, regions: ShownRegion[], signal: AbortSignal) =>
     call(http.POST("/api/study/preserved", { body: { part_id: partId, regions }, signal, parseAs: "arrayBuffer" })),
+  /** The last one of each study that was analysed. */
+  listAnalyses: () => call(http.GET("/api/analyses")) as Promise<Analysis[]>,
+  startAnalysis: (request: AnalysisRequest) => call(http.POST("/api/analyses", { body: request })),
+  /** The values at each point of the surface: see `parseSurface`. */
+  loadSurface: (id: string) =>
+    call(
+      http.GET("/api/analyses/{analysis_id}/surface", {
+        params: { path: { analysis_id: id } },
+        parseAs: "arrayBuffer",
+      }),
+    ),
   listMaterials: () => call(http.GET("/api/materials")),
   /** Without a previous name, the material is a new one. */
   saveMaterial: (previousName: string | null, material: Material) =>

@@ -13,6 +13,7 @@ import { sectionRaycast, useClippingPlane } from "./section";
 import { SectionPlane } from "./SectionPlane";
 import type { ThemeColors } from "./themeColors";
 import type { ShownPart } from "./useShownPart";
+import { type ShownValues, ValueSurface } from "./ValueSurface";
 import { isPicking, useViewer } from "./viewerStore";
 
 interface PartViewProps {
@@ -20,15 +21,21 @@ interface PartViewProps {
   colors: ThemeColors;
   /** Colours of some faces, instead of the one of the matter. */
   tints?: ReadonlyMap<number, "support"> | undefined;
+  /** What was computed on the part, shown in place of its matter. */
+  values?: ShownValues | null | undefined;
+  /** The mouse goes through, and the selection is not drawn. */
+  isInert?: boolean | undefined;
 }
 
 /** The imported part, or the solids to choose from. */
-export const PartView = memo(function PartView({ part, colors, tints }: PartViewProps) {
+export const PartView = memo(function PartView(props: PartViewProps) {
+  const { part, colors, tints, values, isInert = false } = props;
   const { id, geometry, origin, isChoice, holes } = part;
   const invalidate = useThree((state) => state.invalidate);
   const displayMode = useViewer((state) => state.displayMode);
-  const hovered = useHovered(id);
-  const selected = useSelected(id);
+  const pickedId = isInert ? "" : id;
+  const hovered = useHovered(pickedId);
+  const selected = useSelected(pickedId);
   const palette = useMemo(() => {
     const under = new Color(colors["matter-hover"]);
     const chosen = new Color(colors.accent);
@@ -37,7 +44,10 @@ export const PartView = memo(function PartView({ part, colors, tints }: PartView
     return { matter: new Color(colors.matter), under, chosen, both: chosen.clone().lerp(under, 0.4), tinted, tintedUnder };
   }, [colors]);
   const plane = useClippingPlane(id, geometry.sphere.radius);
-  const raycast = useMemo(() => (plane ? sectionRaycast(plane) : acceleratedRaycast), [plane]);
+  const raycast = useMemo(() => {
+    if (isInert) return ignorePointer;
+    return plane ? sectionRaycast(plane) : acceleratedRaycast;
+  }, [isInert, plane]);
   const clippingPlanes = plane && [plane];
 
   const colorOf = useMemo(() => {
@@ -93,22 +103,26 @@ export const PartView = memo(function PartView({ part, colors, tints }: PartView
   return (
     <>
       <group position={origin}>
-        <mesh geometry={geometry.surface} raycast={raycast} {...picking}>
-          <meshStandardMaterial
-            key={`${displayMode} ${plane !== null}`} // three.js compiles some of these settings into the material
-            vertexColors
-            roughness={0.75}
-            metalness={0}
-            transparent={transparent}
-            opacity={transparent ? 0.35 : 1}
-            depthWrite={!transparent}
-            side={transparent || plane ? DoubleSide : FrontSide}
-            clippingPlanes={clippingPlanes}
-            polygonOffset={!transparent} // leaves room for the edges, which lie exactly on the surface
-            polygonOffsetFactor={1}
-            polygonOffsetUnits={1}
-          />
-        </mesh>
+        {values ? (
+          <ValueSurface shown={values} colors={colors} plane={plane} isTransparent={transparent} />
+        ) : (
+          <mesh geometry={geometry.surface} raycast={raycast} {...picking}>
+            <meshStandardMaterial
+              key={`${displayMode} ${plane !== null}`} // three.js compiles some of these settings into the material
+              vertexColors
+              roughness={0.75}
+              metalness={0}
+              transparent={transparent}
+              opacity={transparent ? 0.35 : 1}
+              depthWrite={!transparent}
+              side={transparent || plane ? DoubleSide : FrontSide}
+              clippingPlanes={clippingPlanes}
+              polygonOffset={!transparent} // leaves room for the edges, which lie exactly on the surface
+              polygonOffsetFactor={1}
+              polygonOffsetUnits={1}
+            />
+          </mesh>
+        )}
         {colored && (
           <mesh geometry={colored} raycast={ignorePointer} renderOrder={2} /* after the drawings of the step */>
             <meshStandardMaterial
@@ -125,18 +139,19 @@ export const PartView = memo(function PartView({ part, colors, tints }: PartView
           </mesh>
         )}
         {displayMode !== "shaded" && (
-          <lineSegments geometry={geometry.edges} raycast={ignorePointer}>
+          <lineSegments geometry={(values?.geometry ?? geometry).edges} raycast={ignorePointer}>
             <lineBasicMaterial color={colors.edge} toneMapped={false} clippingPlanes={clippingPlanes} />
           </lineSegments>
         )}
       </group>
       {plane && (
         <SectionPlane
-          surface={geometry.surface}
+          surface={(values?.geometry ?? geometry).surface}
           origin={origin}
           radius={geometry.sphere.radius}
           plane={plane}
-          color={colors.cut}
+          color={values ? colors.hatch : colors.cut}
+          lineColor={values ? colors["hatch-line"] : undefined}
           isVisibleFromBehind={transparent}
         />
       )}

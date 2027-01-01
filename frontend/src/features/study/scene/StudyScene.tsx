@@ -9,10 +9,10 @@ import { type Item, itemsOf } from "@/lib/model/selection";
 import { usePreferences } from "@/lib/preferences/preferencesStore";
 import { forceDirection, surfacesOf, type Vector } from "@/lib/study/direction";
 import { describeForce } from "@/lib/study/names";
+import { Mark } from "@/viewer/Mark";
 import { useThemeColors } from "@/viewer/themeColors";
 
 import { type Arrow, arrowAt, arrowLength, beyond, outOfHole } from "./arrow";
-import { Mark } from "./Mark";
 import { Obstacles } from "./Obstacles";
 
 /** Above this, one symbol stands for all: hundreds of holes may be chosen at once. */

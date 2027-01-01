@@ -34,8 +34,13 @@ export function BrowserPanel({ step }: { step: Step }) {
               </div>
             </div>
           )}
+          {step === "solve" && (
+            <div className="mt-4 border-t border-line pt-3">
+              <StudyList part={part} />
+            </div>
+          )}
           {/* While a solid is being chosen, the 3D view shows something else. */}
-          {!choice && <HoleList part={part} />}
+          {!choice && step !== "solve" && <HoleList part={part} />}
         </>
       ) : (
         <>

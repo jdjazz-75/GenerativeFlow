@@ -1276,6 +1276,124 @@
         }
       }
     },
+    "/api/analyses": {
+      "get": {
+        "tags": [
+          "analyses"
+        ],
+        "summary": "Read Analyses",
+        "operationId": "read_analyses_api_analyses_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Analysis"
+                  },
+                  "type": "array",
+                  "title": "Response Read Analyses Api Analyses Get"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "analyses"
+        ],
+        "summary": "Start Analysis",
+        "operationId": "start_analysis_api_analyses_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalysisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyses/{analysis_id}/surface": {
+      "get": {
+        "tags": [
+          "analyses"
+        ],
+        "summary": "Read Surface",
+        "description": "The format is described in specs/005-analyse-statique/contracts/surface.md.",
+        "operationId": "read_surface_api_analyses__analysis_id__surface_get",
+        "parameters": [
+          {
+            "name": "analysis_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Analysis Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/events": {
       "get": {
         "tags": [
@@ -1333,6 +1451,75 @@
   },
   "components": {
     "schemas": {
+      "Analysis": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "study": {
+            "$ref": "#/components/schemas/Study"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality"
+          },
+          "cell_size_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Cell Size Mm"
+          },
+          "cell_count": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Cell Count"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseResult"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Cases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "study",
+          "quality",
+          "cell_size_mm",
+          "cell_count",
+          "cases"
+        ],
+        "title": "Analysis",
+        "description": "`analysis.json`."
+      },
+      "AnalysisRequest": {
+        "properties": {
+          "part_id": {
+            "type": "string",
+            "title": "Part Id"
+          },
+          "study": {
+            "$ref": "#/components/schemas/Study"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id",
+          "study",
+          "quality"
+        ],
+        "title": "AnalysisRequest"
+      },
       "BoxObstacle": {
         "properties": {
           "id": {
@@ -1393,6 +1580,70 @@
         ],
         "title": "BoxObstacle",
         "description": "Its sides follow X, Y and Z."
+      },
+      "CaseResult": {
+        "properties": {
+          "case_id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "max_displacement_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Max Displacement Mm"
+          },
+          "max_stress_mpa": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Max Stress Mpa"
+          },
+          "max_stress_at": {
+            "$ref": "#/components/schemas/Vector3"
+          },
+          "is_stress_reliable": {
+            "type": "boolean",
+            "title": "Is Stress Reliable"
+          },
+          "discarded_peak_mpa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discarded Peak Mpa"
+          },
+          "max_tension_mpa": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Max Tension Mpa"
+          },
+          "max_compression_mpa": {
+            "type": "number",
+            "maximum": 0.0,
+            "title": "Max Compression Mpa"
+          },
+          "imbalance_percent": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Imbalance Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "max_displacement_mm",
+          "max_stress_mpa",
+          "max_stress_at",
+          "is_stress_reliable",
+          "discarded_peak_mpa",
+          "max_tension_mpa",
+          "max_compression_mpa",
+          "imbalance_percent"
+        ],
+        "title": "CaseResult"
       },
       "Check": {
         "properties": {
@@ -1536,6 +1787,10 @@
           "project_revision": {
             "type": "integer",
             "title": "Project Revision"
+          },
+          "analysis_revision": {
+            "type": "integer",
+            "title": "Analysis Revision"
           }
         },
         "type": "object",
@@ -1543,7 +1798,8 @@
           "instance_id",
           "job",
           "model_revision",
-          "project_revision"
+          "project_revision",
+          "analysis_revision"
         ],
         "title": "EngineEvent",
         "description": "Full state, sent on every change and at least once per second."
@@ -1589,7 +1845,10 @@
           "part_open",
           "part_cut",
           "no_convergence",
-          "verification_failed"
+          "verification_failed",
+          "out_of_memory",
+          "study_not_ready",
+          "analysis_not_found"
         ],
         "title": "ErrorCode",
         "description": "Closed list: the frontend must translate every value, or it does not compile."
@@ -1844,7 +2103,8 @@
           "open_project",
           "check_study",
           "preserved_mesh",
-          "verify"
+          "verify",
+          "analyse"
         ],
         "title": "JobKind"
       },
@@ -1870,7 +2130,8 @@
           "analysing",
           "meshing",
           "preparing",
-          "solving"
+          "solving",
+          "evaluating"
         ],
         "title": "JobStage",
         "description": "Closed list, like the error codes: the frontend must translate every value."
@@ -2494,6 +2755,10 @@
           "active_study_id": {
             "type": "string",
             "title": "Active Study Id"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality",
+            "default": "standard"
           }
         },
         "type": "object",
@@ -2687,6 +2952,17 @@
         "type": "object",
         "title": "ProjectsLocation",
         "description": "`projects.json`, and the request that changes it."
+      },
+      "Quality": {
+        "type": "string",
+        "enum": [
+          "preview",
+          "standard",
+          "fine",
+          "very_fine"
+        ],
+        "title": "Quality",
+        "description": "How many cells the part is cut into."
       },
       "ReferenceCheck": {
         "properties": {

@@ -18,9 +18,8 @@
     "blocked": {
       "study": "Il faut d'abord un modèle.",
       "solve": "Il faut d'abord une étude.",
-      "result": "Il faut d'abord lancer un calcul.",
+      "result": "Il faut d'abord une forme optimisée. L'optimisation n'est pas encore disponible.",
       "export": "Il faut d'abord un résultat.",
-      "coming": "Cette étape arrive dans une prochaine version.",
       "checking": "Contrôle de l'étude en cours.",
       "unchecked": "L'étude n'a pas pu être contrôlée."
     }
@@ -94,7 +93,8 @@
       "open_project": "Ouverture",
       "check_study": "Contrôle de l'étude",
       "preserved_mesh": "Zones conservées",
-      "verify": "Vérification du calcul"
+      "verify": "Vérification du calcul",
+      "analyse": "Analyse"
     },
     "stages": {
       "counting": "Compte à rebours",
@@ -102,7 +102,8 @@
       "analysing": "Analyse des faces",
       "meshing": "Préparation de l'affichage",
       "preparing": "Préparation du calcul",
-      "solving": "Résolution"
+      "solving": "Résolution",
+      "evaluating": "Lecture des résultats"
     },
     "status": {
       "queued": "En attente",
@@ -120,7 +121,22 @@
       "action": "Tester le moteur",
       "help": "Lance un compte à rebours de 10 secondes, à suivre et à annuler dans la barre d'état."
     },
-    "busy": "Un traitement est déjà en cours. Attendez sa fin ou annulez-le."
+    "busy": "Un traitement est déjà en cours. Attendez sa fin ou annulez-le.",
+    "interrupt": {
+      "title": "Arrêter l'analyse en cours ?",
+      "texts": {
+        "close": "Fermer le projet l'arrête avant la fin : elle sera à relancer. Le projet et l'étude sont gardés.",
+        "import": "Importer une autre pièce l'arrête avant la fin : elle sera à relancer. Ce projet et son étude sont gardés.",
+        "unit": "Corriger l'unité l'arrête avant la fin : elle sera à relancer, à la nouvelle taille."
+      },
+      "keep": "Continuer l'analyse",
+      "actions": {
+        "close": "Arrêter et fermer le projet",
+        "import": "Arrêter et importer",
+        "unit": "Arrêter et corriger l'unité"
+      },
+      "stopping": "L'analyse s'arrête."
+    }
   },
   "errors": {
     "job_busy": "Un traitement est déjà en cours. Attendez sa fin ou annulez-le, puis recommencez.",
@@ -164,7 +180,10 @@
     "no_convergence": "Le calcul n'aboutit pas : aucun résultat n'est donné. Vérifiez que les fixations tiennent bien la pièce, ou choisissez une qualité plus fine.",
     "verification_failed": "Le cas « $t(verification.cases.{{case}}) » est hors tolérance. Ne vous fiez pas aux résultats du calcul sur ce PC.",
     "file_unreadable": "Windows ne permet pas de lire ce fichier. Vérifiez qu'il existe toujours et qu'aucun autre logiciel ne l'utilise, puis recommencez.",
-    "several_files": "Importez un seul fichier à la fois."
+    "several_files": "Importez un seul fichier à la fois.",
+    "out_of_memory": "La mémoire libre de ce PC ne suffit pas pour ce calcul. Fermez d'autres logiciels ou choisissez une qualité plus grossière, puis recommencez.",
+    "study_not_ready": "L'étude a encore une erreur à corriger : voyez sa liste de contrôle, dans l'étape Étude.",
+    "analysis_not_found": "Cette analyse n'existe plus. Relancez-la."
   },
   "common": {
     "close": "Fermer",
@@ -688,6 +707,82 @@
         "move": "Déplacer",
         "resize": "Redimensionner"
       }
+    }
+  },
+  "solve": {
+    "title": "Analyse de la pièce pleine",
+    "tools": "Calcul",
+    "tool": "Analyser",
+    "tool_hint": "Calcule comment la pièce pleine se déforme et où elle travaille, dans chaque cas de charge",
+    "action": "Analyser la pièce pleine",
+    "never": "Cette étude n'a pas encore été analysée.",
+    "running": "En cours. Suivez-la ou annulez-la dans la barre d'état. Vous pouvez continuer à modifier l'étude.",
+    "failed": "La dernière analyse a échoué",
+    "refused": "L'analyse n'a pas démarré",
+    "outdated": {
+      "title": "Analyse périmée",
+      "text": "L'étude a changé depuis. Ces résultats sont ceux d'avant le changement : relancez l'analyse pour les mettre à jour."
+    },
+    "date": "Analysée le {{date}}",
+    "cells": "Qualité {{quality}} : voxels de {{size}} mm",
+    "case": "Cas de charge",
+    "case_missing": "Ajouté après cette analyse. Relancez-la pour le voir.",
+    "field": "Couleurs de la pièce",
+    "fields": {
+      "displacement": {
+        "name": "Déplacement",
+        "help": "De combien chaque point de la pièce bouge."
+      },
+      "stress": {
+        "name": "Contrainte (von Mises)",
+        "help": "À quel point la matière travaille, toutes directions réunies. Se compare à sa résistance."
+      },
+      "pull": {
+        "name": "Traction et compression",
+        "help": "Où la matière est étirée, et où elle est comprimée. Étirée, une pièce imprimée peut s'ouvrir entre deux couches."
+      }
+    },
+    "values": {
+      "length": "{{value}} mm",
+      "stress": "{{value}} MPa"
+    },
+    "results": {
+      "title": "Résultats",
+      "displacement": "Déplacement maximal",
+      "stress": "Contrainte maximale",
+      "tension": "Traction maximale",
+      "compression": "Compression maximale",
+      "mass": "Masse de la pièce pleine",
+      "peak": {
+        "title": "Pic écarté : {{value}}, peu fiable",
+        "text": "Il est à moins de 2 voxels d'une fixation ou d'un effort. La valeur y dépend surtout de la finesse du calcul, pas de la pièce."
+      },
+      "unreliable": {
+        "title": "Contrainte maximale peu fiable",
+        "text": "Toute la pièce est à moins de 2 voxels d'une fixation ou d'un effort, où la valeur dépend surtout de la finesse du calcul."
+      },
+      "large": {
+        "title": "Déplacement très grand",
+        "text": "Il dépasse 10 % de la plus grande dimension de la pièce. Le calcul suppose de petites déformations : lisez-y que la pièce est trop souple, pas une valeur exacte."
+      }
+    },
+    "unreadable": "Les couleurs de cette analyse n'ont pas pu être lues. Relancez-la.",
+    "qualities": {
+      "preview": "Aperçu",
+      "standard": "Standard",
+      "fine": "Fin",
+      "very_fine": "Très fin"
+    },
+    "legend": {
+      "title": "Légende",
+      "tension": "Étirée (traction)",
+      "compression": "Comprimée (compression)",
+      "beyond": "Au-delà de l'échelle : jusqu'à {{value}}, près d'une fixation ou d'un effort. Peu fiable."
+    },
+    "marks": {
+      "maximum": "Max. {{value}}",
+      "tension": "Traction max. {{value}}",
+      "compression": "Compression max. {{value}}"
     }
   }
 }

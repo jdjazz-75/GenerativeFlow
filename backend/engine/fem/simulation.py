@@ -105,8 +105,10 @@ class Simulation:
         kernels.read_field(field, local, kernels.nearest_cells(local, self.matter.fraction), found)
         return found
 
-    def stress(self, field: np.ndarray, points: np.ndarray, normals: np.ndarray) -> np.ndarray:
-        return surface_stress(self.matter, self.material, field, points, normals)
+    def stress(
+        self, field: np.ndarray, points: np.ndarray, normals: np.ndarray, ctx: RunContext = SILENT
+    ) -> np.ndarray:
+        return surface_stress(self.matter, self.material, field, points, normals, ctx)
 
     def _balance(self, field: np.ndarray, pushes: Sequence[Push]) -> Balance:
         """Read in the springs themselves, whatever the solver believes."""
@@ -151,6 +153,6 @@ class Response:
     def displacement_at(self, points: np.ndarray) -> np.ndarray:
         return self.simulation.displacement(self.displacement, points)
 
-    def stress_at(self, points: np.ndarray, normals: np.ndarray) -> np.ndarray:
+    def stress_at(self, points: np.ndarray, normals: np.ndarray, ctx: RunContext = SILENT) -> np.ndarray:
         """On the surface only, with its outward normals."""
-        return self.simulation.stress(self.displacement, points, normals)
+        return self.simulation.stress(self.displacement, points, normals, ctx)

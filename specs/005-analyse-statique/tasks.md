@@ -84,25 +84,25 @@
 
 ### Tests
 
-- [ ] T024 [P] [US2] Tests dans `backend/tests/validation/test_analysis.py` : équerre de bout en bout (sens de la flèche, maximums hors de la bande de 2 voxels, pic écarté, toute la pièce dans la bande, plusieurs cas égaux à leurs calculs séparés, étude non prête refusée), et SC-006 en `slow`
-- [ ] T025 [P] [US2] Tests dans `backend/tests/unit/test_surface_file.py` : écrit puis relu à l'identique, fichier coupé refusé, surface fermée, déplacement égal aux points de même position ; écrire le fichier d'essai partagé `backend/tests/fixtures/surface.bin` selon `contracts/surface.md`
-- [ ] T026 [P] [US2] Tests dans `backend/tests/integration/test_analyses.py`, avec le vrai processus : lancer, lister, lire la surface, remplacer, annuler (la précédente reste), processus tué, étude supprimée puis rendue, pièce remplacée, unité corrigée, projet dupliqué, rouvert, enregistré ailleurs, dossier abîmé, projet de la feature 004, mémoire insuffisante, disque plein
-- [ ] T027 [P] [US2] Tests Vitest dans `frontend/src/lib/analysis/` : lecture du fichier d'essai partagé, échelle et graduations (valeurs égales, nulles, centrée sur zéro, au-delà de l'échelle), trois chiffres significatifs, analyse à jour ou périmée pour chaque champ de l'étude (FR-034, FR-035)
-- [ ] T028 [P] [US2] Tests Vitest dans `frontend/src/features/solve/` : lancement grisé avec sa raison, résultats d'un cas, pic « peu fiable », grand déplacement, périmée, échec avec sa cause, confirmation avant de perdre un calcul
-- [ ] T029 [P] [US2] Parcours Playwright dans `frontend/e2e/solve.spec.ts` : équerre analysée de bout en bout, étude modifiée pendant le calcul (FR-014), champs et cas, modifier puis annuler, plan de coupe, fermer le projet pendant un calcul, tout retrouvé après un redémarrage, étapes Modèle et Étude inchangées, textes anglais
+- [X] T024 [P] [US2] Tests dans `backend/tests/validation/test_analysis.py` : équerre de bout en bout (sens de la flèche, maximums hors de la bande de 2 voxels, pic écarté, toute la pièce dans la bande, plusieurs cas égaux à leurs calculs séparés, étude non prête refusée), et SC-006 en `slow`
+- [X] T025 [P] [US2] Tests dans `backend/tests/unit/test_surface_file.py` : écrit puis relu à l'identique, fichier coupé refusé, surface fermée, déplacement égal aux points de même position ; écrire le fichier d'essai partagé `backend/tests/fixtures/surface.bin` selon `contracts/surface.md`
+- [X] T026 [P] [US2] Tests dans `backend/tests/integration/test_analyses.py`, avec le vrai processus : lancer, lister, lire la surface, remplacer, annuler (la précédente reste), processus tué, étude supprimée puis rendue, pièce remplacée, unité corrigée, projet dupliqué, rouvert, enregistré ailleurs, dossier abîmé, projet de la feature 004, mémoire insuffisante, disque plein
+- [X] T027 [P] [US2] Tests Vitest dans `frontend/src/lib/analysis/` : lecture du fichier d'essai partagé, échelle et graduations (valeurs égales, nulles, centrée sur zéro, au-delà de l'échelle), trois chiffres significatifs, analyse à jour ou périmée pour chaque champ de l'étude (FR-034, FR-035)
+- [X] T028 [P] [US2] Tests Vitest dans `frontend/src/features/solve/` : lancement grisé avec sa raison, résultats d'un cas, pic « peu fiable », grand déplacement, périmée, échec avec sa cause, confirmation avant de perdre un calcul
+- [X] T029 [P] [US2] Parcours Playwright dans `frontend/e2e/solve.spec.ts` : équerre analysée de bout en bout, étude modifiée pendant le calcul (FR-014), champs et cas, modifier puis annuler, plan de coupe, fermer le projet pendant un calcul, tout retrouvé après un redémarrage, étapes Modèle et Étude inchangées, textes anglais
 
 ### Implémentation : moteur et API
 
-- [ ] T030 [US2] Créer `backend/engine/fem/surface_file.py` et `analysis.py` : contrôle de l'étude, fixations et efforts d'une vraie pièce, surface redécoupée, zone peu fiable, un cas après l'autre (R13 de `research.md`)
-- [ ] T031 [US2] Créer `backend/app/schemas/analysis.py` selon `Analysis`, `CaseResult` et `QualityInfo` de `data-model.md` (dont `Analysis.id`, `Analysis.study`, `CaseResult.max_displacement_mm`, `CaseResult.max_stress_mpa`, `CaseResult.max_stress_at`, `CaseResult.is_stress_reliable`, `CaseResult.discarded_peak_mpa`, `CaseResult.max_tension_mpa`, `CaseResult.max_compression_mpa` et `CaseResult.imbalance_percent` de `data-model.md`), et `ProjectContent.quality` selon la table `Quality` de `data-model.md`
-- [ ] T032 [US2] Créer `backend/app/services/analyses.py` et `backend/app/api/analyses.py` selon `contracts/api.md` ; brancher `workspace.py`, `model_store.py` et `project_folder.py` (pièce changée, copie, ouverture) ; `EngineEvent.analysis_revision` de `data-model.md` ; régénérer les types
+- [X] T030 [US2] Créer `backend/engine/fem/surface_file.py` et `analysis.py` : contrôle de l'étude, fixations et efforts d'une vraie pièce, surface redécoupée, zone peu fiable, un cas après l'autre (R13 de `research.md`)
+- [X] T031 [US2] Créer `backend/app/schemas/analysis.py` selon `Analysis` et `CaseResult` de `data-model.md` (dont `Analysis.id`, `Analysis.study`, `CaseResult.max_displacement_mm`, `CaseResult.max_stress_mpa`, `CaseResult.max_stress_at`, `CaseResult.is_stress_reliable`, `CaseResult.discarded_peak_mpa`, `CaseResult.max_tension_mpa`, `CaseResult.max_compression_mpa` et `CaseResult.imbalance_percent` de `data-model.md`), et `ProjectContent.quality` selon la table `Quality` de `data-model.md`
+- [X] T032 [US2] Créer `backend/app/services/analyses.py` et `backend/app/api/analyses.py` selon `contracts/api.md` ; brancher `workspace.py`, `model_store.py` et `project_folder.py` (pièce changée, copie, ouverture) ; `EngineEvent.analysis_revision` de `data-model.md` ; régénérer les types
 
 ### Implémentation : interface
 
-- [ ] T033 [P] [US2] Créer `frontend/src/lib/analysis/` : lecture du fichier, champs, échelles, comparaison avec l'étude (R14 de `research.md`), état affiché
-- [ ] T034 [P] [US2] Ajouter à `frontend/src/viewer/` la pièce colorée par valeur et les deux échelles de couleurs, contrôlées pour les daltoniens, en clair et en sombre
-- [ ] T035 [US2] Ouvrir l'étape Calcul : `frontend/src/app/steps.ts`, `Ribbon.tsx`, `BrowserPanel.tsx`, `PropertiesPanel.tsx` et `Workspace.tsx` ; créer `frontend/src/features/solve/` (lancement, résultats, cas, champ, légende, marque du maximum) ; confirmation avant de perdre un calcul ; textes dans `fr.json` et `en.json`
-- [ ] T036 [US2] Contrôler sur captures d'écran les trois cartes, la légende, l'analyse périmée et l'échec, en clair et en sombre ; mesurer SC-006, SC-007 et SC-010
+- [X] T033 [P] [US2] Créer `frontend/src/lib/analysis/` : lecture du fichier, champs, échelles, comparaison avec l'étude (R14 de `research.md`), état affiché
+- [X] T034 [P] [US2] Ajouter à `frontend/src/viewer/` la pièce colorée par valeur et les deux échelles de couleurs, contrôlées pour les daltoniens, en clair et en sombre
+- [X] T035 [US2] Ouvrir l'étape Calcul : `frontend/src/app/steps.ts`, `Ribbon.tsx`, `BrowserPanel.tsx`, `PropertiesPanel.tsx` et `Workspace.tsx` ; créer `frontend/src/features/solve/` (lancement, résultats, cas, champ, légende, marque du maximum) ; confirmation avant de perdre un calcul ; textes dans `fr.json` et `en.json`
+- [X] T036 [US2] Contrôler sur captures d'écran les trois cartes, la légende, l'analyse périmée et l'échec, en clair et en sombre ; mesurer SC-006, SC-007 et SC-010
 
 **Checkpoint**: la pièce pleine se lit en couleurs. Arrêt pour essai.
 
@@ -142,7 +142,7 @@
 
 - [ ] T041 [P] [US5] Tests dans `backend/tests/unit/test_walls.py` : plaque, nervure, tube, paroi inclinée, bloc sans paroi, arête vive qui n'est pas une paroi, pièce non fermée ; tests dans `backend/tests/integration/test_analyses.py` : qualités, mémoire estimée, `/study/walls`
 - [ ] T042 [P] [US5] Tests Vitest dans `frontend/src/features/solve/QualityField.test.tsx` : taille de voxel, paroi et zone conservée trop minces, qualité proposée en un clic, aucune ne suffit, qualité grisée faute de mémoire ; compléter `frontend/e2e/solve.spec.ts`
-- [ ] T043 [US5] Créer `backend/engine/validation/walls.py` (R15 de `research.md`) et sa route ; `WallReport.thinnest_mm` et `WallReport.place`, `QualityInfo.cell_size_mm`, `QualityInfo.memory_gb` et `QualityInfo.is_affordable` de `data-model.md` ; régénérer les types
+- [ ] T043 [US5] Créer `backend/engine/validation/walls.py` (R15 de `research.md`) et sa route ; celle de `/api/analyses/qualities` ; `WallReport.thinnest_mm` et `WallReport.place`, `QualityInfo.cell_size_mm`, `QualityInfo.memory_gb` et `QualityInfo.is_affordable` de `data-model.md` ; régénérer les types
 - [ ] T044 [US5] Créer `frontend/src/features/solve/QualityField.tsx` et l'avertissement ; captures d'écran
 
 **Checkpoint**: une paroi trop mince se voit avant le calcul. Arrêt pour essai.

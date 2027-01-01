@@ -17,6 +17,7 @@ import { usePick } from "./pickStore";
 import { type ThemeColors, useThemeColors } from "./themeColors";
 import { type ShownPart, useShownPart } from "./useShownPart";
 import { useThumbnail } from "./useThumbnail";
+import type { ShownValues } from "./ValueSurface";
 import { ViewCube } from "./ViewCube";
 import { isPicking, useViewer } from "./viewerStore";
 import { isWebGlAvailable } from "./webgl";
@@ -33,7 +34,11 @@ export type Tint = "support";
 export interface Overlay {
   /** The part it is about. Nothing is shown on another one. */
   contentId: string;
-  tints: ReadonlyMap<number, Tint>;
+  tints?: ReadonlyMap<number, Tint>;
+  /** Coloured by these values, in place of its matter. */
+  values?: ShownValues | null;
+  /** Its faces can neither be hovered nor chosen, and the selection is not drawn. */
+  isInert?: boolean;
   /** Drawn with it, in the coordinates of the file. */
   scene: ReactNode;
 }
@@ -46,10 +51,11 @@ export function Viewer({ overlay = null }: { overlay?: Overlay | null }) {
   const mode = useViewer((state) => state.mode);
   const [lost, setLost] = useState(false);
   const part = useShownPart();
+  const shownOverlay = overlay?.contentId === part?.id ? overlay : null;
   const onMissed = (event: MouseEvent) => {
     // Also called for the right button. With Ctrl, the user aims at something to add.
     const isPlainClick = event.type === "click" && !event.ctrlKey;
-    if (isPlainClick && isPicking() && !part?.isChoice) usePick.getState().clear();
+    if (isPlainClick && isPicking() && !part?.isChoice && !shownOverlay?.isInert) usePick.getState().clear();
   };
 
   if (!available) {
@@ -65,6 +71,7 @@ export function Viewer({ overlay = null }: { overlay?: Overlay | null }) {
       data-testid="viewer"
       data-mode={mode}
       data-part={part?.id}
+      data-colored={Boolean(shownOverlay?.values)}
       className="viewer relative h-full overflow-hidden"
     >
       {/* By default, the view waits until the edge of a panel stops moving before it follows. */}
@@ -77,7 +84,7 @@ export function Viewer({ overlay = null }: { overlay?: Overlay | null }) {
         raycaster={{ firstHitOnly: true }}
         onPointerMissed={onMissed}
       >
-        <Scene container={container} part={part} overlay={overlay?.contentId === part?.id ? overlay : null} />
+        <Scene container={container} part={part} overlay={shownOverlay} />
         <ContextWatch onChange={setLost} />
       </Canvas>
       {lost && (
@@ -131,7 +138,15 @@ function Scene({ container, part, overlay }: SceneProps) {
 
   return (
     <>
-      {part && <PartView part={part} colors={colors} tints={overlay?.tints} />}
+      {part && (
+        <PartView
+          part={part}
+          colors={colors}
+          tints={overlay?.tints}
+          values={overlay?.values}
+          isInert={overlay?.isInert}
+        />
+      )}
       {overlay?.scene}
       {showGrid && <GroundGrid placement={placement} colors={colors} />}
       <Hud>

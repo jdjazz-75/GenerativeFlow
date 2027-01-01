@@ -18,7 +18,9 @@ from app.jobs.manager import JobManager
 from app.jobs.registry import JOBS
 from app.main import create_app
 from app.schemas.jobs import FINAL_STATUSES
+from engine.geometry.part import Part
 from tests.fixtures.make_parts import make_parts
+from tests.support.engine_parts import read_again
 
 # Compiling takes much longer than the tests themselves: done once, for them and for the processes they start.
 os.environ.setdefault("NUMBA_CACHE_DIR", str(Path(__file__).parents[1] / ".pytest_cache" / "numba"))
@@ -77,6 +79,19 @@ def run_server(
 def parts(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Folder of the STEP files described in tests/fixtures/make_parts.py."""
     return make_parts(tmp_path_factory.mktemp("parts"))
+
+
+@pytest.fixture(scope="session")
+def known_part(parts, tmp_path_factory) -> Callable[[str], Part]:
+    """A part of make_parts.py, read once for all the tests."""
+    folder, known = tmp_path_factory.mktemp("known"), {}
+
+    def read(name: str) -> Part:
+        if name not in known:
+            known[name] = read_again(parts / f"{name}.step", folder / name)
+        return known[name]
+
+    return read
 
 
 @pytest.fixture

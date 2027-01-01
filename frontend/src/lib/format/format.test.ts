@@ -5,6 +5,8 @@ import {
   formatDeviation,
   formatExact,
   formatForInput,
+  formatGraduation,
+  formatResult,
   formatSignificant,
   formatSize,
   formatVolume,
@@ -49,7 +51,29 @@ describe("values compared with others", () => {
     [0.1875, "0,1875"],
     [1200.00001, "1 200"],
   ])("%d keeps four useful digits", (value, french) => {
-    expect(plain(formatSignificant(value, "fr"))).toBe(french);
+    expect(plain(formatSignificant(value, "fr", 4))).toBe(french);
+  });
+
+  it.each([
+    [12.3456, "12,3", "12.3"],
+    [0.000412345, "0,000412", "0.000412"],
+    [1234.5, "1 230", "1,230"],
+    [2, "2", "2"],
+    [-9.996, "-10", "-10"],
+    [-0, "0", "0"],
+  ])("a result of %d has three useful digits, without misleading zeros", (value, french, english) => {
+    expect(plain(formatResult(value, "fr"))).toBe(french);
+    expect(formatResult(value, "en")).toBe(english);
+  });
+
+  it.each([
+    [1.358, [1.358, 1.0185, 0.679, 0.3395, 0], ["1,36", "1,02", "0,68", "0,34", "0"]],
+    [11.44, [11.44, 5.72, 0, -5.72, -11.44], ["11,4", "5,7", "0", "-5,7", "-11,4"]],
+    [1234.5, [1234.5, 617.25, -0], ["1 230", "620", "0"]],
+    [0.000412, [0.000412, 0.000206], ["0,000412", "0,000206"]],
+    [0, [0], ["0"]],
+  ])("the graduations of a scale that ends at %d are as precise as its end", (strongest, values, french) => {
+    expect(values.map((value) => plain(formatGraduation(value, strongest, "fr")))).toEqual(french);
   });
 
   it.each([

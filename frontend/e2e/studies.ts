@@ -145,3 +145,11 @@ export async function press10kg(page: Page) {
   await page.keyboard.press("Enter");
   await expect(button(page, /^Effort 1 10 kg · 1 face/)).toBeVisible();
 }
+
+const json = (content: unknown) => new Blob([JSON.stringify(content)], { type: "application/json" });
+
+/** Change the open project without the interface, before a page shows it. */
+export async function writeContent(app: RunningApp, change: (content: OpenProject["content"]) => Partial<OpenProject["content"]>) {
+  const { id, revision, content } = await app.call<OpenProject>("GET", "project");
+  await app.call("PUT", "project/content", json({ project_id: id, revision, content: { ...content, ...change(content) } }));
+}

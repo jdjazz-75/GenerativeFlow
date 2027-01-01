@@ -5,11 +5,16 @@ import { useEngineBlock } from "@/lib/engine/useEngineBlock";
 
 import { useImports } from "./importStore";
 
-/** Why no import can start now, or undefined when one can. */
-export function useImportBlock(): string | undefined {
+interface BlockOptions {
+  /** For an action that asks before it stops an analysis: see `mayInterrupt`. */
+  canInterrupt?: boolean;
+}
+
+/** Why nothing can replace or move the open project now, or undefined when something can. */
+export function useImportBlock({ canInterrupt = false }: BlockOptions = {}): string | undefined {
   const { t } = useTranslation();
   const engineBlock = useEngineBlock();
-  const busy = useEngine((state) => isActive(state.job));
+  const busy = useEngine(({ job }) => isActive(job) && !(canInterrupt && job?.kind === "analyse"));
   const sending = useImports((state) => state.sending);
   return engineBlock ?? (busy || sending ? t("jobs.busy") : undefined);
 }

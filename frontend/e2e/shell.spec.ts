@@ -12,7 +12,7 @@ test("the model and the study are open, and the other steps say what is missing"
   await expect(home.getByRole("button", { name: "Modèle", exact: true })).toHaveAttribute("aria-current", "step");
   await openStep(home, "Étude");
   await openStep(home, "Modèle");
-  const missing = { Calcul: "Aucune fixation", Résultat: "calcul", Export: "résultat" };
+  const missing = { Calcul: "Aucune fixation", Résultat: "forme optimisée", Export: "résultat" };
   for (const [step, reason] of Object.entries(missing)) {
     const button = home.getByRole("button", { name: step, exact: true });
     await expect(button).toHaveAttribute("aria-disabled", "true");

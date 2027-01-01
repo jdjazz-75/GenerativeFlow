@@ -20,7 +20,6 @@ Complète les contrats des features [002](../../002-import-step-visualisation/co
 | GET | `/api/analyses` | | 200 liste de `Analysis` | |
 | POST | `/api/analyses` | `{ part_id, study, quality }` | 202 `Job` | 409 `job_busy`, `model_changed` ; 422 `invalid_request` |
 | GET | `/api/analyses/{id}/surface` | | 200 `application/octet-stream` | 404 `analysis_not_found` |
-| GET | `/api/analyses/qualities` | | 200 liste de `QualityInfo` | 409 `model_changed` sans pièce ouverte |
 
 - Sans projet ouvert, la liste des analyses est vide.
 - L'étude envoyée est celle de l'écran, peut-être pas encore enregistrée. Le moteur refait le contrôle de la feature 004 et finit en échec, avec `study_not_ready`, s'il reste une erreur bloquante.
@@ -28,10 +27,11 @@ Complète les contrats des features [002](../../002-import-step-visualisation/co
 - `surface` ne change jamais pour un `id` donné : le navigateur peut la garder. Format : [surface.md](surface.md).
 - `id` est cherché dans la liste des analyses, et ne sert jamais à fabriquer un chemin.
 
-## Étude (user story 5)
+## Finesse (user story 5)
 
 | Méthode | Chemin | Corps | Réponse | Erreurs |
 |---|---|---|---|---|
+| GET | `/api/analyses/qualities` | | 200 liste de `QualityInfo` | 409 `model_changed` sans pièce ouverte |
 | POST | `/api/study/walls` | `{ part_id }` | 200 `WallReport` | comme `/api/study/check` |
 
 ## Progression

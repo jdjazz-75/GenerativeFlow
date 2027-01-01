@@ -2,6 +2,7 @@ import { create } from "zustand";
 
 import { api, ApiError, type Job } from "@/lib/api/client";
 import { isActive, useEngine } from "@/lib/engine/engineStore";
+import { mayInterrupt } from "@/lib/engine/interruption";
 import { saveNow } from "@/lib/project/sync";
 
 import { extensionOf, fileNameProblem } from "./files";
@@ -30,19 +31,26 @@ function endedJobId() {
   return job && !isActive(job) ? job.id : null;
 }
 
+/** The one to import, or why none can be. */
+function onlyFileOf(files: Iterable<File>): File | ApiError {
+  const [file, ...others] = files;
+  if (!file || others.length > 0) return new ApiError("several_files");
+  const problem = fileNameProblem(file.name);
+  return problem ? new ApiError(problem, { extension: extensionOf(file.name) }) : file;
+}
+
 export const useImports = create<ImportState>()((set, get) => ({
   sending: false,
   refusal: null,
   refused: "import_step",
   closedJobId: null,
-  importFiles: (files) =>
-    get().run(async () => {
-      const [file, ...others] = files;
-      if (!file || others.length > 0) throw new ApiError("several_files");
-      const problem = fileNameProblem(file.name);
-      if (problem) throw new ApiError(problem, { extension: extensionOf(file.name) });
-      return api.importFile(file);
-    }),
+  importFiles: async (files) => {
+    const file = onlyFileOf(files);
+    const isRefused = file instanceof ApiError;
+    // A file that is refused must not stop an analysis first.
+    if (!isRefused && !(await mayInterrupt("import"))) return;
+    return get().run(() => (isRefused ? Promise.reject(file) : api.importFile(file)));
+  },
   openProject: (name) => get().run(() => api.openProject(name), "open_project"),
   run: async (request, reading = "import_step") => {
     set({ sending: true, refusal: null, refused: reading, closedJobId: endedJobId() });

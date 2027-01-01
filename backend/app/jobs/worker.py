@@ -15,6 +15,7 @@ from multiprocessing.synchronize import Event
 from pathlib import Path
 from typing import Any
 
+from app.core.files import is_disk_full
 from app.core.logs import setup_logging
 from app.jobs.messages import (
     JobCancelled,
@@ -104,6 +105,13 @@ def _exit_with_parent() -> None:
         os._exit(1)
 
 
+def _cause(error: Exception) -> str:
+    """What any job may run out of. The user can do something about it."""
+    if isinstance(error, MemoryError):
+        return "out_of_memory"
+    return "disk_full" if isinstance(error, OSError) and is_disk_full(error) else "job_failed"
+
+
 def _run(request: RunJob, connection: Connection, cancel: Event) -> WorkerMessage:
     last_report = 0.0
 
@@ -123,8 +131,8 @@ def _run(request: RunJob, connection: Connection, cancel: Event) -> WorkerMessag
     except EngineError as error:
         logger.warning("Job %s failed: %s %s", request.job_id, error.code, error.params)
         return JobFailed(request.job_id, error.code, error.params)
-    except Exception:
+    except Exception as error:
         logger.exception("Job %s failed unexpectedly", request.job_id)
-        return JobFailed(request.job_id, "job_failed")
+        return JobFailed(request.job_id, _cause(error))
     logger.info("Job %s succeeded", request.job_id)
     return JobSucceeded(request.job_id, result)

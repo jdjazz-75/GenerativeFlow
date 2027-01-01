@@ -5,6 +5,7 @@ import { Button } from "@/components/Button";
 import { Notice } from "@/components/Notice";
 import type { Language } from "@/i18n";
 import { api, type Part } from "@/lib/api/client";
+import { mayInterrupt } from "@/lib/engine/interruption";
 import { formatSize } from "@/lib/format";
 import { useImports } from "@/lib/model/importStore";
 import { useImportBlock } from "@/lib/model/useImportBlock";
@@ -22,7 +23,10 @@ export function UnitNotice() {
 
 function UnitQuestion({ part, onKeep }: { part: Part; onKeep: () => void }) {
   const { t, i18n } = useTranslation();
-  const blocked = useImportBlock();
+  const blocked = useImportBlock({ canInterrupt: true });
+  const correct = async (unit: (typeof UNITS)[number]) => {
+    if (await mayInterrupt("unit")) await useImports.getState().run(() => api.correctUnit(part.id, unit));
+  };
   const size = t("model.size_value", { size: formatSize(part.size_mm, i18n.language as Language) });
   return (
     <Notice kind="warning" title={t("model.unit.title")}>
@@ -35,11 +39,7 @@ function UnitQuestion({ part, onKeep }: { part: Part; onKeep: () => void }) {
           <>
             <span className="ml-2">{t("model.unit.correct")}</span>
             {UNITS.filter((unit) => unit !== part.unit).map((unit) => (
-              <Button
-                key={unit}
-                blocked={blocked}
-                onClick={() => void useImports.getState().run(() => api.correctUnit(part.id, unit))}
-              >
+              <Button key={unit} blocked={blocked} onClick={() => void correct(unit)}>
                 {t(`model.unit.names.${unit}`)}
               </Button>
             ))}

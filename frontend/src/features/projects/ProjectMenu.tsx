@@ -15,14 +15,14 @@ export function ProjectMenu() {
 
 function OpenProjectMenu({ name }: { name: string }) {
   const { t } = useTranslation();
-  const busy = useImportBlock();
+  const blocked = useImportBlock({ canInterrupt: true });
   const close = useProjectActions((state) => state.close);
   const { actions, dialog } = useProjectCommands(name);
   return (
     <div className="flex min-w-0 items-center gap-1">
       <MenuButton
         label={t("projects.menu")}
-        actions={[{ label: t("projects.home"), blocked: busy, onSelect: () => void close() }, ...actions]}
+        actions={[{ label: t("projects.home"), blocked, onSelect: () => void close() }, ...actions]}
       />
       <span className="truncate font-semibold" title={name}>
         {name}

@@ -35,6 +35,7 @@ async def stream_events(
                 job=job,
                 model_revision=model.revision,
                 project_revision=projects.revision,
+                analysis_revision=projects.analysis_revision,
             )
             await asyncio.sleep(MIN_INTERVAL_S)
             with contextlib.suppress(TimeoutError):

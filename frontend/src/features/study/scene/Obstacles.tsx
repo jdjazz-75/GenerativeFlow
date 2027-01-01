@@ -6,10 +6,10 @@ import { BoxGeometry, CylinderGeometry, DoubleSide, EdgesGeometry, type Plane } 
 import type { Obstacle, Part } from "@/lib/api/client";
 import { type Space, spaceOf } from "@/lib/study/obstacles";
 import { useStudyStore } from "@/lib/study/studyStore";
+import { Mark } from "@/viewer/Mark";
 import { useClippingPlane } from "@/viewer/section";
 import { useThemeColors } from "@/viewer/themeColors";
 
-import { Mark } from "./Mark";
 import { middleOf, sizeOf, turnOf } from "./pose";
 
 /** Of size 1, and never freed: only their scale changes, while a handle is dragged for example. */

@@ -5,6 +5,7 @@ from enum import StrEnum
 
 from pydantic import AwareDatetime, BaseModel, Field, NonNegativeInt
 
+from app.schemas.analysis import Quality
 from app.schemas.common import ErrorCode
 from app.schemas.model import LengthUnit
 from app.schemas.study import Study
@@ -29,6 +30,8 @@ class ProjectContent(BaseModel, frozen=True):
     studies: list[Study] = Field(min_length=1)
     active_study_id: str
     """The one on the screen. The first one stands in for an unknown one."""
+    quality: Quality = Quality.STANDARD
+    """Of the next computation. It changes nothing to the studies."""
 
 
 class ProjectFile(ProjectContent, frozen=True):

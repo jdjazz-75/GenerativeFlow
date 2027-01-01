@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 
 from app.api import (
+    analyses,
     events,
     health,
     jobs,
@@ -28,6 +29,7 @@ from app.jobs.manager import JobManager
 from app.jobs.registry import CHECKS, JOBS, PREPARATION
 from app.jobs.worker import WorkerSetup
 from app.schemas.common import ErrorCode, ErrorInfo
+from app.services.analyses import Analyses
 from app.services.model_store import ModelStore
 from app.services.study_checks import StudyChecks
 from app.services.verifications import Verifications
@@ -69,6 +71,7 @@ def create_app(
     app.state.model = model_store
     app.state.workspace = workspace
     app.state.checks = checks
+    app.state.analyses = Analyses(settings, manager, model_store, workspace)
     app.state.verifications = Verifications(settings, manager)
     app.state.instance_id = uuid.uuid4().hex
     app.add_middleware(LocalOnlyMiddleware)
@@ -76,7 +79,7 @@ def create_app(
 
     api = APIRouter(prefix="/api")
     modules = (health, system, preferences, materials, jobs, projects, project, model, study)
-    for module in (*modules, verification, events):
+    for module in (*modules, verification, analyses, events):
         api.include_router(module.router)
 
     @api.api_route("/{path:path}", include_in_schema=False)

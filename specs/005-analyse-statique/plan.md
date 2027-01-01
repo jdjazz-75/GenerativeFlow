@@ -103,6 +103,8 @@ backend/
 │   ├── material.py                 matière vue par le moteur : E, ν, densité
 │   ├── geometry/voxels.py          grille ; matière exacte de chaque voxel
 │   ├── geometry/sampling.py        points, aires et normales répartis sur des triangles ; découpe jointive
+│   ├── geometry/fine_surface.py    surface de la pièce assez fine pour porter les valeurs (user story 2)
+│   ├── surface_format.py           en-tête et taille du fichier des résultats, sans NumPy : lu aussi par l'API
 │   ├── validation/walls.py         épaisseur des parois (user story 5)
 │   └── fem/
 │       ├── element.py              matrices du cube, de ses modes internes et d'un voxel coupé
@@ -123,17 +125,19 @@ backend/
 │   ├── schemas/project.py          qualité
 │   ├── services/verifications.py   résultat, version du calcul, vitesse
 │   ├── services/analyses.py        lancer, installer, lister, retirer
+│   ├── services/analysis_folder.py les analyses d'un projet sur le disque
 │   └── api/verification.py, analyses.py
 └── tests/
     ├── validation/                 cas de référence et contrôles croisés
     ├── unit/                       test_voxels, test_sampling, test_element, test_kernels, test_multigrid,
-    │                               test_stress, test_walls, test_surface_file
+    │                               test_stress, test_walls, test_surface_file, test_fine_surface
     └── integration/                test_verification, test_analyses, test_worker_warmup
 frontend/src/
 ├── lib/analysis/                   fichier de surface, champs, échelle, analyse périmée, qualité, état affiché
 ├── features/system/Verification.tsx   section du panneau « À propos »
+├── lib/engine/interruption.ts      demander avant de perdre un calcul ; `features/jobs/InterruptNotice.tsx` l'affiche
 ├── features/solve/                 panneau de l'étape Calcul, légende, sonde, déformée, qualité, scène 3D
-└── viewer/                         pièce colorée par valeur ; échelles de couleurs dans themeColors
+└── viewer/                         pièce colorée par valeur (`ValueSurface`), `colorScale`, coupe hachurée (`hatch`)
 frontend/e2e/                       verification.spec.ts, solve.spec.ts
 ```
 

@@ -28,6 +28,9 @@
 - Matière conservée : `keptRegions` de `lib/study/preserved` réunit ce qui est choisi et ce qui l'est d'office. Le moteur en fait un maillage, jamais l'interface.
 - Nom donné par l'utilisateur : `lib/format/naming` pour comparer et trouver un nom libre. Un nom par défaut est enregistré `null`, pour suivre la langue.
 - Liste de contrôle : les règles sont dans le moteur, l'interface ne fait que traduire ses codes (`lib/study/checks`). Ne jamais refaire un contrôle ici. En attendant la réponse suivante, `withoutLost` retire ce qui parle d'un élément supprimé.
+- Action qui ferait perdre un calcul (fermer, importer, changer l'unité) : `mayInterrupt` de `lib/engine/interruption` pose la question, annule et attend la fin. Le bouton utilise alors `useImportBlock({ canInterrupt: true })`, et reste actif pendant une analyse.
+- Étape Calcul : `useShownAnalysis` de `lib/analysis` dit quelle analyse montrer, pour quel cas, et si elle est périmée. Cela se déduit de l'étude en cours (`isOutdated`), et n'est jamais enregistré. Un nouveau champ de l'étude doit être ajouté, ou non, à cette comparaison.
+- Valeur calculée : `formatResult` (trois chiffres significatifs), jamais un nombre fixe de décimales.
 - `Ctrl + Z` hors d'un champ : Edge y annule la dernière frappe de la page. `UndoButtons` l'en empêche.
 
 ## Vue 3D
@@ -49,6 +52,7 @@
 - Poignées dans la vue : `TransformControls` de drei. Appeler `suspend` du `controller` pendant le geste, et `setOnHandle` quand la souris est dessus, sinon la face de derrière serait choisie. Avant de réagir à la souris, la pièce demande `isPicking`. Ses couleurs d'origine sont proches de celles des zones : `paint` lui donne celles du repère X, Y, Z.
 - Question sur la forme de la pièce (« cette direction est-elle libre ? ») : `viewer/probe`, qui interroge la surface montrée.
 - Couleur d'une face sous un dessin transparent : `PartView` redessine par-dessus les faces teintées, survolées ou choisies (`PartGeometry.copyOf`).
+- Pièce colorée par valeur : `overlay.values` de `Viewer`, dessinée par `ValueSurface` à la place de la pièce. Les couleurs viennent de `viewer/colorScale`, et la légende utilise les mêmes. `isInert` : la souris ne désigne plus de face.
 - Textes en 3D : `textTexture`, `Label`, ou `Html` de drei pour ce qu'un lecteur d'écran doit lire. Le `Text` de drei télécharge une police, or l'application est hors ligne.
 - Cube de vue : forme et zones dans `cubeShape.ts`, aspect dans `CubeMaterial.tsx`. Les deux partagent la même formule.
 - Libérer géométries et matériaux quand un modèle est remplacé.
@@ -63,6 +67,7 @@
 - Bouton « Annuler » dans un parcours : ajouter `exact: true`, car « Annuler la modification » est dans la barre d'application.
 - Étape dans un parcours : `openStep(page, "Étude")`. Un projet s'ouvre toujours sur Modèle.
 - Étude dans un parcours : `openStudy`, `fixWall`, `press10kg`, `slide` et `stretch` (tirer une poignée), `shareAround` (couleur dans la vue) et les zones de l'écran, dans `e2e/studies.ts`.
+- Étude toute faite dans un parcours : `writeContent(app, change)` de `e2e/studies.ts` l'envoie au serveur, sans passer par l'écran.
 - Pièces dans un parcours : `importPart`, `onScreen` (point de la pièce vers pixels) et `settled` de `e2e/parts.ts`. L'application est partagée : la pièce du test précédent peut être encore là.
 - Parcours qui mesure une durée : mettre `{ tag: "@alone" }`, il passera seul, après tous les autres. Pour lancer seulement ceux-là : `npx playwright test --project=durations --no-deps`.
 - Clic sur un bouton grisé : `click({ force: true })`, sinon Playwright attend qu'il devienne actif.

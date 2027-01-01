@@ -11,7 +11,7 @@ import { useImportBlock } from "@/lib/model/useImportBlock";
 export function ImportButton({ look = "tool" }: { look?: "tool" | "button" }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
-  const blocked = useImportBlock();
+  const blocked = useImportBlock({ canInterrupt: true });
   const choose = () => input.current?.click();
   return (
     <>

@@ -74,7 +74,8 @@ function Report({ result }: { result: Result }) {
 function Case({ check }: { check: ReferenceCheck }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language as Language;
-  const value = (number: number) => `${formatSignificant(number, language)} ${check.unit}`;
+  // Four digits tell 3.36 from 3.323, and 30.14 from 29.83.
+  const value = (number: number) => `${formatSignificant(number, language, 4)} ${check.unit}`;
   return (
     <li>
       <div className="flex items-center gap-1.5">

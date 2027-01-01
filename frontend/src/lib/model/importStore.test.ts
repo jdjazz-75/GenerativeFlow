@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, ApiError, type Job } from "@/lib/api/client";
 import { useEngine } from "@/lib/engine/engineStore";
+import { useInterruption } from "@/lib/engine/interruption";
 import { useProject } from "@/lib/project/projectStore";
 import { openedProject } from "@/test/projects";
 
@@ -27,10 +28,13 @@ beforeEach(() => {
 
 describe("imports", () => {
   it("sends one STEP file and forgets the previous failure", async () => {
-    const send = vi.spyOn(api, "importFile").mockResolvedValue(job);
+    let accept: (job: Job) => void = () => undefined;
+    const send = vi.spyOn(api, "importFile").mockReturnValue(new Promise((resolve) => (accept = resolve)));
     const step = file("part.step");
     const sent = imports().importFiles([step]);
+    await vi.waitFor(() => expect(send).toHaveBeenCalled());
     expect(imports().sending).toBe(true);
+    accept(job);
     await sent;
     expect(send).toHaveBeenCalledExactlyOnceWith(step);
     expect(imports()).toMatchObject({ sending: false, refusal: null, closedJobId: "previous" });
@@ -48,6 +52,21 @@ describe("imports", () => {
     expect(imports().refusal?.code).toBe(code);
     imports().close();
     expect(imports().refusal).toBeNull();
+  });
+
+  it("asks before it stops an analysis, but not for a file that is refused anyway", async () => {
+    const send = vi.spyOn(api, "importFile").mockResolvedValue(job);
+    useEngine.setState({ job: { ...job, kind: "analyse", status: "running" } });
+    await imports().importFiles([file("part.stl")]);
+    expect(useInterruption.getState().asked).toBeNull();
+    expect(imports().refusal?.code).toBe("mesh_format");
+
+    const sent = imports().importFiles([file("part.step")]);
+    expect(useInterruption.getState().asked).toBe("import");
+    expect(imports().sending).toBe(false);
+    useInterruption.getState().keep();
+    await sent;
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("saves the open project first, and sends nothing when it cannot be saved", async () => {

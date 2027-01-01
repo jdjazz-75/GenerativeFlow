@@ -29,6 +29,26 @@
   --app-obstacle: #d64545;
   --app-support: #7a5cc7;
   --app-load: #e08a1e;
+
+  /* Results: the darker, the stronger, in both themes. Their lightness alone is enough for a colour-blind
+     reader, and none of them is the colour of a zone. See specs/005-analyse-statique/research.md, R13. */
+  --app-level-0: #ccecec;
+  --app-level-1: #7ac9cb;
+  --app-level-2: #25a2a6;
+  --app-level-3: #097679;
+  --app-level-4: #024c4f;
+  --app-neutral: #e5e4e2;
+  --app-tension-1: #ccb785;
+  --app-tension-2: #a98b41;
+  --app-tension-3: #806304;
+  --app-tension-4: #533f03;
+  --app-compression-1: #a2bbe0;
+  --app-compression-2: #6d91c6;
+  --app-compression-3: #3967ab;
+  --app-compression-4: #0a3f86;
+  /* Matter cut by the section plane of a coloured part: hatched, so that it is not taken for a value. */
+  --app-hatch: #9aa1a9;
+  --app-hatch-line: #5d656e;
 }
 
 :root[data-theme="dark"] {

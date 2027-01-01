@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
   AlwaysStencilFunc,
   BackSide,
@@ -14,11 +14,16 @@ import {
   type WebGLRenderer,
 } from "three";
 
+import { hatchTexture } from "./hatch";
+
 /** Backs of faces count for one, fronts for minus one: what is left is the matter that the plane goes through. */
 const COUNTS = [
   { side: BackSide, operation: IncrementWrapStencilOp },
   { side: FrontSide, operation: DecrementWrapStencilOp },
 ];
+
+/** Across twice the radius of the part. */
+const HATCHES = 40;
 
 const PLANE_FRONT = new Vector3(0, 0, 1);
 
@@ -29,6 +34,8 @@ interface SectionPlaneProps {
   radius: number;
   plane: Plane;
   color: string;
+  /** Hatched with this colour, where a plain one could be taken for a value. */
+  lineColor?: string | undefined;
   /** For a transparent part: the cut matter is seen through it. */
   isVisibleFromBehind?: boolean;
   /** For something inside the part: it lets the cut of the part show through. */
@@ -37,7 +44,7 @@ interface SectionPlaneProps {
 
 /** The matter cut by the section plane, filled with a plain colour. The surface must be closed. */
 export function SectionPlane(props: SectionPlaneProps) {
-  const { surface, origin, radius, plane, color, isVisibleFromBehind = false, isOver = false } = props;
+  const { surface, origin, radius, plane, color, lineColor, isVisibleFromBehind = false, isOver = false } = props;
   const place = useMemo(
     () => ({
       position: plane.projectPoint(new Vector3(...origin), new Vector3()),
@@ -45,6 +52,8 @@ export function SectionPlane(props: SectionPlaneProps) {
     }),
     [origin, plane],
   );
+  const hatch = useMemo(() => (lineColor ? hatchTexture(color, lineColor, HATCHES) : null), [color, lineColor]);
+  useEffect(() => () => hatch?.dispose(), [hatch]);
   // One after the other: the counts of the part, its cut, then those of what is inside it.
   const order = isOver ? 2 : 0;
   return (
@@ -73,7 +82,9 @@ export function SectionPlane(props: SectionPlaneProps) {
       <mesh {...place} renderOrder={order + 1}>
         <planeGeometry args={[2 * radius, 2 * radius]} />
         <meshBasicMaterial
-          color={color}
+          key={hatch ? "hatched" : "plain"} // three.js compiles the picture into the material
+          color={hatch ? "white" : color}
+          map={hatch}
           side={isVisibleFromBehind ? DoubleSide : FrontSide}
           toneMapped={false}
           transparent={isOver}

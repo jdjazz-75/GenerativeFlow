@@ -12,6 +12,7 @@ JOBS: Mapping[str, str] = {
     JobKind.IMPORT_STEP: "engine.geometry.importing:import_step",
     JobKind.OPEN_PROJECT: "engine.geometry.importing:import_step",
     JobKind.VERIFY: "engine.fem.reference:verify",
+    JobKind.ANALYSE: "engine.fem.analysis:analyse",
 }
 
 PREPARATION = "engine.fem.warmup:steps"
