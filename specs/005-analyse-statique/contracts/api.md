@@ -10,7 +10,7 @@ Complète les contrats des features [002](../../002-import-step-visualisation/co
 | POST | `/api/verification` | | 202 `Job` | 409 `job_busy` |
 
 - Aucun projet n'a besoin d'être ouvert.
-- Une vérification terminée est enregistrée, même si un cas est hors tolérance. Le travail finit alors en échec, avec `verification_failed`.
+- Une vérification terminée est enregistrée, même si un cas est hors tolérance ou n'aboutit pas. Le travail finit alors en échec, avec `verification_failed` et le premier cas concerné.
 - Une vérification annulée ou interrompue laisse la précédente en place.
 
 ## Analyses du projet ouvert

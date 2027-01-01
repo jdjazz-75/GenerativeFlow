@@ -62,14 +62,15 @@ class Verifications:
         return self._jobs.submit(JobKind.VERIFY, on_finish=self._keep)
 
     def _keep(self, job: Job) -> None:
-        """A case out of its tolerance is a result to keep, and a failure to announce."""
+        """A case that went wrong is a result to keep, and a failure to announce."""
         if job.status is not JobStatus.SUCCEEDED or job.result is None:
             return
         saved = _Saved.model_validate(
             {"date": datetime.now(UTC), "engine": engine_version(), "checks": job.result["checks"]}
         )
         write_atomically(self._settings.data_dir / FILE_NAME, saved.model_dump_json(indent=2))
-        keep_speed(self._settings, job.result["speed"])
+        if job.result["speed"]:
+            keep_speed(self._settings, job.result["speed"])
         for check in saved.checks:
             if not check.is_passed:
                 raise AppError(ErrorCode.VERIFICATION_FAILED, status=500, params={"case": check.code.value})

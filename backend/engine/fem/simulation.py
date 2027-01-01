@@ -81,14 +81,19 @@ class Simulation:
         self.grids = Multigrid(self.matter, material, self._springs, direct_below, ctx.part(0.3, 1))
 
     def solve(self, pushes: Sequence[Push], ctx: RunContext = SILENT) -> "Response":
+        """An answer that can be trusted, or none."""
+        response = self.respond(pushes, ctx)
+        if not response.balance.error <= LARGEST_IMBALANCE:
+            raise EngineError("no_convergence")
+        return response
+
+    def respond(self, pushes: Sequence[Push], ctx: RunContext = SILENT) -> "Response":
+        """Even out of balance: only for who looks at the balance. Anything else goes through `solve`."""
         force = self.force_on_nodes(pushes)
         start = time.perf_counter()
         displacement, iterations = conjugate_gradient(self.grids, force, ctx)
         seconds = time.perf_counter() - start
-        balance = self._balance(displacement, pushes)
-        if not balance.error <= LARGEST_IMBALANCE:
-            raise EngineError("no_convergence")
-        return Response(self, displacement, iterations, seconds, balance)
+        return Response(self, displacement, iterations, seconds, self._balance(displacement, pushes))
 
     def force_on_nodes(self, pushes: Iterable[Push]) -> np.ndarray:
         nodes = np.zeros_like(self.grids.levels[0].inverse)
@@ -130,7 +135,7 @@ class Simulation:
 
 @dataclass(frozen=True, slots=True)
 class Response:
-    """Of a part to a set of forces. It is balanced, otherwise it would not exist."""
+    """Of a part to a set of forces."""
 
     simulation: Simulation
     displacement: np.ndarray

@@ -8,7 +8,7 @@ import { api, type ReferenceCheck, type Verification as Result } from "@/lib/api
 import { describeUnknownError } from "@/lib/api/errors";
 import { isActive, useEngine } from "@/lib/engine/engineStore";
 import { useEngineBlock } from "@/lib/engine/useEngineBlock";
-import { formatDateTime, formatDeviation, formatPercent, formatSignificant } from "@/lib/format";
+import { formatDateTime, formatDeviation, formatPercent, formatResult } from "@/lib/format";
 
 /** Is the computation right, on this PC? It is compared with problems whose answer is known. */
 export function Verification() {
@@ -74,24 +74,27 @@ function Report({ result }: { result: Result }) {
 function Case({ check }: { check: ReferenceCheck }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language as Language;
-  // Four digits tell 3.36 from 3.323, and 30.14 from 29.83.
-  const value = (number: number) => `${formatSignificant(number, language, 4)} ${check.unit}`;
+  const value = (number: number) => `${formatResult(number, language)} ${check.unit}`;
+  const expected = value(check.expected);
+  const tolerance = formatPercent(check.tolerance_percent / 100, language, 1);
   return (
     <li>
       <div className="flex items-center gap-1.5">
         <span className="min-w-0 grow">{t(`verification.cases.${check.code}`)}</span>
         {!check.is_passed && <CircleAlert size={14} aria-hidden className="shrink-0" />}
         <span className={`shrink-0 tabular-nums ${check.is_passed ? "" : "font-semibold"}`}>
-          {formatDeviation(check.error_percent, language)}
+          {check.error_percent !== null && formatDeviation(check.error_percent, language)}
         </span>
       </div>
-      {!check.is_passed && <p className="font-semibold">{t("verification.out_of_tolerance")}</p>}
+      {!check.is_passed && (
+        <p className="font-semibold">
+          {t(check.computed === null ? "verification.no_answer" : "verification.out_of_tolerance")}
+        </p>
+      )}
       <p className="text-xs text-muted">
-        {t("verification.values", {
-          expected: value(check.expected),
-          computed: value(check.computed),
-          tolerance: formatPercent(check.tolerance_percent / 100, language, 1),
-        })}
+        {check.computed === null
+          ? t("verification.values_without_answer", { expected, tolerance })
+          : t("verification.values", { expected, computed: value(check.computed), tolerance })}
       </p>
     </li>
   );

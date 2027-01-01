@@ -41,7 +41,8 @@
 - Suite rapide : `python -m tests.fast`, moins de 60 s. Un nouveau fichier y est pris sans rien faire.
 - `tests/unit` : rapides, sans serveur ni processus. Le moteur s'y teste par appel direct.
 - `tests/integration` : API complète avec `httpx`, projets dans `tmp_path`. Les vrais Documents et la vraie corbeille ne servent que dans `Settings.from_env`, sans `GENERATIVEFLOW_DATA_DIR`.
-- `tests/validation` : comparaison à des solutions connues. Ne jamais élargir une tolérance pour faire passer un test : chercher la cause. Les cas montrés dans « À propos » sont définis une seule fois, dans `engine/fem/reference.py`.
+- `tests/validation` : comparaison à des solutions connues. Ne jamais élargir une tolérance pour faire passer un test : chercher la cause. Les cas montrés dans « À propos » sont définis une seule fois, dans `engine/fem/reference.py`. Une pièce ajoutée à `make_parts.py` y est analysée d'office (`test_every_part.py`).
+- Résultat d'un calcul : toujours par `Simulation.solve`, qui refuse une réponse mal équilibrée. `respond` la donne quand même, pour les seuls cas de référence : là, l'écart est la réponse.
 - Marquer `@pytest.mark.slow` tout test de plus de 2 s.
 - `test_launch.py` démarre la vraie application : l'interface doit être construite.
 - Pièces STEP de test : générées par `tests/fixtures/make_parts.py`, disponibles par la fixture `parts`. Seule exception stockée : `noisy_countersink.step`, un défaut de Fusion impossible à reproduire.

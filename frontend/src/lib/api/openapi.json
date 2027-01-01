@@ -3086,11 +3086,25 @@
             "title": "Expected"
           },
           "computed": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Computed"
           },
           "error_percent": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Error Percent"
           },
           "tolerance_percent": {

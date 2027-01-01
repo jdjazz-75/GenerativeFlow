@@ -73,6 +73,28 @@ def test_one_case_out_of_its_tolerance_is_a_failure(start):
     assert [check["code"] for check in known["checks"] if not check["is_passed"]] == ["hole_stress"]
 
 
+def test_a_case_without_an_answer_is_a_failure_too(start, settings):
+    """US1/AC9, FR-008: « About » must not go on saying that the computation is right."""
+    verify(start("verified"))
+    (settings.data_dir / "speed.json").unlink()
+    server = start("verified_without_answer")
+    job = verify(server)
+    assert job["error"] == {"code": "verification_failed", "params": {"case": "beam_deflection"}}
+    known = read(server)
+    assert not known["is_passed"] and not known["is_outdated"]
+    assert known["checks"][0] == {
+        "code": "beam_deflection",
+        "unit": "mm",
+        "expected": 4,
+        "computed": None,
+        "error_percent": None,
+        "tolerance_percent": 5,
+        "is_passed": False,
+    }
+    assert read(start("verified")) == known
+    assert not (settings.data_dir / "speed.json").exists()
+
+
 def test_the_last_result_stays_when_the_next_one_is_cancelled(start):
     """SC-008"""
     server = start("verified")

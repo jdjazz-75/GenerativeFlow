@@ -179,7 +179,7 @@
     "part_open": "The surface of the part is not closed: there is no telling where the matter is. Export the part again from Fusion.",
     "part_cut": "A piece of the part is not linked to any support. Add a support, or choose a finer quality if the part has thin walls.",
     "no_convergence": "The computation does not reach an answer: no result is given. Check that the supports really hold the part, or choose a finer quality.",
-    "verification_failed": "The case “$t(verification.cases.{{case}})” is out of tolerance. Do not trust the results of the computation on this PC.",
+    "verification_failed": "The check of the computation failed on the case “$t(verification.cases.{{case}})”. Do not trust the results of the computation on this PC.",
     "file_unreadable": "Windows does not allow this file to be read. Check that it still exists and that no other program is using it, then try again.",
     "several_files": "Import one file at a time.",
     "out_of_memory": "This computer does not have enough free memory for this computation. Close other programs or choose a coarser quality, then try again.",
@@ -215,7 +215,7 @@
     "date": "Checked on {{date}}",
     "verdicts": {
       "passed": "The computation is right: every case is within its tolerance.",
-      "failed": "At least one case is out of tolerance. Do not trust the results of the computation on this PC.",
+      "failed": "At least one case failed. Do not trust the results of the computation on this PC.",
       "outdated": "The computation has changed since this check. Run it again."
     },
     "cases": {
@@ -226,7 +226,9 @@
       "reactions": "Balance of forces"
     },
     "out_of_tolerance": "Out of tolerance",
-    "values": "Expected {{expected}}, computed {{computed}}, tolerance {{tolerance}}"
+    "no_answer": "No result: the computation does not reach an answer",
+    "values": "Expected {{expected}}, computed {{computed}}, tolerance {{tolerance}}",
+    "values_without_answer": "Expected {{expected}}, tolerance {{tolerance}}"
   },
   "panels": {
     "collapse": "Collapse the panel",

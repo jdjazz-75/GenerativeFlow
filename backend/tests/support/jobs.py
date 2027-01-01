@@ -122,7 +122,7 @@ REFERENCES = {
 }
 
 
-def _verification(errors: dict[str, float], cells: int) -> dict[str, Any]:
+def _verification(errors: dict[str, float], cells: int, unsolved: tuple[str, ...] = ()) -> dict[str, Any]:
     """What the engine answers, without loading it."""
     checks = [
         {
@@ -136,6 +136,9 @@ def _verification(errors: dict[str, float], cells: int) -> dict[str, Any]:
         }
         for code, (unit, tolerance) in REFERENCES.items()
     ]
+    for check in checks:
+        if check["code"] in unsolved:
+            check |= {"computed": None, "error_percent": None, "is_passed": False}
     return {"checks": checks, "speed": {"seconds_per_cell_iteration": 5e-7, "iterations": 12, "cells": cells}}
 
 
@@ -145,6 +148,11 @@ def verified(ctx: RunContext) -> dict[str, Any]:
 
 def verified_wrongly(ctx: RunContext) -> dict[str, Any]:
     return _verification({"hole_stress": -7.5}, cells=300)
+
+
+def verified_without_answer(ctx: RunContext) -> dict[str, Any]:
+    """Not a single case is solved: this PC has no speed either."""
+    return _verification({}, 0, unsolved=tuple(REFERENCES)) | {"speed": None}
 
 
 def prepare_slowly() -> Iterator[None]:

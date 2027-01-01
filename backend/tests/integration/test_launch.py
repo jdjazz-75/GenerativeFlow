@@ -202,20 +202,20 @@ def test_a_project_survives_an_application_killed_while_it_saves(launcher, parts
         project = httpx.get(f"{api}/project").json()
         members = launcher.tree(process)
         killer = threading.Timer(delay, lambda members=members: [_kill(member) for member in members])
-        killer.start()
-        acknowledged = int(project["content"]["note"] or 0)
-        with suppress(httpx.HTTPError):
-            for number in range(acknowledged + 1, acknowledged + 10_000):
+        first = int(project["content"]["note"] or 0) + 1
+        with httpx.Client() as client, suppress(httpx.HTTPError):
+            for number in range(first, first + 10_000):
                 change = {
                     "project_id": project["id"],
                     "revision": project["revision"],
                     "content": project["content"] | {"note": str(number)},
                 }
-                project = httpx.put(f"{api}/project/content", json=change).json()
+                project = client.put(f"{api}/project/content", json=change).json()
                 acknowledged = int(project["content"]["note"])
+                if number == first:  # the delay is spent saving, however slow the first one was
+                    killer.start()
         killer.join()
         assert _wait_gone(members) == []
-        assert acknowledged > 0
 
         process = launcher.start()
         api = f"{launcher.wait_ready()}/api"

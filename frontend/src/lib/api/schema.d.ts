@@ -1204,9 +1204,9 @@ export interface components {
             /** Expected */
             expected: number;
             /** Computed */
-            computed: number;
+            computed: number | null;
             /** Error Percent */
-            error_percent: number;
+            error_percent: number | null;
             /** Tolerance Percent */
             tolerance_percent: number;
             /** Is Passed */

@@ -20,12 +20,12 @@ Schémas Pydantic de `backend/app/schemas/`. Ce document est la référence des 
 | `code` | `ReferenceCode` | |
 | `unit` | `mm`, `MPa` ou `N` | |
 | `expected` | nombre | Valeur théorique |
-| `computed` | nombre | Valeur calculée |
-| `error_percent` | nombre | Écart relatif, avec son signe |
+| `computed` | nombre ou vide | Valeur calculée. Vide si le calcul de ce cas n'aboutit pas : le cas a alors échoué |
+| `error_percent` | nombre ou vide | Écart relatif, avec son signe. Vide en même temps que `computed` |
 | `tolerance_percent` | nombre | |
 | `is_passed` | oui ou non | |
 
-`ReferenceCode`, liste fermée, avec les tolérances de [R11](research.md) : `beam_deflection`, `beam_stress`, `bar_elongation`, `hole_stress`, `reactions`. Ce dernier donne le plus grand écart rencontré sur les autres cas.
+`ReferenceCode`, liste fermée, avec les tolérances de [R11](research.md) : `beam_deflection`, `beam_stress`, `bar_elongation`, `hole_stress`, `reactions`. Ce dernier donne le plus grand écart rencontré sur les autres cas, en force et en moment comme dans [R7](research.md) : il peut donc être hors tolérance alors que la réaction a la bonne longueur. Il est vide si l'un d'eux n'aboutit pas.
 
 ### Fichiers des données de l'application
 
@@ -125,6 +125,7 @@ Trop mince : moins de 2 × `cell_size_mm`. L'épaisseur des zones conservées es
 |---|---|
 | `verify` | `engine.fem.reference:verify` |
 | `analyse` | `engine.fem.analysis:analyse` |
+| `measure_walls` | `engine.validation.checking:measure_walls` (user story 5). Dans le processus des contrôles de l'étude, pour répondre pendant un calcul |
 
 | `JobStage` ajouté | Moment |
 |---|---|
@@ -142,7 +143,7 @@ Trop mince : moins de 2 × `cell_size_mm`. L'épaisseur des zones conservées es
 | `part_cut` | | Une partie de la pièce n'est reliée à aucune fixation. Choisir une qualité plus fine |
 | `no_convergence` | | Le calcul n'aboutit pas. Vérifier les fixations, ou choisir une qualité plus fine |
 | `out_of_memory` | | Mémoire insuffisante. Choisir une qualité plus grossière, ou fermer d'autres logiciels |
-| `verification_failed` | `case` | Ce cas de référence est hors tolérance. Ne pas se fier aux calculs |
+| `verification_failed` | `case` | La vérification a échoué sur ce cas de référence, hors tolérance ou sans résultat. Ne pas se fier aux calculs |
 | `study_not_ready` | | L'étude a encore une erreur bloquante |
 | `analysis_not_found` | | L'analyse n'existe plus |
 

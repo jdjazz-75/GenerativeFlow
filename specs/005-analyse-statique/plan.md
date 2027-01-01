@@ -54,7 +54,7 @@ L'étape Calcul s'ouvre ensuite. Une analyse est un travail du processus de calc
 | VI. Ergonomie | Deux échelles de couleurs, lisibles par un daltonien et distinctes du vert et du rouge des zones. Annulation visible partout. Textes en `fr` et `en`. |
 | VII. Tests utiles | `tests/validation` est créé. Chaque noyau a un équivalent simple. Un test par user story au moins, écrit avant le code. La suite rapide se lance en trois parts simultanées (`tests/fast.py`) pour rester sous 60 s. |
 
-Résultat : conforme, sans dérogation.
+Résultat : conforme aux sept principes. Un écart à une contrainte de performance, la mémoire, est justifié dans [Complexity Tracking](#complexity-tracking).
 
 ## Architecture
 
@@ -164,4 +164,8 @@ frontend/e2e/                       verification.spec.ts, solve.spec.ts
 
 ## Complexity Tracking
 
-Aucune dérogation à justifier.
+| Écart | Pourquoi | Alternative plus simple, et raison de l'écarter |
+|---|---|---|
+| Une pièce longue, mince et en biais peut dépasser 4 Go pour 1 million de voxels : 6,0 Go mesurés sur une tige de 200 mm inclinée ([R8](research.md)) | La grille couvre toute la boîte de la pièce, vide compris, parce que les noyaux et la multigrille s'appuient sur des rangées régulières. Cette tige a 26 millions de nœuds de boîte, contre 1,4 million pour un bloc. Les autres formes mesurées tiennent dans la limite, même une boîte creuse (3,4 Go). Seule la qualité Très fin vise 1 million de voxels | Griser Très fin dès 4 Go : cela interdirait un calcul que la machine de référence, avec ses 32 Go, fait sans gêne. Ne garder que les nœuds proches de la matière supprimerait l'écart, mais demande d'indexer chaque voisin dans tous les noyaux : trop de complexité pour une forme rare |
+
+L'utilisateur reste protégé : la mémoire est estimée avant le lancement, 6,9 Go pour cette tige. Une qualité qui dépasse la mémoire libre est grisée avec sa raison, et refusée si elle est quand même demandée (FR-032).

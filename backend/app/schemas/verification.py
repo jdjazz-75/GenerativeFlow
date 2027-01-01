@@ -27,8 +27,9 @@ class ReferenceCheck(BaseModel, frozen=True):
     unit: ReferenceUnit
     expected: float
     """From theory."""
-    computed: float
-    error_percent: float
+    computed: float | None
+    """Null, like the error, when the computation gives no answer. The case has failed then."""
+    error_percent: float | None
     tolerance_percent: float
     is_passed: bool
 

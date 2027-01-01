@@ -53,6 +53,14 @@ const wrong: Result = {
   ),
 };
 
+const unanswered: Result = {
+  ...passed,
+  is_passed: false,
+  checks: passed.checks.map((check) =>
+    check.code === "beam_deflection" ? { ...check, computed: null, error_percent: null, is_passed: false } : check,
+  ),
+};
+
 function show(known: Result | null, state: Partial<ReturnType<typeof useEngine.getState>> = {}) {
   const read = vi.spyOn(api, "readVerification").mockResolvedValue(known);
   useEngine.setState({ status: "ready", instanceId: "a", ...state });
@@ -87,7 +95,7 @@ describe("verification of the computation", () => {
     expect(screen.getByText(/1 janv\. 2027/)).toBeVisible();
     const beam = await line("Flèche d'une poutre");
     expect(beam.getByText(/^-1,1\s%$/)).toBeVisible();
-    expect(beam.getByText(/Attendu 3,36 mm, calculé 3,323 mm, toléré 5\s%/)).toBeVisible();
+    expect(beam.getByText(/Attendu 3,36 mm, calculé 3,32 mm, toléré 5\s%/)).toBeVisible();
     const forces = await line("Équilibre des forces");
     expect(forces.getByText(/^0\s%$/)).toBeVisible();
     expect(forces.getByText(/toléré 0,1\s%/)).toBeVisible();
@@ -99,6 +107,20 @@ describe("verification of the computation", () => {
     expect(screen.queryByText(/Le calcul est juste/)).toBeNull();
     expect((await line("Flèche d'une poutre")).getByText("Hors tolérance")).toBeInTheDocument();
     expect((await line("Équilibre des forces")).queryByText("Hors tolérance")).toBeNull();
+  });
+
+  it.each([
+    ["fr", "Flèche d'une poutre", /aucun résultat/i, /^Attendu 3,36 mm, toléré 5\s%$/, /Ne vous fiez pas/],
+    ["en", "Deflection of a beam", /no result/i, /^Expected 3.36 mm, tolerance 5%$/, /Do not trust/],
+  ])("says, in %s, that a case has no answer, without making up a value", async (language, name, reason, values, verdict) => {
+    await i18n.changeLanguage(language);
+    show(unanswered);
+    expect(await screen.findByText(verdict)).toBeVisible();
+    const beam = await line(name);
+    expect(beam.getByText(reason)).toBeVisible();
+    expect(beam.getByText(values)).toBeVisible();
+    expect(beam.queryByText(/Hors tolérance|Out of tolerance|NaN|null/)).toBeNull();
+    expect(beam.queryByText(/^[-+]?0\s?%$/)).toBeNull();
   });
 
   it("asks for another one when the computation has changed", async () => {
@@ -139,6 +161,6 @@ describe("verification of the computation", () => {
     show(passed);
     const beam = await line("Deflection of a beam");
     expect(beam.getByText("-1.1%")).toBeVisible();
-    expect(beam.getByText("Expected 3.36 mm, computed 3.323 mm, tolerance 5%")).toBeVisible();
+    expect(beam.getByText("Expected 3.36 mm, computed 3.32 mm, tolerance 5%")).toBeVisible();
   });
 });
