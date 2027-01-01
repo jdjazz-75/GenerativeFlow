@@ -41,6 +41,10 @@ class ErrorCode(StrEnum):
     MATERIAL_NOT_FOUND = "material_not_found"
     MATERIAL_NAME_TAKEN = "material_name_taken"
     MATERIAL_BUILTIN = "material_builtin"
+    PART_OPEN = "part_open"
+    PART_CUT = "part_cut"
+    NO_CONVERGENCE = "no_convergence"
+    VERIFICATION_FAILED = "verification_failed"
 
 
 class ErrorInfo(BaseModel):

@@ -4,6 +4,7 @@ import hashlib
 import os
 import threading
 import time
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -92,6 +93,73 @@ def busy(ctx: RunContext) -> dict[str, Any]:
         thread.join()
     ctx.checkpoint(0.9, "counting")
     return {}
+
+
+def compiling(ctx: RunContext) -> dict[str, Any]:
+    from tests.support.kernel import twice  # Numba must not load in the other tests
+
+    return {"twice": twice(21)}
+
+
+STEPS = 10
+
+
+def _write_step() -> None:
+    folder = Path(os.environ["NUMBA_CACHE_DIR"])
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / "steps.txt").open("a", encoding="utf-8") as steps:
+        steps.write("done\n")
+
+
+REFERENCES = {
+    "beam_deflection": ("mm", 5),
+    "beam_stress": ("MPa", 5),
+    "bar_elongation": ("mm", 2),
+    "hole_stress": ("MPa", 5),
+    "reactions": ("N", 0.1),
+}
+
+
+def _verification(errors: dict[str, float], cells: int) -> dict[str, Any]:
+    """What the engine answers, without loading it."""
+    checks = [
+        {
+            "code": code,
+            "unit": unit,
+            "expected": 4.0,
+            "computed": 4 * (1 + errors.get(code, 0) / 100),
+            "error_percent": errors.get(code, 0),
+            "tolerance_percent": tolerance,
+            "is_passed": abs(errors.get(code, 0)) <= tolerance,
+        }
+        for code, (unit, tolerance) in REFERENCES.items()
+    ]
+    return {"checks": checks, "speed": {"seconds_per_cell_iteration": 5e-7, "iterations": 12, "cells": cells}}
+
+
+def verified(ctx: RunContext) -> dict[str, Any]:
+    return _verification({"beam_deflection": 2.5}, cells=60_000)
+
+
+def verified_wrongly(ctx: RunContext) -> dict[str, Any]:
+    return _verification({"hole_stress": -7.5}, cells=300)
+
+
+def prepare_slowly() -> Iterator[None]:
+    for _ in range(STEPS):
+        time.sleep(0.05)
+        _write_step()
+        yield
+
+
+def prepare_badly() -> Iterator[None]:
+    _write_step()
+    yield
+    raise ValueError("this step does not work")
+
+
+def prepare_nothing() -> Iterator[None]:
+    yield
 
 
 def scenario(ctx: RunContext, name: str = "quick") -> dict[str, Any]:

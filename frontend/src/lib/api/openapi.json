@@ -1208,6 +1208,74 @@
         }
       }
     },
+    "/api/verification": {
+      "get": {
+        "tags": [
+          "verification"
+        ],
+        "summary": "Read Verification",
+        "operationId": "read_verification_api_verification_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Verification"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Read Verification Api Verification Get"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "verification"
+        ],
+        "summary": "Start Verification",
+        "operationId": "start_verification_api_verification_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/events": {
       "get": {
         "tags": [
@@ -1517,7 +1585,11 @@
           "recycle_bin_unavailable",
           "material_not_found",
           "material_name_taken",
-          "material_builtin"
+          "material_builtin",
+          "part_open",
+          "part_cut",
+          "no_convergence",
+          "verification_failed"
         ],
         "title": "ErrorCode",
         "description": "Closed list: the frontend must translate every value, or it does not compile."
@@ -1771,7 +1843,8 @@
           "import_step",
           "open_project",
           "check_study",
-          "preserved_mesh"
+          "preserved_mesh",
+          "verify"
         ],
         "title": "JobKind"
       },
@@ -1795,7 +1868,9 @@
           "counting",
           "reading",
           "analysing",
-          "meshing"
+          "meshing",
+          "preparing",
+          "solving"
         ],
         "title": "JobStage",
         "description": "Closed list, like the error codes: the frontend must translate every value."
@@ -2613,6 +2688,68 @@
         "title": "ProjectsLocation",
         "description": "`projects.json`, and the request that changes it."
       },
+      "ReferenceCheck": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReferenceCode"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ReferenceUnit"
+          },
+          "expected": {
+            "type": "number",
+            "title": "Expected"
+          },
+          "computed": {
+            "type": "number",
+            "title": "Computed"
+          },
+          "error_percent": {
+            "type": "number",
+            "title": "Error Percent"
+          },
+          "tolerance_percent": {
+            "type": "number",
+            "title": "Tolerance Percent"
+          },
+          "is_passed": {
+            "type": "boolean",
+            "title": "Is Passed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "unit",
+          "expected",
+          "computed",
+          "error_percent",
+          "tolerance_percent",
+          "is_passed"
+        ],
+        "title": "ReferenceCheck"
+      },
+      "ReferenceCode": {
+        "type": "string",
+        "enum": [
+          "beam_deflection",
+          "beam_stress",
+          "bar_elongation",
+          "hole_stress",
+          "reactions"
+        ],
+        "title": "ReferenceCode",
+        "description": "Closed list, in the order they are shown."
+      },
+      "ReferenceUnit": {
+        "type": "string",
+        "enum": [
+          "mm",
+          "MPa",
+          "N"
+        ],
+        "title": "ReferenceUnit"
+      },
       "ShownRegion": {
         "properties": {
           "faces": {
@@ -2968,6 +3105,38 @@
         "type": "array",
         "maxItems": 3,
         "minItems": 3
+      },
+      "Verification": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "is_passed": {
+            "type": "boolean",
+            "title": "Is Passed"
+          },
+          "is_outdated": {
+            "type": "boolean",
+            "title": "Is Outdated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "checks",
+          "is_passed",
+          "is_outdated"
+        ],
+        "title": "Verification"
       }
     }
   }

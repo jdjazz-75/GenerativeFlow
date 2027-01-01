@@ -36,4 +36,4 @@ def test_the_api_loads_neither_the_engine_nor_its_libraries():
     script = "import app.main, sys; print(*sys.modules)"
     loaded = set(subprocess.run([sys.executable, "-c", script], **OPTIONS).stdout.split())
     assert {name for name in loaded if name.split(".")[0] == "engine"} <= LIGHT
-    assert loaded.isdisjoint({"numpy", "manifold3d", "build123d", "nanocct"})
+    assert loaded.isdisjoint({"numpy", "scipy", "numba", "manifold3d", "build123d", "nanocct"})

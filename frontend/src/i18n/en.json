@@ -93,13 +93,16 @@
       "import_step": "Import",
       "open_project": "Opening",
       "check_study": "Check of the study",
-      "preserved_mesh": "Preserved regions"
+      "preserved_mesh": "Preserved regions",
+      "verify": "Check of the computation"
     },
     "stages": {
       "counting": "Countdown",
       "reading": "Reading the file",
       "analysing": "Analysing the faces",
-      "meshing": "Preparing the display"
+      "meshing": "Preparing the display",
+      "preparing": "Preparing the computation",
+      "solving": "Solving"
     },
     "status": {
       "queued": "Waiting",
@@ -156,6 +159,10 @@
     "material_not_found": "The material “{{name}}” is no longer in the library. It may have been renamed or deleted in another tab.",
     "material_name_taken": "A material is already called “{{name}}”. Choose another name.",
     "material_builtin": "The material “{{name}}” comes with the application: it can be neither renamed nor deleted. Duplicate it to make another one.",
+    "part_open": "The surface of the part is not closed: there is no telling where the matter is. Export the part again from Fusion.",
+    "part_cut": "A piece of the part is not linked to any support. Add a support, or choose a finer quality if the part has thin walls.",
+    "no_convergence": "The computation does not reach an answer: no result is given. Check that the supports really hold the part, or choose a finer quality.",
+    "verification_failed": "The case “$t(verification.cases.{{case}})” is out of tolerance. Do not trust the results of the computation on this PC.",
     "file_unreadable": "Windows does not allow this file to be read. Check that it still exists and that no other program is using it, then try again.",
     "several_files": "Import one file at a time."
   },
@@ -177,7 +184,29 @@
     "log": "Log",
     "log_help": "It keeps a record of errors, to help find their cause.",
     "open_log": "Open the log folder",
-    "check": "Check"
+    "engine_test": "Engine test"
+  },
+  "verification": {
+    "title": "Check of the computation",
+    "help": "Compares the computation with simple cases whose answer is known.",
+    "never": "The computation has not been checked on this PC yet.",
+    "action": "Check the computation",
+    "running": "Running. You can follow and cancel it in the status bar.",
+    "date": "Checked on {{date}}",
+    "verdicts": {
+      "passed": "The computation is right: every case is within its tolerance.",
+      "failed": "At least one case is out of tolerance. Do not trust the results of the computation on this PC.",
+      "outdated": "The computation has changed since this check. Run it again."
+    },
+    "cases": {
+      "beam_deflection": "Deflection of a beam",
+      "beam_stress": "Stress in a beam",
+      "bar_elongation": "Elongation of a bar",
+      "hole_stress": "Stress at the edge of a hole",
+      "reactions": "Balance of forces"
+    },
+    "out_of_tolerance": "Out of tolerance",
+    "values": "Expected {{expected}}, computed {{computed}}, tolerance {{tolerance}}"
   },
   "panels": {
     "collapse": "Collapse the panel",

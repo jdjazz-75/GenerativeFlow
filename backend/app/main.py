@@ -6,26 +6,45 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 
-from app.api import events, health, jobs, materials, model, preferences, project, projects, study, system
+from app.api import (
+    events,
+    health,
+    jobs,
+    materials,
+    model,
+    preferences,
+    project,
+    projects,
+    study,
+    system,
+    verification,
+)
 from app.api.frontend import InterfaceFiles
 from app.core.config import Settings, app_version
 from app.core.errors import AppError, install_error_handlers
 from app.core.logs import setup_logging
 from app.core.security import LocalOnlyMiddleware
 from app.jobs.manager import JobManager
-from app.jobs.registry import CHECKS, JOBS
+from app.jobs.registry import CHECKS, JOBS, PREPARATION
+from app.jobs.worker import WorkerSetup
 from app.schemas.common import ErrorCode, ErrorInfo
 from app.services.model_store import ModelStore
 from app.services.study_checks import StudyChecks
+from app.services.verifications import Verifications
 from app.services.workspace import Workspace
 
 
-def create_app(settings: Settings | None = None, registry: Mapping[str, str] = JOBS) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    registry: Mapping[str, str] = JOBS,
+    preparation: str | None = PREPARATION,
+) -> FastAPI:
     settings = settings or Settings.from_env()
-    manager = JobManager(registry, settings.compute_threads, settings.log_dir)
+    folders = settings.log_dir, settings.compiled_dir
+    manager = JobManager(registry, WorkerSetup("worker", settings.compute_threads, *folders, preparation))
     workspace = Workspace(settings, manager.notify)
     model_store = ModelStore(settings.session_dir, manager, workspace)
-    checks = StudyChecks(JobManager(CHECKS, 1, settings.log_dir, "checks"), model_store)
+    checks = StudyChecks(JobManager(CHECKS, WorkerSetup("checks", 1, *folders)), model_store)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -50,12 +69,14 @@ def create_app(settings: Settings | None = None, registry: Mapping[str, str] = J
     app.state.model = model_store
     app.state.workspace = workspace
     app.state.checks = checks
+    app.state.verifications = Verifications(settings, manager)
     app.state.instance_id = uuid.uuid4().hex
     app.add_middleware(LocalOnlyMiddleware)
     install_error_handlers(app)
 
     api = APIRouter(prefix="/api")
-    for module in (health, system, preferences, materials, jobs, projects, project, model, study, events):
+    modules = (health, system, preferences, materials, jobs, projects, project, model, study)
+    for module in (*modules, verification, events):
         api.include_router(module.router)
 
     @api.api_route("/{path:path}", include_in_schema=False)

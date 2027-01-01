@@ -1,4 +1,6 @@
+import asyncio
 import logging
+import os
 import socket
 import threading
 import time
@@ -17,6 +19,9 @@ from app.jobs.registry import JOBS
 from app.main import create_app
 from app.schemas.jobs import FINAL_STATUSES
 from tests.fixtures.make_parts import make_parts
+
+# Compiling takes much longer than the tests themselves: done once, for them and for the processes they start.
+os.environ.setdefault("NUMBA_CACHE_DIR", str(Path(__file__).parents[1] / ".pytest_cache" / "numba"))
 
 
 @dataclass
@@ -37,12 +42,22 @@ class LiveServer:
         raise AssertionError(f"job still {job}")
 
 
+class PromptServer(uvicorn.Server):
+    """Stops at once. The original looks every 0.1 s, which adds up over hundreds of tests."""
+
+    async def main_loop(self) -> None:
+        while not self.should_exit:
+            await asyncio.sleep(0.005)
+
+
 @contextmanager
-def run_server(settings: Settings, registry: Mapping[str, str]) -> Iterator[LiveServer]:
-    app = create_app(settings, registry=registry)
+def run_server(
+    settings: Settings, registry: Mapping[str, str], preparation: str | None = None
+) -> Iterator[LiveServer]:
+    app = create_app(settings, registry, preparation)
     sock = socket.create_server(("127.0.0.1", 0))
     port = sock.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(app, log_config=None, timeout_graceful_shutdown=1))
+    server = PromptServer(uvicorn.Config(app, log_config=None, timeout_graceful_shutdown=1))
     thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()
     deadline = time.monotonic() + 10
@@ -75,12 +90,18 @@ def start_server(settings: Settings) -> Iterator[Callable[..., LiveServer]]:
     stack = []
 
     def start(
-        job: str | None = None, custom_settings: Settings | None = None, import_job: str | None = None
+        job: str | None = None,
+        custom_settings: Settings | None = None,
+        import_job: str | None = None,
+        verify_job: str | None = None,
+        preparation: str | None = None,
     ) -> LiveServer:
         registry = {"demo": f"tests.support.jobs:{job}"} if job else dict(JOBS)
         if import_job:
             registry |= dict.fromkeys(("import_step", "open_project"), f"tests.support.jobs:{import_job}")
-        manager = run_server(custom_settings or settings, registry)
+        if verify_job:
+            registry = {"verify": f"tests.support.jobs:{verify_job}"}
+        manager = run_server(custom_settings or settings, registry, preparation)
         stack.append(manager)
         return manager.__enter__()
 

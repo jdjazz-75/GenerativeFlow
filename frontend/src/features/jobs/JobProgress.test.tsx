@@ -89,6 +89,12 @@ describe("job progress", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Le calcul s'est arrêté brutalement");
   });
 
+  it("names the reference case that went wrong, not its code", () => {
+    const error = { code: "verification_failed", params: { case: "hole_stress" } } as const;
+    show({ job: { ...running, kind: "verify", status: "failed", stage: null, error } });
+    expect(screen.getByRole("alert")).toHaveTextContent("Le cas « Contrainte au bord d'un trou » est hors tolérance");
+  });
+
   it("does not pretend to follow a job when the engine is lost", async () => {
     const cancelJob = vi.spyOn(api, "cancelJob");
     show({ job: running, status: "lost" });

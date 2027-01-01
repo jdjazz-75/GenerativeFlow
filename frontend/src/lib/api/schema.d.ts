@@ -524,6 +524,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Verification */
+        get: operations["read_verification_api_verification_get"];
+        put?: never;
+        /** Start Verification */
+        post: operations["start_verification_api_verification_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events": {
         parameters: {
             query?: never;
@@ -642,7 +660,7 @@ export interface components {
          * @description Closed list: the frontend must translate every value, or it does not compile.
          * @enum {string}
          */
-        ErrorCode: "job_busy" | "job_not_found" | "job_failed" | "worker_crashed" | "forbidden_origin" | "invalid_request" | "not_found" | "internal_error" | "unsupported_format" | "mesh_format" | "file_too_large" | "step_unreadable" | "no_closed_solid" | "model_changed" | "project_not_found" | "project_changed" | "project_damaged" | "project_too_recent" | "project_in_use" | "project_folder_missing" | "project_not_saved" | "disk_full" | "name_empty" | "name_character" | "name_reserved" | "name_ending" | "name_too_long" | "name_taken" | "projects_folder_unavailable" | "projects_folder_protected" | "projects_folder_relative" | "recycle_bin_unavailable" | "material_not_found" | "material_name_taken" | "material_builtin";
+        ErrorCode: "job_busy" | "job_not_found" | "job_failed" | "worker_crashed" | "forbidden_origin" | "invalid_request" | "not_found" | "internal_error" | "unsupported_format" | "mesh_format" | "file_too_large" | "step_unreadable" | "no_closed_solid" | "model_changed" | "project_not_found" | "project_changed" | "project_damaged" | "project_too_recent" | "project_in_use" | "project_folder_missing" | "project_not_saved" | "disk_full" | "name_empty" | "name_character" | "name_reserved" | "name_ending" | "name_too_long" | "name_taken" | "projects_folder_unavailable" | "projects_folder_protected" | "projects_folder_relative" | "recycle_bin_unavailable" | "material_not_found" | "material_name_taken" | "material_builtin" | "part_open" | "part_cut" | "no_convergence" | "verification_failed";
         /** ErrorInfo */
         ErrorInfo: {
             code: components["schemas"]["ErrorCode"];
@@ -722,7 +740,7 @@ export interface components {
          * JobKind
          * @enum {string}
          */
-        JobKind: "demo" | "import_step" | "open_project" | "check_study" | "preserved_mesh";
+        JobKind: "demo" | "import_step" | "open_project" | "check_study" | "preserved_mesh" | "verify";
         /** JobRequest */
         JobRequest: {
             /**
@@ -736,7 +754,7 @@ export interface components {
          * @description Closed list, like the error codes: the frontend must translate every value.
          * @enum {string}
          */
-        JobStage: "counting" | "reading" | "analysing" | "meshing";
+        JobStage: "counting" | "reading" | "analysing" | "meshing" | "preparing" | "solving";
         /**
          * JobStatus
          * @enum {string}
@@ -1032,6 +1050,32 @@ export interface components {
             /** Folder */
             folder?: string | null;
         };
+        /** ReferenceCheck */
+        ReferenceCheck: {
+            code: components["schemas"]["ReferenceCode"];
+            unit: components["schemas"]["ReferenceUnit"];
+            /** Expected */
+            expected: number;
+            /** Computed */
+            computed: number;
+            /** Error Percent */
+            error_percent: number;
+            /** Tolerance Percent */
+            tolerance_percent: number;
+            /** Is Passed */
+            is_passed: boolean;
+        };
+        /**
+         * ReferenceCode
+         * @description Closed list, in the order they are shown.
+         * @enum {string}
+         */
+        ReferenceCode: "beam_deflection" | "beam_stress" | "bar_elongation" | "hole_stress" | "reactions";
+        /**
+         * ReferenceUnit
+         * @enum {string}
+         */
+        ReferenceUnit: "mm" | "MPa" | "N";
         /** ShownRegion */
         ShownRegion: {
             faces: components["schemas"]["FaceNumbers"];
@@ -1163,6 +1207,20 @@ export interface components {
             number,
             number
         ];
+        /** Verification */
+        Verification: {
+            /**
+             * Date
+             * Format: date-time
+             */
+            date: string;
+            /** Checks */
+            checks: components["schemas"]["ReferenceCheck"][];
+            /** Is Passed */
+            is_passed: boolean;
+            /** Is Outdated */
+            is_outdated: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -2156,6 +2214,64 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": string;
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_verification_api_verification_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Verification"] | null;
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    start_verification_api_verification_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
                 };
             };
             /** @description Default Response */

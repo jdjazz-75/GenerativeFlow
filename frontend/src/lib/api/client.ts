@@ -38,6 +38,8 @@ export type ProjectSummary = components["schemas"]["ProjectSummary"];
 export type Material = components["schemas"]["Material"];
 export type LibraryMaterial = components["schemas"]["LibraryMaterial"];
 export type MaterialLibrary = components["schemas"]["MaterialLibrary"];
+export type Verification = components["schemas"]["Verification"];
+export type ReferenceCheck = components["schemas"]["ReferenceCheck"];
 type UnitCorrection = components["schemas"]["UnitCorrection"];
 
 /** Codes sent by the engine, plus those the browser finds out by itself. */
@@ -84,6 +86,9 @@ export const api = {
   cancelJob: (id: string) => call(http.POST("/api/jobs/{job_id}/cancel", { params: { path: { job_id: id } } })),
   systemInfo: () => call(http.GET("/api/system")),
   openLogs: () => call(http.POST("/api/system/open-logs")),
+  /** Null when the computation was never verified on this PC. */
+  readVerification: () => call(http.GET("/api/verification")),
+  startVerification: () => call(http.POST("/api/verification")),
   /** The first display waits for them, but not for ever. */
   loadPreferences: () => call(http.GET("/api/preferences", { signal: AbortSignal.timeout(2000) })),
   /** `keepalive` lets the request finish when the page is being closed. */

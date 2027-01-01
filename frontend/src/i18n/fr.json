@@ -93,13 +93,16 @@
       "import_step": "Import",
       "open_project": "Ouverture",
       "check_study": "Contrôle de l'étude",
-      "preserved_mesh": "Zones conservées"
+      "preserved_mesh": "Zones conservées",
+      "verify": "Vérification du calcul"
     },
     "stages": {
       "counting": "Compte à rebours",
       "reading": "Lecture du fichier",
       "analysing": "Analyse des faces",
-      "meshing": "Préparation de l'affichage"
+      "meshing": "Préparation de l'affichage",
+      "preparing": "Préparation du calcul",
+      "solving": "Résolution"
     },
     "status": {
       "queued": "En attente",
@@ -156,6 +159,10 @@
     "material_not_found": "La matière « {{name}} » n'est plus dans la bibliothèque. Elle a peut-être été renommée ou supprimée dans un autre onglet.",
     "material_name_taken": "Une matière s'appelle déjà « {{name}} ». Choisissez un autre nom.",
     "material_builtin": "La matière « {{name}} » est fournie avec l'application : elle ne peut être ni renommée ni supprimée. Dupliquez-la pour en faire une autre.",
+    "part_open": "La surface de la pièce n'est pas fermée : impossible de savoir où est la matière. Exportez la pièce de nouveau depuis Fusion.",
+    "part_cut": "Une partie de la pièce n'est reliée à aucune fixation. Ajoutez une fixation, ou choisissez une qualité plus fine si la pièce a des parois minces.",
+    "no_convergence": "Le calcul n'aboutit pas : aucun résultat n'est donné. Vérifiez que les fixations tiennent bien la pièce, ou choisissez une qualité plus fine.",
+    "verification_failed": "Le cas « $t(verification.cases.{{case}}) » est hors tolérance. Ne vous fiez pas aux résultats du calcul sur ce PC.",
     "file_unreadable": "Windows ne permet pas de lire ce fichier. Vérifiez qu'il existe toujours et qu'aucun autre logiciel ne l'utilise, puis recommencez.",
     "several_files": "Importez un seul fichier à la fois."
   },
@@ -177,7 +184,29 @@
     "log": "Journal",
     "log_help": "Il garde la trace des erreurs, pour en chercher la cause.",
     "open_log": "Ouvrir le dossier du journal",
-    "check": "Vérification"
+    "engine_test": "Test du moteur"
+  },
+  "verification": {
+    "title": "Vérification du calcul",
+    "help": "Compare le calcul à des cas simples dont la réponse est connue.",
+    "never": "Le calcul n'a pas encore été vérifié sur ce PC.",
+    "action": "Vérifier le calcul",
+    "running": "En cours. Vous pouvez la suivre et l'annuler dans la barre d'état.",
+    "date": "Vérifié le {{date}}",
+    "verdicts": {
+      "passed": "Le calcul est juste : chaque cas est dans sa tolérance.",
+      "failed": "Un cas au moins est hors tolérance. Ne vous fiez pas aux résultats du calcul sur ce PC.",
+      "outdated": "Le calcul a changé depuis cette vérification. Refaites-la."
+    },
+    "cases": {
+      "beam_deflection": "Flèche d'une poutre",
+      "beam_stress": "Contrainte dans une poutre",
+      "bar_elongation": "Allongement d'une barre",
+      "hole_stress": "Contrainte au bord d'un trou",
+      "reactions": "Équilibre des forces"
+    },
+    "out_of_tolerance": "Hors tolérance",
+    "values": "Attendu {{expected}}, calculé {{computed}}, toléré {{tolerance}}"
   },
   "panels": {
     "collapse": "Replier le panneau",

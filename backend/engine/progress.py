@@ -37,3 +37,15 @@ class RunContext:
         self.report(fraction, stage)
         if self.is_cancelled():
             raise Cancelled
+
+    def part(self, start: float, end: float) -> "RunContext":
+        """For a step of a longer computation: its own progress goes from 0 to 1."""
+
+        def report(fraction: float, stage: str) -> None:
+            self.report(start + fraction * (end - start), stage)
+
+        return RunContext(report, self.is_cancelled)
+
+
+SILENT = RunContext()
+"""For a direct call."""

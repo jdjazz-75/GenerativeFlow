@@ -12,6 +12,7 @@ class JobKind(StrEnum):
     OPEN_PROJECT = "open_project"
     CHECK_STUDY = "check_study"
     PRESERVED_MESH = "preserved_mesh"
+    VERIFY = "verify"
 
 
 class JobStage(StrEnum):
@@ -21,6 +22,8 @@ class JobStage(StrEnum):
     READING = "reading"
     ANALYSING = "analysing"
     MESHING = "meshing"
+    PREPARING = "preparing"
+    SOLVING = "solving"
 
 
 class JobStatus(StrEnum):

@@ -7,6 +7,16 @@ export const formatPercent = (ratio: number, language: Language, maximumFraction
 export const formatNumber = (value: number, language: Language, maximumFractionDigits = 1) =>
   new Intl.NumberFormat(language, { maximumFractionDigits }).format(value);
 
+/** For a value whose size is not known beforehand: four digits tell 3.36 from 3.323, and 30.14 from 29.83. */
+export const formatSignificant = (value: number, language: Language) =>
+  new Intl.NumberFormat(language, { maximumSignificantDigits: 4 }).format(value);
+
+/** A difference, always with its sign: `-1,1 %`, `+0,35 %`. */
+export const formatDeviation = (percent: number, language: Language) =>
+  new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 2, signDisplay: "exceptZero" }).format(
+    percent / 100,
+  );
+
 /** `2026-12-30T16:05:00Z` gives `30 déc. 2026, 17:05` in French, in the time zone of the PC. */
 export const formatDateTime = (date: string, language: Language) =>
   new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(date));

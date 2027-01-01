@@ -13,7 +13,6 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from enum import StrEnum
 from multiprocessing.connection import wait
-from pathlib import Path
 from typing import Any
 
 from app.core.errors import AppError
@@ -26,7 +25,7 @@ from app.jobs.messages import (
     WorkerMessage,
     WorkerReady,
 )
-from app.jobs.worker import worker_main
+from app.jobs.worker import WorkerSetup, worker_main
 from app.schemas.common import ErrorCode, ErrorInfo
 from app.schemas.jobs import Job, JobKind, JobStage, JobStatus
 
@@ -49,15 +48,15 @@ def _known[T: StrEnum](values: type[T], value: str) -> T | None:
 class _Worker:
     """One worker process with its own channels: a killed process may leave them unusable."""
 
-    def __init__(self, compute_threads: int, log_dir: Path, name: str, targets: Sequence[str]) -> None:
+    def __init__(self, setup: WorkerSetup, targets: Sequence[str]) -> None:
         context = multiprocessing.get_context("spawn")
         self.connection, child_connection = context.Pipe()
         self.cancel = context.Event()
         self.ready = False
         self.process = context.Process(
             target=worker_main,
-            args=(child_connection, self.cancel, compute_threads, log_dir, name, targets),
-            name=f"generativeflow-{name}",
+            args=(child_connection, self.cancel, setup, targets),
+            name=f"generativeflow-{setup.name}",
             daemon=True,
         )
         self.process.start()
@@ -70,14 +69,10 @@ class _Worker:
 
 
 class JobManager:
-    def __init__(
-        self, registry: Mapping[str, str], compute_threads: int, log_dir: Path, name: str = "worker"
-    ) -> None:
+    def __init__(self, registry: Mapping[str, str], setup: WorkerSetup) -> None:
         """Two managers have two processes, with a name each: it is also the one of their log."""
         self._registry = registry
-        self._compute_threads = compute_threads
-        self._log_dir = log_dir
-        self._name = name
+        self._setup = setup
         self._lock = threading.Lock()
         self._job: Job | None = None
         self._request: RunJob | None = None
@@ -212,7 +207,7 @@ class JobManager:
 
     def _supervise(self) -> None:
         while not self._stopping:
-            worker = _Worker(self._compute_threads, self._log_dir, self._name, tuple(self._registry.values()))
+            worker = _Worker(self._setup, tuple(self._registry.values()))
             try:
                 self._run_worker(worker)
             finally:
