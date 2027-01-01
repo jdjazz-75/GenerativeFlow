@@ -4,8 +4,8 @@ import numpy as np
 from manifold3d import Manifold
 
 from engine.fem.simulation import Hold, Push, Simulation
+from engine.fineness import cell_size
 from engine.geometry.sampling import Patch, flat_patch
-from engine.geometry.voxels import cell_size
 from engine.material import Material
 from tests.support.shapes import bracket, triangles_of
 

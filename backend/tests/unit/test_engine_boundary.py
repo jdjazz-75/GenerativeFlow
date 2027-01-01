@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from app.jobs.registry import CHECKS
+
 ENGINE_DIR = Path(__file__).parents[2] / "engine"
 FORBIDDEN = {"app", "fastapi", "pydantic", "starlette", "uvicorn"}
 OPTIONS = {"cwd": ENGINE_DIR.parent, "capture_output": True, "text": True, "check": True}
@@ -27,7 +29,10 @@ def test_engine_does_not_import_the_application():
     assert offenders == {}
 
 
-LIGHT = {f"engine{name}" for name in ("", ".material", ".progress", ".study", ".surface_format", ".units")}
+LIGHT = {
+    f"engine{name}"
+    for name in ("", ".fineness", ".material", ".progress", ".study", ".surface_format", ".units")
+}
 """What the API may load: descriptions, without any computation."""
 
 
@@ -37,3 +42,11 @@ def test_the_api_loads_neither_the_engine_nor_its_libraries():
     loaded = set(subprocess.run([sys.executable, "-c", script], **OPTIONS).stdout.split())
     assert {name for name in loaded if name.split(".")[0] == "engine"} <= LIGHT
     assert loaded.isdisjoint({"numpy", "scipy", "numba", "manifold3d", "build123d", "nanocct"})
+
+
+def test_the_process_of_the_checks_loads_nothing_that_compiles():
+    """Its first answer is the one that the user waits for when a project opens."""
+    modules = {target.split(":")[0] for target in CHECKS.values()}
+    script = f"import {', '.join(modules)}, sys; print(*sys.modules)"
+    loaded = set(subprocess.run([sys.executable, "-c", script], **OPTIONS).stdout.split())
+    assert loaded.isdisjoint({"numba", "llvmlite", "build123d", "nanocct"})

@@ -11,7 +11,7 @@ import time
 import pytest
 
 from app.core.config import Settings
-from app.services import project_folder
+from app.services import project_folder, qualities
 from app.services.analysis_folder import read_analyses
 from tests.conftest import run_server
 from tests.integration.test_study_checks import sound_study
@@ -59,6 +59,9 @@ class Analyst:
 
     def list(self) -> list[dict]:
         return self.client.get(ADDRESS).json()
+
+    def qualities(self) -> dict[str, dict]:
+        return {one["quality"]: one for one in self.client.get(f"{ADDRESS}/qualities").json()}
 
     def surface(self, analysis: dict):
         return self.client.get(f"{ADDRESS}/{analysis['id']}/surface")
@@ -141,6 +144,33 @@ def test_the_quality_is_kept_with_the_project_but_is_not_a_change_of_the_study(a
     analyst.importer.close()
     analyst.importer.open("bracket")
     assert analyst.importer.project()["content"]["quality"] == "fine"
+
+
+def test_each_quality_says_the_size_of_its_cells_and_the_memory_it_needs(analyst):
+    analyst.prepare()
+    found = analyst.qualities()
+    assert list(found) == ["preview", "standard", "fine", "very_fine"]
+    volume = analyst.importer.state()["part"]["volume_mm3"]
+    for one, cells in zip(found.values(), (25_000, 100_000, 250_000, 1_000_000), strict=True):
+        assert one["cell_size_mm"] == pytest.approx((volume / cells) ** (1 / 3))
+    needs = [one["memory_gb"] for one in found.values()]
+    assert needs == sorted(needs)
+    assert 0.3 < needs[0] < needs[-1] < 4
+
+
+def test_a_quality_that_this_pc_cannot_afford_is_told_then_refused(analyst, monkeypatch):
+    """Windows would use the disk instead, and the whole PC would stop answering."""
+    analyst.prepare()
+    monkeypatch.setattr(qualities, "free_memory_gb", lambda: 1.0)
+    affordable = {name: one["is_affordable"] for name, one in analyst.qualities().items()}
+    assert affordable == {"preview": True, "standard": True, "fine": True, "very_fine": False}
+    assert error_of(analyst.start(quality="very_fine")) == (409, "out_of_memory")
+    assert analyst.folders() == set()
+    assert analyst.run(quality="fine")["status"] == "succeeded"
+
+
+def test_without_a_part_there_is_no_quality_to_describe(analyst):
+    assert error_of(analyst.client.get(f"{ADDRESS}/qualities")) == (409, "model_changed")
 
 
 @pytest.mark.parametrize(

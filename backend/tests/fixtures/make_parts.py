@@ -84,6 +84,11 @@ def clevis() -> bd.Shape:
     return part.part
 
 
+def ribbed_plate() -> bd.Shape:
+    """60 x 40 x 6 mm, with a rib of 1.5 mm on top: too thin for the coarsest cells only."""
+    return bd.Pos(0, 0, 3) * bd.Box(60, 40, 6) + bd.Pos(0, 0, 11) * bd.Box(60, 1.5, 10)
+
+
 def _named(shape: bd.Shape, name: str) -> bd.Shape:
     shape.label = name
     return shape
@@ -142,6 +147,7 @@ SHAPES: dict[str, Callable[[], bd.Shape]] = {
     "fillets": fillets,
     "split_holes": split_holes,
     "clevis": clevis,
+    "ribbed_plate": ribbed_plate,
     "two_solids": two_solids,
     "nested_assembly": nested_assembly,
     "open_shell": open_shell,

@@ -5,7 +5,15 @@ The values of each point of its surface are in a file of their own: see contract
 
 from enum import StrEnum
 
-from pydantic import AwareDatetime, BaseModel, Field, NonNegativeFloat, NonPositiveFloat, PositiveInt
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    Field,
+    NonNegativeFloat,
+    NonPositiveFloat,
+    PositiveFloat,
+    PositiveInt,
+)
 
 from app.schemas.model import Vector3
 from app.schemas.study import Identifier, Study
@@ -18,6 +26,17 @@ class Quality(StrEnum):
     STANDARD = "standard"
     FINE = "fine"
     VERY_FINE = "very_fine"
+
+
+class QualityInfo(BaseModel, frozen=True):
+    """What a quality means for the open part."""
+
+    quality: Quality
+    cell_size_mm: PositiveFloat
+    memory_gb: PositiveFloat
+    """An estimate: the empty cells around the part count too."""
+    is_affordable: bool
+    """This PC has this memory free at the moment."""
 
 
 class CaseResult(BaseModel, frozen=True):

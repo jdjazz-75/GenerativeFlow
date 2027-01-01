@@ -7,7 +7,15 @@ specs/004-definition-etude/data-model.md.
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field, NonNegativeInt, PositiveInt, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    NonNegativeInt,
+    PositiveFloat,
+    PositiveInt,
+    StringConstraints,
+    model_validator,
+)
 
 from app.schemas.material import Material
 from app.schemas.model import Vector3
@@ -183,3 +191,18 @@ class ShownRegion(BaseModel):
 class PreservedMeshRequest(BaseModel):
     part_id: str
     regions: list[ShownRegion]
+
+
+class WallsRequest(BaseModel):
+    part_id: str
+
+
+class WallReport(BaseModel, frozen=True):
+    """Of a part, whatever its study."""
+
+    thinnest_mm: PositiveFloat | None
+    """Null when two of the largest cells fit in every wall, or when the part is not closed."""
+    place: Vector3 | None
+    """On one side of this wall, in the frame of the STEP file."""
+    outwards: Vector3 | None
+    """Unit vector: where the outside of the part is, at this place."""

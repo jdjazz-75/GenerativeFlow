@@ -140,10 +140,10 @@
 
 **Independent Test**: contrôle 16 de `quickstart.md`.
 
-- [ ] T041 [P] [US5] Tests dans `backend/tests/unit/test_walls.py` : plaque, nervure, tube, paroi inclinée, bloc sans paroi, arête vive qui n'est pas une paroi, pièce non fermée ; tests dans `backend/tests/integration/test_analyses.py` : qualités, mémoire estimée, `/study/walls`
-- [ ] T042 [P] [US5] Tests Vitest dans `frontend/src/features/solve/QualityField.test.tsx` : taille de voxel, paroi et zone conservée trop minces, qualité proposée en un clic, aucune ne suffit, qualité grisée faute de mémoire ; compléter `frontend/e2e/solve.spec.ts`
-- [ ] T043 [US5] Créer `backend/engine/validation/walls.py` (R15 de `research.md`) et sa route ; celle de `/api/analyses/qualities` ; `WallReport.thinnest_mm` et `WallReport.place`, `QualityInfo.cell_size_mm`, `QualityInfo.memory_gb` et `QualityInfo.is_affordable` de `data-model.md` ; régénérer les types
-- [ ] T044 [US5] Créer `frontend/src/features/solve/QualityField.tsx` et l'avertissement ; captures d'écran
+- [X] T041 [P] [US5] Tests dans `backend/tests/unit/test_walls.py` : plaque, nervure, tube, paroi inclinée, bloc sans paroi, arête vive qui n'est pas une paroi, pièce non fermée ; tests dans `backend/tests/integration/test_analyses.py` : qualités, mémoire estimée, `/study/walls`
+- [X] T042 [P] [US5] Tests Vitest dans `frontend/src/features/solve/QualityField.test.tsx` : taille de voxel, paroi et zone conservée trop minces, qualité proposée en un clic, aucune ne suffit, qualité grisée faute de mémoire ; compléter `frontend/e2e/solve.spec.ts`
+- [X] T043 [US5] Créer `backend/engine/validation/walls.py` (R15 de `research.md`) et sa route ; celle de `/api/analyses/qualities` ; `WallReport.thinnest_mm`, `WallReport.place` et `WallReport.outwards`, `QualityInfo.cell_size_mm`, `QualityInfo.memory_gb` et `QualityInfo.is_affordable` de `data-model.md` ; régénérer les types
+- [X] T044 [US5] Créer `frontend/src/features/solve/QualityField.tsx` et l'avertissement ; captures d'écran
 
 **Checkpoint**: une paroi trop mince se voit avant le calcul. Arrêt pour essai.
 

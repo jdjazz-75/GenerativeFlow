@@ -7,8 +7,8 @@ from manifold3d import Manifold
 
 from engine.fem.simulation import Hold, Push, Simulation
 from engine.fem.stress import von_mises
+from engine.fineness import cell_size
 from engine.geometry.sampling import Patch
-from engine.geometry.voxels import cell_size
 from engine.material import Material
 from tests.support.shapes import block, bracket, quarter_turn, triangles_of
 from tests.support.structures import PLASTIC, WEIGHT, held_bracket, on_its_shelf, round_side, side

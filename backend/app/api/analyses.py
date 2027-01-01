@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from fastapi.responses import FileResponse
 
 from app.api.dependencies import BINARY, BINARY_CONTENT, ProjectAnalyses
-from app.schemas.analysis import Analysis, AnalysisRequest
+from app.schemas.analysis import Analysis, AnalysisRequest, QualityInfo
 from app.schemas.jobs import Job
 
 router = APIRouter(prefix="/analyses", tags=["analyses"])
@@ -18,6 +18,12 @@ async def read_analyses(analyses: ProjectAnalyses) -> tuple[Analysis, ...]:
 @router.post("", status_code=202)
 def start_analysis(request: AnalysisRequest, analyses: ProjectAnalyses) -> Job:
     return analyses.start(request)
+
+
+@router.get("/qualities")
+async def read_qualities(analyses: ProjectAnalyses) -> tuple[QualityInfo, ...]:
+    """For the open part, with the memory that is free now."""
+    return analyses.qualities()
 
 
 @router.get(

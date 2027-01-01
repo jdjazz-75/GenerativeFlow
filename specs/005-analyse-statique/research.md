@@ -157,7 +157,21 @@ Avant le calcul, les voxels qui se touchent par une face sont regroupés :
 **Décision** : `h = (volume de la pièce / voxels visés)^(1/3)`. La pièce est centrée dans le plus petit nombre entier de voxels qui la contient, puis la grille est complétée par du vide jusqu'à un multiple de 16.
 
 - Centrer donne exactement le même calcul pour une pièce tournée d'un quart de tour (FR-005), et jamais moins d'un demi-voxel sur les faces extérieures.
-- La mémoire dépend de la boîte, pas de la matière : environ 350 octets par nœud. Une tige en diagonale peut demander une boîte énorme. L'estimation est faite avant le lancement (FR-032).
+- La mémoire dépend de la boîte autant que de la matière : une tige en diagonale peut demander une boîte énorme. L'estimation est faite avant le lancement (FR-032).
+
+**Estimation** (`engine/fineness.py`) : 0,35 Go, plus 200 octets par nœud de la boîte, plus 1 800 octets par voxel de matière.
+
+| Pièce | Voxels | Nœuds de la boîte | Mesuré | Estimé |
+|---|---|---|---|---|
+| Bloc 60 × 50 × 40 | 1 million | 1,4 million | 0,7 Go | 2,3 Go |
+| Plaque 200 × 150 × 2 | 250 000 | 1,5 million | 1,0 Go | 1,0 Go |
+| Plaque 200 × 150 × 2 | 1 million | 3,4 millions | 2,4 Go | 2,6 Go |
+| Boîte creuse, parois de 3 mm | 1 million | 11,9 millions | 3,4 Go | 4,2 Go |
+| Tige de 200 mm, inclinée | 1 million | 26 millions | 6,0 Go | 6,9 Go |
+
+- Elle vise la plaque, dont le niveau grossier coûte le plus cher, et compte donc trop pour un bloc. Mieux vaut cela que l'inverse : quand la mémoire manque, Windows se sert du disque et tout le PC ralentit.
+- Une tige inclinée dépasse 4 Go en Très fin. Le PC l'accepte s'il a cette mémoire libre ; sinon la qualité est grisée.
+- **Limite constatée** : une boîte creuse à parois minces (150 × 120 × 100, 3 mm) demande 25 à 30 s par cas à 100 000 voxels, contre 2 s pour un bloc : 84 itérations au lieu de 8. La multigrille y converge lentement, parce que les voxels des niveaux grossiers sont plus épais que les parois. À surveiller pour la feature 006.
 
 ## R9. Compilation de Numba
 
@@ -232,6 +246,14 @@ Le tout est écrit dans un fichier binaire du projet, `analyses/<identifiant>/su
 ## R15. Parois minces (user story 5)
 
 **Décision** : des points répartis sur la surface lancent chacun un rayon vers l'intérieur, avec `manifold3d`, dans le processus de contrôle de l'étude. La distance jusqu'à l'autre face est l'épaisseur. Elle ne dépend pas de la qualité : une seule mesure par pièce.
+
+- **Arête ou paroi** : près d'une arête vive, la matière est aussi mince qu'on veut, sur n'importe quelle pièce. Deux faces ne font une paroi que si elles sont presque parallèles, à 20° près. À 30°, une des sept pièces réelles essayées aurait reçu un avertissement pour une simple pointe (0,1 mm) ; à 20°, toutes ont donné leur vraie paroi.
+- **Rayons courts** : ils s'arrêtent à 2 voxels de la qualité Aperçu. Plus épais, aucune qualité n'est concernée, et la réponse est « aucune paroi mince ». Sur la plaque de 500 faces, un rayon qui traverse toute la pièce rencontre des centaines de perçages : 16 s au total, contre 0,5 s.
+- **Nombre** : 20 000 rayons selon l'aire, et au moins 100 par face. Sans ce minimum, une languette ou la paroi derrière un perçage passerait inaperçue sur une grande pièce.
+- **Place montrée** : une nervure a partout la même épaisseur. Parmi les points à 1 % du minimum, le plus central est retenu, et marqué dans la vue.
+- **Durée** : 0,1 à 0,2 s sur les pièces réelles, 0,5 s sur la plaque de 500 faces.
+- **Sans Numba** : les points sont répartis avec NumPy. La répartition de `sampling.py` est compilée, et la charger retardait de 0,6 s le premier contrôle de l'étude. Un test refuse maintenant Numba dans ce processus.
+- **Ce qui n'est pas vu** : le fond d'un trou borgne conique très proche de la face opposée, car ses faces sont à plus de 20°.
 
 **Écarté** : compter les voxels (il faudrait refaire la grille à chaque qualité).
 

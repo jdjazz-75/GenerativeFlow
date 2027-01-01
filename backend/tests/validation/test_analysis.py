@@ -8,9 +8,9 @@ import pytest
 from scipy.spatial import cKDTree
 
 from engine.fem.analysis import RELIABLE_FROM, SURFACE_FILE, analyse
+from engine.fineness import cell_size
 from engine.geometry.part import weld
 from engine.geometry.sampling import Patch, spread
-from engine.geometry.voxels import cell_size
 from engine.material import Material
 from engine.progress import Cancelled, EngineError, RunContext
 from engine.study import Direction, Load, LoadCase, Support

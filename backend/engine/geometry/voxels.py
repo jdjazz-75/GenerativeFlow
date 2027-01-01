@@ -5,7 +5,6 @@ fraction of its cell and, for all the cells below, the part of them that is cove
 [z, y, x], and points are (x, y, z).
 """
 
-import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -13,10 +12,9 @@ from scipy.ndimage import label
 from scipy.special import roots_jacobi, roots_legendre
 
 from engine.compiled import compiled
+from engine.fineness import cells_across, grid_shape
 from engine.progress import SILENT, EngineError, RunContext
 
-BLOCK = 16
-"""The sizes of a grid are multiples of this: each level of the multigrid halves them."""
 EMPTY = 1e-4
 FULL = 1 - 1e-6
 CLOSED = 1e-6
@@ -54,17 +52,12 @@ class Matter:
     """Of the same cells, on a cell whose side is 1."""
 
 
-def cell_size(volume_mm3: float, wanted_cells: int) -> float:
-    return math.cbrt(volume_mm3 / wanted_cells)
-
-
 def grid_around(points: np.ndarray, cell_mm: float) -> Grid:
     """The part is in the middle of as few cells as possible: it is then cut in the same way once turned."""
     low, high = points.reshape(-1, 3).min(axis=0), points.reshape(-1, 3).max(axis=0)
-    cells = np.maximum(np.ceil((high - low) / cell_mm - 1e-9), 1)
-    margin = (cells * cell_mm - (high - low)) / 2
-    nx, ny, nz = (int(count) for count in np.ceil(cells / BLOCK) * BLOCK)
-    return Grid(low - margin, cell_mm, (nz, ny, nx))
+    size = high - low
+    margin = (np.array([cells_across(length, cell_mm) for length in size]) * cell_mm - size) / 2
+    return Grid(low - margin, cell_mm, grid_shape(size, cell_mm))
 
 
 def fill(triangles: np.ndarray, grid: Grid, ctx: RunContext = SILENT) -> Matter:

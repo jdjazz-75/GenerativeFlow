@@ -15,11 +15,11 @@ from scipy.spatial import cKDTree
 from engine.fem.simulation import STEP, Hold, Push, Response, Simulation
 from engine.fem.stress import strongest_pull, von_mises
 from engine.fem.surface_file import CaseValues, encode_case, encode_surface
+from engine.fineness import cell_size
 from engine.geometry.fine_surface import FineSurface, fine_surface
 from engine.geometry.layers import Zones
 from engine.geometry.part import Part, read_part, weld
 from engine.geometry.sampling import Patch, joined, spread
-from engine.geometry.voxels import cell_size
 from engine.material import Material
 from engine.progress import EngineError, RunContext
 from engine.study import Load, LoadCase, Study

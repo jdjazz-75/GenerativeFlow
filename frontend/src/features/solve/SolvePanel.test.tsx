@@ -10,7 +10,7 @@ import { useEngine } from "@/lib/engine/engineStore";
 import { useProject } from "@/lib/project/projectStore";
 import { changeStudy } from "@/lib/study/edit";
 import { useStudyStore } from "@/lib/study/studyStore";
-import { analysisOf, caseResult } from "@/test/analyses";
+import { analysisOf, answerFineness, caseResult } from "@/test/analyses";
 import { examplePart as part } from "@/test/parts";
 import { check, load, openStudy, push, shock, simpleStudy, twoCases, withLoads } from "@/test/studies";
 
@@ -49,6 +49,7 @@ const ready = () => vi.waitFor(() => expect(button()).toHaveAttribute("aria-disa
 beforeEach(() => {
   vi.spyOn(api, "readModel").mockResolvedValue({ part, choice: null });
   vi.spyOn(api, "loadSurface").mockReturnValue(new Promise(() => undefined));
+  answerFineness();
   start.mockReset().mockResolvedValue({ ...running, status: "queued" });
   useAnalysisStore.setState(useAnalysisStore.getInitialState(), true);
 });
@@ -79,6 +80,17 @@ describe("launching an analysis", () => {
     jobIs({ ...running, kind: "verify" });
     expect(button()).toHaveAttribute("aria-disabled", "true");
     expect(screen.queryByText(/^En cours\. Suivez-la/)).not.toBeInTheDocument();
+  });
+
+  it("waits for a quality that this PC can afford", async () => {
+    answerFineness(null, ["standard", "fine", "very_fine"]);
+    await show(simpleStudy);
+    await userEvent.hover(button());
+    await vi.waitFor(() => expect(screen.getByRole("tooltip")).toHaveTextContent(/^Demande environ 0,6 Go/));
+    await userEvent.click(screen.getByRole("radio", { name: "Aperçu" }));
+    await ready();
+    await userEvent.click(button());
+    expect(start).toHaveBeenCalledExactlyOnceWith({ part_id: "part", study: simpleStudy, quality: "preview" });
   });
 
   it("says why it did not start", async () => {

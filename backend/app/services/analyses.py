@@ -1,31 +1,24 @@
 """Runs the analysis of the open project, and keeps the last one of each study."""
 
 import logging
-from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
 from app.core.config import Settings
 from app.core.errors import AppError
 from app.jobs.manager import JobManager
-from app.schemas.analysis import Analysis, AnalysisRequest, Quality
+from app.schemas.analysis import Analysis, AnalysisRequest, Quality, QualityInfo
 from app.schemas.common import ErrorCode
 from app.schemas.jobs import Job, JobKind, JobStatus
 from app.services.analysis_folder import SURFACE_FILE, remove_folder
 from app.services.model_store import ModelStore
+from app.services.qualities import CELLS, describe
 from app.services.speed import keep_speed
 from app.services.study_checks import engine_study
 from app.services.workspace import Workspace
 from engine.material import Material
 
 logger = logging.getLogger(__name__)
-
-CELLS: Mapping[Quality, int] = {
-    Quality.PREVIEW: 25_000,
-    Quality.STANDARD: 100_000,
-    Quality.FINE: 250_000,
-    Quality.VERY_FINE: 1_000_000,
-}
 
 
 class Analyses:
@@ -38,6 +31,10 @@ class Analyses:
     def list(self) -> tuple[Analysis, ...]:
         return self._workspace.analyses
 
+    def qualities(self) -> tuple[QualityInfo, ...]:
+        part = self._model.open_part()
+        return tuple(describe(part, quality) for quality in Quality)
+
     def surface_path(self, analysis_id: str) -> Path:
         path = self._workspace.surface_folder(analysis_id) / SURFACE_FILE
         if not path.is_file():  # replaced just now, or deleted by hand
@@ -47,6 +44,8 @@ class Analyses:
     def start(self, request: AnalysisRequest) -> Job:
         """The engine writes in a folder of the project, which only counts once it is described."""
         part = self._model.part_folder(request.part_id)
+        if not describe(self._model.open_part(), request.quality).is_affordable:
+            raise AppError(ErrorCode.OUT_OF_MEMORY, status=409)
         folder = self._workspace.make_analysis_folder(request.part_id)
         material = request.study.material
         params = {

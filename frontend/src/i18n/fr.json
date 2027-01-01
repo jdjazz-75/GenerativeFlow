@@ -93,6 +93,7 @@
       "open_project": "Ouverture",
       "check_study": "Contrôle de l'étude",
       "preserved_mesh": "Zones conservées",
+      "measure_walls": "Épaisseur des parois",
       "verify": "Vérification du calcul",
       "analyse": "Analyse"
     },
@@ -774,6 +775,20 @@
       "fine": "Fin",
       "very_fine": "Très fin"
     },
+    "quality": {
+      "label": "Qualité",
+      "size": "Voxels de {{size}} mm",
+      "no_memory": "Demande environ {{needed}} Go de mémoire, plus que ce PC n'en a de libre. Fermez d'autres logiciels pour pouvoir la choisir.",
+      "thin": {
+        "title": "Trop mince pour cette qualité",
+        "wall": "La paroi la plus mince de la pièce mesure {{thickness}} mm.",
+        "kept": "Épaisseur conservée trop faible : {{names}}.",
+        "item": "{{name}} ({{thickness}} mm)",
+        "why": "Sous 2 voxels d'épaisseur, soit {{limit}} mm ici, le résultat n'est qu'approximatif.",
+        "choose": "Choisir {{quality}}",
+        "none": "Aucune qualité n'est assez fine : le résultat y restera approximatif."
+      }
+    },
     "legend": {
       "title": "Légende",
       "tension": "Étirée (traction)",
@@ -805,7 +820,8 @@
     "marks": {
       "maximum": "Max. {{value}}",
       "tension": "Traction max. {{value}}",
-      "compression": "Compression max. {{value}}"
+      "compression": "Compression max. {{value}}",
+      "wall": "Paroi de {{value}} mm"
     }
   }
 }

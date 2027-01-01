@@ -6,6 +6,7 @@ import { useAnalysisStore } from "@/lib/analysis/analysisStore";
 import { beyondScale, type Extreme, extremesOf, type Field, scaleOf, valuesOf } from "@/lib/analysis/fields";
 import { useShownAnalysis, useSurface } from "@/lib/analysis/useAnalyses";
 import { useDeformation } from "@/lib/analysis/useDeformation";
+import { useFineness } from "@/lib/analysis/useFineness";
 import type { Part } from "@/lib/api/client";
 import { formatResult } from "@/lib/format";
 import type { Vector } from "@/lib/study/direction";
@@ -19,6 +20,7 @@ import { ProbeLabel } from "../ProbeLabel";
 import { Motion } from "./Motion";
 import { SurfaceMark } from "./SurfaceMark";
 import { useProbe } from "./useProbe";
+import { WallMark } from "./WallMark";
 
 interface SolveView {
   /** Null outside the step of the computation. */
@@ -105,19 +107,24 @@ export function useSolveView(part: Part | null): SolveView {
       ),
     };
   }, [part, content, geometry, field, reach, reading]);
+  // Nobody knows where a wall goes when the part is bent.
+  const thinWall = useFineness(part).thinness?.wall;
+  const wall = deformation ? null : thinWall;
   const overlay = useMemo((): Overlay | null => {
-    if (!partId) return null;
-    const plain = { contentId: partId, isInert: true };
-    if (!drawing) return { ...plain, scene: null };
+    if (!part) return null;
+    const plain = { contentId: part.id, isInert: true };
+    const wallMark = wall && <WallMark part={part} wall={wall} />;
+    if (!drawing) return { ...plain, scene: wallMark };
     const { values, marks } = drawing;
     const scene = (
       <>
         <Motion geometry={values.geometry} factor={factor} isMoving={isMoving} />
         {marks}
+        {wallMark}
       </>
     );
     return { ...plain, onAim, values, scene };
-  }, [partId, drawing, onAim, factor, isMoving]);
+  }, [part, drawing, onAim, factor, isMoving, wall]);
   if (!overlay) return NOTHING;
   const { scale, beyond } = content ?? {};
   const isOutdated = shown?.isOutdated ?? false;

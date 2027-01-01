@@ -32,6 +32,7 @@
 - Étape Calcul : `useShownAnalysis` de `lib/analysis` dit quelle analyse montrer, pour quel cas, et si elle est périmée. Cela se déduit de l'étude en cours (`isOutdated`), et n'est jamais enregistré. Un nouveau champ de l'étude doit être ajouté, ou non, à cette comparaison.
 - Valeur calculée : `formatResult` (trois chiffres significatifs), jamais un nombre fixe de décimales.
 - Point sondé : `lib/analysis/probe` garde un endroit de la pièce, relatif à l'origine de son maillage, et non un triangle : il survit à une nouvelle analyse. `useProbe` y lit les valeurs du cas affiché.
+- Finesse d'un calcul : `useFineness` de `lib/analysis` donne la taille des voxels, la mémoire et ce qui est trop mince pour la qualité choisie. Une règle de finesse s'ajoute là, pas dans un panneau.
 - `Ctrl + Z` hors d'un champ : Edge y annule la dernière frappe de la page. `UndoButtons` l'en empêche.
 
 ## Vue 3D

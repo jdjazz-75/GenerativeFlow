@@ -524,6 +524,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/study/walls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Measure Walls
+         * @description It depends on the part only: once is enough.
+         */
+        post: operations["measure_walls_api_study_walls_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/verification": {
         parameters: {
             query?: never;
@@ -554,6 +574,26 @@ export interface paths {
         put?: never;
         /** Start Analysis */
         post: operations["start_analysis_api_analyses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analyses/qualities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Qualities
+         * @description For the open part, with the memory that is free now.
+         */
+        get: operations["read_qualities_api_analyses_qualities_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -826,7 +866,7 @@ export interface components {
          * JobKind
          * @enum {string}
          */
-        JobKind: "demo" | "import_step" | "open_project" | "check_study" | "preserved_mesh" | "verify" | "analyse";
+        JobKind: "demo" | "import_step" | "open_project" | "check_study" | "preserved_mesh" | "measure_walls" | "verify" | "analyse";
         /** JobRequest */
         JobRequest: {
             /**
@@ -1144,6 +1184,19 @@ export interface components {
          * @enum {string}
          */
         Quality: "preview" | "standard" | "fine" | "very_fine";
+        /**
+         * QualityInfo
+         * @description What a quality means for the open part.
+         */
+        QualityInfo: {
+            quality: components["schemas"]["Quality"];
+            /** Cell Size Mm */
+            cell_size_mm: number;
+            /** Memory Gb */
+            memory_gb: number;
+            /** Is Affordable */
+            is_affordable: boolean;
+        };
         /** ReferenceCheck */
         ReferenceCheck: {
             code: components["schemas"]["ReferenceCode"];
@@ -1314,6 +1367,21 @@ export interface components {
             is_passed: boolean;
             /** Is Outdated */
             is_outdated: boolean;
+        };
+        /**
+         * WallReport
+         * @description Of a part, whatever its study.
+         */
+        WallReport: {
+            /** Thinnest Mm */
+            thinnest_mm: number | null;
+            place: components["schemas"]["Vector3"] | null;
+            outwards: components["schemas"]["Vector3"] | null;
+        };
+        /** WallsRequest */
+        WallsRequest: {
+            /** Part Id */
+            part_id: string;
         };
     };
     responses: never;
@@ -2321,6 +2389,39 @@ export interface operations {
             };
         };
     };
+    measure_walls_api_study_walls_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WallsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallReport"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
     read_verification_api_verification_get: {
         parameters: {
             query?: never;
@@ -2428,6 +2529,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_qualities_api_analyses_qualities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityInfo"][];
                 };
             };
             /** @description Default Response */

@@ -21,5 +21,6 @@ PREPARATION = "engine.fem.warmup:steps"
 CHECKS: Mapping[str, str] = {
     JobKind.CHECK_STUDY: "engine.validation.checking:check_study",
     JobKind.PRESERVED_MESH: "engine.validation.checking:preserved_mesh",
+    JobKind.MEASURE_WALLS: "engine.validation.checking:measure_walls",
 }
 """Short ones, run in a process of their own: a long job must not keep the study waiting."""

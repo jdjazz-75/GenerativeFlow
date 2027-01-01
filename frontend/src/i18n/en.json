@@ -93,6 +93,7 @@
       "open_project": "Opening",
       "check_study": "Check of the study",
       "preserved_mesh": "Preserved regions",
+      "measure_walls": "Wall thickness",
       "verify": "Check of the computation",
       "analyse": "Analysis"
     },
@@ -774,6 +775,20 @@
       "fine": "Fine",
       "very_fine": "Very fine"
     },
+    "quality": {
+      "label": "Quality",
+      "size": "Voxels of {{size}} mm",
+      "no_memory": "Needs about {{needed}} GB of memory, more than this computer has free. Close other programs to be able to choose it.",
+      "thin": {
+        "title": "Too thin for this quality",
+        "wall": "The thinnest wall of the part is {{thickness}} mm thick.",
+        "kept": "Preserved thickness too small: {{names}}.",
+        "item": "{{name}} ({{thickness}} mm)",
+        "why": "Below 2 voxels, which is {{limit}} mm here, the result is only an approximation.",
+        "choose": "Choose {{quality}}",
+        "none": "No quality is fine enough: the result will remain an approximation there."
+      }
+    },
     "legend": {
       "title": "Legend",
       "tension": "Stretched (tension)",
@@ -805,7 +820,8 @@
     "marks": {
       "maximum": "Max. {{value}}",
       "tension": "Max. tension {{value}}",
-      "compression": "Max. compression {{value}}"
+      "compression": "Max. compression {{value}}",
+      "wall": "Wall of {{value}} mm"
     }
   }
 }

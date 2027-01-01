@@ -7,7 +7,7 @@ import i18next from "@/i18n";
 import { useAnalysisStore } from "@/lib/analysis/analysisStore";
 import { type Analysis, api, type Study } from "@/lib/api/client";
 import { useStudyStore } from "@/lib/study/studyStore";
-import { analysisOf, caseResult, sharedSurface } from "@/test/analyses";
+import { analysisOf, answerFineness, caseResult, sharedSurface } from "@/test/analyses";
 import { examplePart as part } from "@/test/parts";
 import { openStudy, simpleStudy, twoCases } from "@/test/studies";
 
@@ -56,6 +56,7 @@ async function show(study: Study = simpleStudy, stored: Analysis[] = [analysisOf
 beforeEach(() => {
   vi.spyOn(api, "readModel").mockResolvedValue({ part, choice: null });
   vi.spyOn(api, "loadSurface").mockResolvedValue(sharedSurface());
+  answerFineness();
   useAnalysisStore.setState(useAnalysisStore.getInitialState(), true);
   onToolOpened.mockReset();
 });

@@ -55,6 +55,24 @@ async function openReady(app: RunningApp, page: Page, path: string, quality: Pro
   await ready(page);
 }
 
+/** Without the screen: the open part is held by its end at the lowest X, and pushed down at the other one. */
+async function holdAndPush(app: RunningApp, quality: ProjectContent["quality"]) {
+  const { part } = await app.call<ModelState>("GET", "model");
+  const end = (side: 1 | -1) => [part?.faces.findIndex(({ direction }) => direction?.[0] === side) ?? -1];
+  const down = { kind: "z" as const, vector: null, is_reversed: true };
+  await writeContent(app, ({ studies }) => ({
+    quality,
+    studies: studies.map((study) => ({
+      ...study,
+      supports: [{ id: "held", number: 1, faces: end(-1), kind: "fixed" as const, preserved_thickness_mm: 2 }],
+      load_cases: study.load_cases.map((one) => ({
+        ...one,
+        loads: [{ id: "push", number: 1, faces: end(1), force_n: 20, direction: down, preserved_thickness_mm: 1.2 }],
+      })),
+    })),
+  }));
+}
+
 /** Another force for the load of the plate. */
 async function changeForce(page: Page, kilograms: string) {
   await button(page, /^Effort 1 /).dblclick();
@@ -397,6 +415,53 @@ test("the bent shape follows the load, its factor and its animation, in this ste
   await expect.poll(isEmpty).toBe(false);
   await tool.click();
   await expect.poll(isEmpty).toBe(true);
+});
+
+test("a rib too thin for the voxels is told before the computation, with the quality that suits it", async ({
+  app,
+  start,
+  parts,
+}) => {
+  await app.createProject(parts("ribbed_plate.step"));
+  await holdAndPush(app, "standard");
+  await openStep(start, "Calcul");
+  await settled(start);
+  const warning = properties(start).getByText("Trop mince pour cette qualité");
+  const wall = viewer(start).getByText("Paroi de 1,5 mm");
+  const quality = (name: string) => start.getByRole("radio", { name, exact: true });
+
+  // Two voxels must fit in the 1.5 mm of the rib, and in the 1.2 mm kept under the load.
+  await expect(quality("Standard")).toBeChecked();
+  await expect(quality("Standard")).toHaveAccessibleDescription("Voxels de 0,535 mm");
+  await expect(warning).toHaveCount(0);
+  await quality("Aperçu").click();
+  await expect(quality("Aperçu")).toHaveAccessibleDescription("Voxels de 0,849 mm");
+  await expect(warning).toBeVisible();
+  await expect(properties(start)).toContainText("La paroi la plus mince de la pièce mesure 1,5 mm.");
+  await expect(properties(start)).toContainText("Épaisseur conservée trop faible : Effort 1 (1,2 mm).");
+  await expect(wall).toBeVisible();
+
+  await button(start, "Choisir Standard").click();
+  await expect(quality("Standard")).toBeChecked();
+  await expect(warning).toHaveCount(0);
+  await expect(wall).toHaveCount(0);
+
+  // It prevents nothing, and what was announced is what is computed.
+  await quality("Aperçu").click();
+  await expect(warning).toBeVisible();
+  await analyse(start).click();
+  await colored(start);
+  await expect(properties(start)).toContainText("Qualité Aperçu : voxels de 0,849 mm");
+  await expect(wall).toBeVisible();
+
+  // It is kept with the project, and changing it does not make the analysis outdated.
+  await quality("Fin").click();
+  await expect(properties(start)).not.toContainText("Analyse périmée");
+  await expect(start.getByText("Enregistré")).toBeVisible();
+  await start.reload();
+  await openStep(start, "Calcul");
+  await expect(quality("Fin")).toBeChecked();
+  await expect(properties(start)).toContainText("Qualité Aperçu : voxels de 0,849 mm");
 });
 
 test("a part of 500 faces with two load cases is analysed in less than 30 s, in a view that stays fluid", { tag: "@alone" }, async ({

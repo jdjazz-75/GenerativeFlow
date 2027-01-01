@@ -1208,6 +1208,48 @@
         }
       }
     },
+    "/api/study/walls": {
+      "post": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Measure Walls",
+        "description": "It depends on the part only: once is enough.",
+        "operationId": "measure_walls_api_study_walls_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WallsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/verification": {
       "get": {
         "tags": [
@@ -1333,6 +1375,42 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyses/qualities": {
+      "get": {
+        "tags": [
+          "analyses"
+        ],
+        "summary": "Read Qualities",
+        "description": "For the open part, with the memory that is free now.",
+        "operationId": "read_qualities_api_analyses_qualities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QualityInfo"
+                  },
+                  "type": "array",
+                  "title": "Response Read Qualities Api Analyses Qualities Get"
                 }
               }
             }
@@ -2103,6 +2181,7 @@
           "open_project",
           "check_study",
           "preserved_mesh",
+          "measure_walls",
           "verify",
           "analyse"
         ],
@@ -2964,6 +3043,36 @@
         "title": "Quality",
         "description": "How many cells the part is cut into."
       },
+      "QualityInfo": {
+        "properties": {
+          "quality": {
+            "$ref": "#/components/schemas/Quality"
+          },
+          "cell_size_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Cell Size Mm"
+          },
+          "memory_gb": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Memory Gb"
+          },
+          "is_affordable": {
+            "type": "boolean",
+            "title": "Is Affordable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quality",
+          "cell_size_mm",
+          "memory_gb",
+          "is_affordable"
+        ],
+        "title": "QualityInfo",
+        "description": "What a quality means for the open part."
+      },
       "ReferenceCheck": {
         "properties": {
           "code": {
@@ -3413,6 +3522,63 @@
           "is_outdated"
         ],
         "title": "Verification"
+      },
+      "WallReport": {
+        "properties": {
+          "thinnest_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thinnest Mm"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vector3"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outwards": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vector3"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "thinnest_mm",
+          "place",
+          "outwards"
+        ],
+        "title": "WallReport",
+        "description": "Of a part, whatever its study."
+      },
+      "WallsRequest": {
+        "properties": {
+          "part_id": {
+            "type": "string",
+            "title": "Part Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id"
+        ],
+        "title": "WallsRequest"
       }
     }
   }

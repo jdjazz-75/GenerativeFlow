@@ -4,7 +4,8 @@ import numpy as np
 import pytest
 from manifold3d import Manifold
 
-from engine.geometry.voxels import Grid, cell_size, fill, grid_around, without_debris
+from engine.fineness import cell_size
+from engine.geometry.voxels import Grid, fill, grid_around, without_debris
 from engine.progress import Cancelled, EngineError, RunContext
 from tests.support.shapes import block, bracket, quarter_turn, triangles_of
 

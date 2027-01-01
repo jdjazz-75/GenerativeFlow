@@ -43,6 +43,8 @@ export type ReferenceCheck = components["schemas"]["ReferenceCheck"];
 export type Analysis = components["schemas"]["Analysis"];
 export type AnalysisRequest = components["schemas"]["AnalysisRequest"];
 export type CaseResult = components["schemas"]["CaseResult"];
+export type QualityInfo = components["schemas"]["QualityInfo"];
+export type WallReport = components["schemas"]["WallReport"];
 type UnitCorrection = components["schemas"]["UnitCorrection"];
 
 /** Codes sent by the engine, plus those the browser finds out by itself. */
@@ -142,6 +144,11 @@ export const api = {
   /** The matter kept under these faces, in the format of the mesh of the part. */
   preservedMesh: (partId: string, regions: ShownRegion[], signal: AbortSignal) =>
     call(http.POST("/api/study/preserved", { body: { part_id: partId, regions }, signal, parseAs: "arrayBuffer" })),
+  /** The thinnest wall of the part. It does not depend on the study. */
+  measureWalls: (partId: string, signal: AbortSignal) =>
+    call(http.POST("/api/study/walls", { body: { part_id: partId }, signal })) as Promise<WallReport>,
+  /** The size of their cells on the open part, and whether this PC has enough free memory now. */
+  readQualities: () => call(http.GET("/api/analyses/qualities")),
   /** The last one of each study that was analysed. */
   listAnalyses: () => call(http.GET("/api/analyses")) as Promise<Analysis[]>,
   startAnalysis: (request: AnalysisRequest) => call(http.POST("/api/analyses", { body: request })),

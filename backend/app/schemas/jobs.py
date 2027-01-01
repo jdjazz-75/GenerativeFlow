@@ -12,6 +12,7 @@ class JobKind(StrEnum):
     OPEN_PROJECT = "open_project"
     CHECK_STUDY = "check_study"
     PRESERVED_MESH = "preserved_mesh"
+    MEASURE_WALLS = "measure_walls"
     VERIFY = "verify"
     ANALYSE = "analyse"
 

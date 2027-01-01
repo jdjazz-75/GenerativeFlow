@@ -55,7 +55,7 @@ Un fichier absent ou illisible vaut « jamais fait ».
 | `quality` | `Quality` | |
 | `cell_size_mm` | nombre | `(volume / voxels visés)^(1/3)` |
 | `memory_gb` | nombre | Estimation, d'après la boîte de la pièce |
-| `is_affordable` | oui ou non | L'estimation tient dans la mémoire libre du PC |
+| `is_affordable` | oui ou non | L'estimation tient dans la mémoire libre du PC. Sans importance pendant un calcul : l'interface l'ignore alors |
 
 ## Analyse (`analysis.py`)
 
@@ -113,10 +113,11 @@ La qualité ne la périme pas : elle est affichée avec les résultats.
 
 | Champ | Type | Sens |
 |---|---|---|
-| `WallReport.thinnest_mm` | nombre ou vide | La paroi la plus mince trouvée. Vide si la pièce n'est pas fermée |
-| `WallReport.place` | trois nombres ou vide | Où, dans le repère du fichier STEP |
+| `WallReport.thinnest_mm` | nombre ou vide | La paroi la plus mince trouvée. Vide si toutes dépassent 2 voxels de la qualité Aperçu, ou si la pièce n'est pas fermée |
+| `WallReport.place` | trois nombres ou vide | Un point d'un de ses côtés, dans le repère du fichier STEP |
+| `WallReport.outwards` | trois nombres ou vide | Direction de l'extérieur à cet endroit, de longueur 1 |
 
-Trop mince : moins de 2 × `cell_size_mm`. L'épaisseur des zones conservées est dans l'étude.
+Trop mince : moins de 2 × `cell_size_mm`. L'épaisseur des zones conservées est dans l'étude, y compris celles des fixations et des efforts.
 
 ## Travaux (`jobs.py`)
 

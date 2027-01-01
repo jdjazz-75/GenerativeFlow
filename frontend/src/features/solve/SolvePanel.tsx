@@ -16,6 +16,7 @@ import { caseName } from "@/lib/study/names";
 import { useStudyStore } from "@/lib/study/studyStore";
 
 import { DeformationField } from "./DeformationField";
+import { QualityField } from "./QualityField";
 import { Remark } from "./Remark";
 import { Results } from "./Results";
 import { useLaunch } from "./useLaunch";
@@ -75,6 +76,7 @@ function Launch({ part, shown }: LaunchProps) {
   return (
     <>
       {shown ? <Origin analysis={shown.analysis} /> : <p className="mb-2 text-muted">{t("solve.never")}</p>}
+      <QualityField part={part} />
       <Button primary blocked={blocked} onClick={launch}>
         {t("solve.action")}
       </Button>

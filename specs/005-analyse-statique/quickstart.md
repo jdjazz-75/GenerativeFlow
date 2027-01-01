@@ -130,3 +130,18 @@ Même PC, encore plus bridé. Sur la plaque de 500 faces :
 - **Équerre, 10 kg** : 1,36 mm de déplacement pour une pièce de 60 mm, donc un facteur de départ de 4, réglable de 1 à 20. Le plateau descend, et le mur se courbe sous les perçages.
 - **Limites des features 002 et 003** : `plate_500` s'affiche ou s'ouvre en 6,6 à 9,1 s, pour 5 s demandées. La déformée n'en est pas la cause : mesurées tour à tour, l'interface du commit précédent donne 8,1 s en moyenne et celle-ci 8,0 s (quatre mesures chacune).
 - **Parcours instable corrigé** : « un projet dont le dossier a disparu » effaçait parfois le dossier pendant l'écriture de la vignette, ce que Windows refuse. Il attend maintenant la vignette.
+
+## Résultats (user story 5, 01/01/2027)
+
+Contrôle 16, sur `ribbed_plate` (plaque de 6 mm, nervure de 1,5 mm), écrite par `tests\fixtures\make_parts.py` : en Aperçu, 2 voxels font 1,7 mm. L'avertissement donne la paroi, la marque dans la vue, et propose Standard, qui le fait disparaître.
+
+| Mesure | Résultat | Limite |
+|---|---|---|
+| Parois de la plaque de 500 faces | 0,5 s, dans le processus de contrôle | |
+| Parois des pièces réelles | 0,1 à 0,2 s | |
+| Mémoire estimée, comparée à la mémoire mesurée | de -2 à +25 %, sauf pour un bloc (3 fois trop) | Pas trop peu |
+| Plaque de 500 faces, deux cas (SC-006) | 12,3 s | 30 s |
+
+- **Fixations et efforts** : ils conservent 3 mm par défaut. Sur une pièce d'environ 400 cm³, 2 voxels font déjà 3,1 mm en Standard : l'avertissement les nomme et propose Fin.
+- **Aucune pièce réelle** n'a de paroi trop mince, même en Aperçu : la plus mince fait 2,5 mm, pour 1,9 mm demandés.
+- **Limites des features 002 et 003** : `plate_500` s'affiche ou s'ouvre en 6,5 s, pour 5 s demandées, comme avant cette story.
