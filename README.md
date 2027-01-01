@@ -6,7 +6,7 @@ Generative design pour l'impression 3D FDM, à usage personnel, en complément d
 
 On dessine un volume de départ dans Fusion, on indique où la pièce est fixée et ce qu'elle porte. GenerativeFlow retire la matière inutile et rend une pièce prête à imprimer en PLA ou PETG.
 
-**État** : features 001 à 004 réalisées. On importe une pièce STEP, on l'examine en 3D, puis on décrit son étude : fixations, efforts, matière à garder, espace à laisser libre, masse visée. L'application dit ce qui manque avant de calculer. Tout est enregistré dans un projet. Le calcul arrive avec la feature 005 ; sa faisabilité est démontrée par les [prototypes](prototypes/README.md).
+**État** : features 001 à 005 réalisées. On importe une pièce STEP, on l'examine en 3D, puis on décrit son étude : fixations, efforts, matière à garder, espace à laisser libre, masse visée. L'application montre ensuite comment la pièce pleine se déforme et où elle travaille. Tout est enregistré dans un projet. La forme optimisée arrive avec la feature 006 ; sa faisabilité est démontrée par les [prototypes](prototypes/README.md).
 
 ## Utiliser
 
@@ -55,13 +55,37 @@ Chaque étude a sa matière, choisie dans le panneau de droite. « Réglages »,
 
 Modifier une matière ne change pas les études existantes. L'étude affichée signale la différence et propose de reprendre les nouvelles valeurs.
 
+### Analyser la pièce pleine
+
+À l'étape Calcul, on voit comment la pièce réagit avant d'en retirer de la matière.
+
+1. Choisir la qualité. Plus elle est fine, plus le calcul est juste et long. Si une paroi est trop mince pour la qualité choisie, l'application la montre et propose celle qui convient.
+2. Cliquer sur « Analyser la pièce pleine ». Une petite pièce demande quelques secondes en Standard. Pendant ce temps, on peut tourner autour de la pièce et modifier l'étude ; le calcul s'annule dans la barre du bas.
+3. Lire les résultats, un cas de charge à la fois.
+
+| Ce qu'on affiche | Ce que cela dit |
+|---|---|
+| Déplacement | De combien chaque point bouge, en mm |
+| Contrainte (von Mises) | À quel point la matière travaille, à comparer à sa résistance |
+| Traction et compression | Où la matière est étirée ou comprimée. Étirée, une pièce imprimée peut s'ouvrir entre deux couches |
+| Sonde | Ces trois valeurs au point cliqué |
+| Déformée | La pièce pliée par ses efforts, dessinée en plus grand, avec une animation |
+
+- **« Peu fiable »** : tout près d'une fixation ou d'un effort, la contrainte dépend surtout de la finesse du calcul. Elle est montrée à part, et n'entre pas dans le maximum.
+- **« Analyse périmée »** : l'étude a changé depuis. Relancer l'analyse pour la mettre à jour.
+- **Comparer deux études** : le faire dans la même qualité.
+
+« Vérifier le calcul », dans « À propos », compare le moteur à cinq cas dont la réponse est connue. Cela prend quelques secondes. Au tout premier lancement, le calcul se prépare pendant une minute environ : une analyse lancée aussitôt démarre plus lentement.
+
+### Réglages et journal
+
 Tout reste sur ce PC. La langue, le thème, la taille des panneaux, les matières et le journal sont dans `%LOCALAPPDATA%\GenerativeFlow`. En cas de problème, le journal s'ouvre depuis « À propos ».
 
 ## Poursuivre le développement
 
 1. Ouvrir ce dossier dans Visual Studio Code et lancer Claude Code
 2. Lire la [feuille de route](docs/feuille-de-route.md)
-3. Ouvrir le `speckit.md` de la prochaine feature, [005-analyse-statique](features/005-analyse-statique/speckit.md), et copier les commandes une à une
+3. Ouvrir le `speckit.md` de la prochaine feature, [006-optimisation-topologique](features/006-optimisation-topologique/speckit.md), et copier les commandes une à une
 
 Il faut en plus Git et Spec Kit 1.5. Les commandes de test et de développement sont dans [CLAUDE.md](CLAUDE.md).
 

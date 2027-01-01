@@ -8,20 +8,18 @@ describe("steps", () => {
   });
 
   it("only open the model step while there is no project content", () => {
-    expect(STEPS.filter((step) => blockedStepReason(step, false, "checking") === null)).toEqual(["model"]);
-    expect(blockedStepReason("study", false, "checking")).toBe("study");
-    expect(blockedStepReason("solve", false, "checking")).toBe("solve");
+    expect(STEPS.filter((step) => blockedStepReason(step, false, false) === null)).toEqual(["model"]);
+    expect(blockedStepReason("study", false, false)).toBe("study");
+    expect(blockedStepReason("solve", false, false)).toBe("solve");
   });
 
   it("open the study as soon as there is a part", () => {
-    expect(STEPS.filter((step) => blockedStepReason(step, true, "blocked") === null)).toEqual(["model", "study"]);
+    expect(STEPS.filter((step) => blockedStepReason(step, true, false) === null)).toEqual(["model", "study"]);
   });
 
-  it("say what keeps the study from being solved", () => {
-    expect(blockedStepReason("solve", true, "checking")).toBe("checking");
-    expect(blockedStepReason("solve", true, "unchecked")).toBe("unchecked");
-    expect(blockedStepReason("solve", true, "blocked")).toBe("blocked");
-    expect(blockedStepReason("solve", true, "ready")).toBe("coming");
-    expect(blockedStepReason("result", true, "ready")).toBe("result");
+  it("open the computation once the study is ready", () => {
+    expect(blockedStepReason("solve", true, false)).toBe("check");
+    expect(blockedStepReason("solve", true, true)).toBeNull();
+    expect(blockedStepReason("result", true, true)).toBe("result");
   });
 });

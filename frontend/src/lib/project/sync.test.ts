@@ -13,7 +13,7 @@ const project = () => useProject.getState();
 const note = () => project().opened?.content.note;
 const write = (text: string) => project().change({ note: text });
 const announce = (revision: number, instance = "a") =>
-  useEngine.getState().receive({ instance_id: instance, model_revision: 0, project_revision: revision, job: null });
+  useEngine.getState().receive({ instance_id: instance, model_revision: 0, project_revision: revision, analysis_revision: 0, job: null });
 
 /** What the engine holds: it refuses the same changes as the real one. */
 let engine: OpenProject | null;

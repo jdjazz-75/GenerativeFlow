@@ -136,6 +136,28 @@ def test_the_preserved_matter_can_be_drawn(importer, part):
     assert error_of(importer.client.post("/api/study/preserved", json=late)) == (409, "model_changed")
 
 
+def walls(importer, part: dict):
+    return importer.client.post("/api/study/walls", json={"part_id": part["id"]})
+
+
+def test_a_wall_too_thin_for_the_coarsest_cells_is_found(importer):
+    """The rib of 1.5 mm. Two cells of the quality « preview » make 1.7 mm."""
+    report = walls(importer, importer.part("ribbed_plate.step")).json()
+    assert report["thinnest_mm"] == pytest.approx(1.5, abs=1e-3)
+    assert report["place"][1] == pytest.approx(0.75 * report["outwards"][1], abs=1e-3)
+    assert abs(report["outwards"][1]) == pytest.approx(1)
+    assert 6 < report["place"][2] < 16
+
+
+def test_a_part_without_any_thin_wall_says_so(importer, part):
+    assert walls(importer, part).json() == {"thinnest_mm": None, "place": None, "outwards": None}
+
+
+def test_the_walls_of_another_part_are_refused(importer, part):
+    importer.close()
+    assert error_of(walls(importer, part)) == (409, "model_changed")
+
+
 @pytest.fixture
 def frozen(importer, part):
     """The process for the checks, suspended once it has answered."""

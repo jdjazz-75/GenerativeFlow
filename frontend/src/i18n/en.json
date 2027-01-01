@@ -18,9 +18,8 @@
     "blocked": {
       "study": "A model is needed first.",
       "solve": "A study is needed first.",
-      "result": "Run a computation first.",
+      "result": "An optimised shape is needed first. Optimisation is not available yet.",
       "export": "A result is needed first.",
-      "coming": "This step is coming in a future version.",
       "checking": "The study is being checked.",
       "unchecked": "The study could not be checked."
     }
@@ -93,13 +92,19 @@
       "import_step": "Import",
       "open_project": "Opening",
       "check_study": "Check of the study",
-      "preserved_mesh": "Preserved regions"
+      "preserved_mesh": "Preserved regions",
+      "measure_walls": "Wall thickness",
+      "verify": "Check of the computation",
+      "analyse": "Analysis"
     },
     "stages": {
       "counting": "Countdown",
       "reading": "Reading the file",
       "analysing": "Analysing the faces",
-      "meshing": "Preparing the display"
+      "meshing": "Preparing the display",
+      "preparing": "Preparing the computation",
+      "solving": "Solving",
+      "evaluating": "Reading the results"
     },
     "status": {
       "queued": "Waiting",
@@ -117,7 +122,22 @@
       "action": "Test the engine",
       "help": "Runs a 10-second countdown that you can follow and cancel in the status bar."
     },
-    "busy": "A task is already running. Wait for it to finish or cancel it."
+    "busy": "A task is already running. Wait for it to finish or cancel it.",
+    "interrupt": {
+      "title": "Stop the running analysis?",
+      "texts": {
+        "close": "Closing the project stops it before the end: it will have to be run again. The project and the study are kept.",
+        "import": "Importing another part stops it before the end: it will have to be run again. This project and its study are kept.",
+        "unit": "Correcting the unit stops it before the end: it will have to be run again, at the new size."
+      },
+      "keep": "Keep the analysis running",
+      "actions": {
+        "close": "Stop and close the project",
+        "import": "Stop and import",
+        "unit": "Stop and correct the unit"
+      },
+      "stopping": "The analysis is stopping."
+    }
   },
   "errors": {
     "job_busy": "A task is already running. Wait for it to finish or cancel it, then try again.",
@@ -156,8 +176,15 @@
     "material_not_found": "The material “{{name}}” is no longer in the library. It may have been renamed or deleted in another tab.",
     "material_name_taken": "A material is already called “{{name}}”. Choose another name.",
     "material_builtin": "The material “{{name}}” comes with the application: it can be neither renamed nor deleted. Duplicate it to make another one.",
+    "part_open": "The surface of the part is not closed: there is no telling where the matter is. Export the part again from Fusion.",
+    "part_cut": "A piece of the part is not linked to any support. Add a support, or choose a finer quality if the part has thin walls.",
+    "no_convergence": "The computation does not reach an answer: no result is given. Check that the supports really hold the part, or choose a finer quality.",
+    "verification_failed": "The check of the computation failed on the case “$t(verification.cases.{{case}})”. Do not trust the results of the computation on this PC. $t(verification.remedy)",
     "file_unreadable": "Windows does not allow this file to be read. Check that it still exists and that no other program is using it, then try again.",
-    "several_files": "Import one file at a time."
+    "several_files": "Import one file at a time.",
+    "out_of_memory": "This computer does not have enough free memory for this computation. Close other programs or choose a coarser quality, then try again.",
+    "study_not_ready": "The study still has an error to correct: see its check list, in the Study step.",
+    "analysis_not_found": "This analysis no longer exists. Run it again."
   },
   "common": {
     "close": "Close",
@@ -177,7 +204,32 @@
     "log": "Log",
     "log_help": "It keeps a record of errors, to help find their cause.",
     "open_log": "Open the log folder",
-    "check": "Check"
+    "engine_test": "Engine test"
+  },
+  "verification": {
+    "title": "Check of the computation",
+    "help": "Compares the computation with simple cases whose answer is known.",
+    "never": "The computation has not been checked on this PC yet.",
+    "action": "Check the computation",
+    "running": "Running. You can follow and cancel it in the status bar.",
+    "date": "Checked on {{date}}",
+    "verdicts": {
+      "passed": "The computation is right: every case is within its tolerance.",
+      "failed": "At least one case failed. Do not trust the results of the computation on this PC.",
+      "outdated": "The computation has changed since this check. Run it again."
+    },
+    "cases": {
+      "beam_deflection": "Deflection of a beam",
+      "beam_stress": "Stress in a beam",
+      "bar_elongation": "Elongation of a bar",
+      "hole_stress": "Stress at the edge of a hole",
+      "reactions": "Balance of forces"
+    },
+    "remedy": "To install the components of the computation again: close GenerativeFlow, delete the folder backend\\.venv, then run install.bat. Check the computation again afterwards.",
+    "out_of_tolerance": "Out of tolerance",
+    "no_answer": "No result: the computation does not reach an answer",
+    "values": "Expected {{expected}}, computed {{computed}}, tolerance {{tolerance}}",
+    "values_without_answer": "Expected {{expected}}, tolerance {{tolerance}}"
   },
   "panels": {
     "collapse": "Collapse the panel",
@@ -659,6 +711,120 @@
         "move": "Move",
         "resize": "Resize"
       }
+    }
+  },
+  "solve": {
+    "title": "Analysis of the solid part",
+    "tools": "Solve",
+    "tool": "Analyse",
+    "tool_hint": "Computes how the solid part deforms and where it works, in each load case",
+    "action": "Analyse the solid part",
+    "never": "This study has not been analysed yet.",
+    "running": "Running. Follow or cancel it in the status bar. You can keep changing the study.",
+    "failed": "The last analysis failed",
+    "refused": "The analysis did not start",
+    "outdated": {
+      "title": "Outdated analysis",
+      "text": "The study has changed since. These results are those from before the change: run the analysis again to update them."
+    },
+    "date": "Analysed on {{date}}",
+    "cells": "{{quality}} quality: {{size}} mm voxels",
+    "case": "Load case",
+    "case_missing": "Added after this analysis. Run it again to see it.",
+    "needs_analysis": "The part must be analysed first.",
+    "field": "Colours of the part",
+    "fields": {
+      "displacement": {
+        "name": "Displacement",
+        "help": "How far each point of the part moves."
+      },
+      "stress": {
+        "name": "Stress (von Mises)",
+        "help": "How hard the material works, all directions together. To be compared with its strength."
+      },
+      "pull": {
+        "name": "Tension and compression",
+        "help": "Where the material is stretched, and where it is squeezed. When stretched, a printed part may open between two layers."
+      }
+    },
+    "values": {
+      "length": "{{value}} mm",
+      "stress": "{{value}} MPa"
+    },
+    "results": {
+      "title": "Results",
+      "displacement": "Maximum displacement",
+      "stress": "Maximum stress",
+      "tension": "Maximum tension",
+      "compression": "Maximum compression",
+      "mass": "Mass of the solid part",
+      "peak": {
+        "title": "Discarded peak: {{value}}, unreliable",
+        "text": "It is less than 2 voxels away from a support or a load. The value there depends mostly on the fineness of the computation, not on the part."
+      },
+      "unreliable": {
+        "title": "Unreliable maximum stress",
+        "text": "The whole part is less than 2 voxels away from a support or a load, where the value depends mostly on the fineness of the computation."
+      },
+      "large": {
+        "title": "Very large displacement",
+        "text": "It is more than 10% of the largest dimension of the part. The computation assumes small deformations: take it as a sign that the part is too flexible, not as an exact value."
+      }
+    },
+    "unreadable": "The colours of this analysis could not be read. Run it again.",
+    "qualities": {
+      "preview": "Preview",
+      "standard": "Standard",
+      "fine": "Fine",
+      "very_fine": "Very fine"
+    },
+    "quality": {
+      "label": "Quality",
+      "size": "Voxels of {{size}} mm",
+      "no_memory": "Needs about {{needed}} GB of memory, more than this computer has free. Close other programs to be able to choose it.",
+      "thin": {
+        "title": "Too thin for this quality",
+        "wall": "The thinnest wall of the part is {{thickness}} mm thick.",
+        "kept": "Preserved thickness too small: {{names}}.",
+        "item": "{{name}} ({{thickness}} mm)",
+        "why": "Below 2 voxels, which is {{limit}} mm here, the result is only an approximation.",
+        "choose": "Choose {{quality}}",
+        "none": "No quality is fine enough: the result will remain an approximation there."
+      }
+    },
+    "legend": {
+      "title": "Legend",
+      "tension": "Stretched (tension)",
+      "compression": "Squeezed (compression)",
+      "beyond": "Beyond the scale: up to {{value}}, near a support or a load. Unreliable."
+    },
+    "probe": {
+      "tool": "Probe",
+      "tool_hint": "Click a point of the part to read its three values",
+      "hint": "Click a point of the part to read its values. Esc to finish.",
+      "title": "Probed point",
+      "stress": "Stress",
+      "neither": "Neither stretched nor squeezed",
+      "unreliable": "Unreliable stress: less than 2 voxels from a fixed or loaded face."
+    },
+    "deformation": {
+      "title": "Deformed shape",
+      "hint": "Draws the part as the loads bend it, enlarged to make it visible",
+      "factor": "Magnification",
+      "times": "× {{factor}}",
+      "legend": "Deformed × {{factor}}",
+      "real": "This is the real deformation.",
+      "larger": "Movements are drawn {{factor}} times larger than they really are.",
+      "smaller": "Movements are drawn smaller than they really are, to stay in the view.",
+      "still": "The part does not move in this load case.",
+      "play": "Animate",
+      "stop": "Stop"
+    },
+    "marks": {
+      "maximum": "Max. {{value}}",
+      "tension": "Max. tension {{value}}",
+      "compression": "Max. compression {{value}}",
+      "wall": "Wall of {{value}} mm"
     }
   }
 }

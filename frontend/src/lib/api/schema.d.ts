@@ -524,6 +524,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/study/walls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Measure Walls
+         * @description It depends on the part only: once is enough.
+         */
+        post: operations["measure_walls_api_study_walls_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Verification */
+        get: operations["read_verification_api_verification_get"];
+        put?: never;
+        /** Start Verification */
+        post: operations["start_verification_api_verification_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analyses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Analyses */
+        get: operations["read_analyses_api_analyses_get"];
+        put?: never;
+        /** Start Analysis */
+        post: operations["start_analysis_api_analyses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analyses/qualities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Qualities
+         * @description For the open part, with the memory that is free now.
+         */
+        get: operations["read_qualities_api_analyses_qualities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analyses/{analysis_id}/surface": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Surface
+         * @description The format is described in specs/005-analyse-statique/contracts/surface.md.
+         */
+        get: operations["read_surface_api_analyses__analysis_id__surface_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events": {
         parameters: {
             query?: never;
@@ -549,6 +645,33 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * Analysis
+         * @description `analysis.json`.
+         */
+        Analysis: {
+            id: components["schemas"]["Identifier"];
+            /**
+             * Date
+             * Format: date-time
+             */
+            date: string;
+            study: components["schemas"]["Study"];
+            quality: components["schemas"]["Quality"];
+            /** Cell Size Mm */
+            cell_size_mm: number;
+            /** Cell Count */
+            cell_count: number;
+            /** Cases */
+            cases: components["schemas"]["CaseResult"][];
+        };
+        /** AnalysisRequest */
+        AnalysisRequest: {
+            /** Part Id */
+            part_id: string;
+            study: components["schemas"]["Study"];
+            quality: components["schemas"]["Quality"];
+        };
+        /**
          * BoxObstacle
          * @description Its sides follow X, Y and Z.
          */
@@ -573,6 +696,25 @@ export interface components {
                 components["schemas"]["Length"],
                 components["schemas"]["Length"]
             ];
+        };
+        /** CaseResult */
+        CaseResult: {
+            case_id: components["schemas"]["Identifier"];
+            /** Max Displacement Mm */
+            max_displacement_mm: number;
+            /** Max Stress Mpa */
+            max_stress_mpa: number;
+            max_stress_at: components["schemas"]["Vector3"];
+            /** Is Stress Reliable */
+            is_stress_reliable: boolean;
+            /** Discarded Peak Mpa */
+            discarded_peak_mpa: number | null;
+            /** Max Tension Mpa */
+            max_tension_mpa: number;
+            /** Max Compression Mpa */
+            max_compression_mpa: number;
+            /** Imbalance Percent */
+            imbalance_percent: number;
         };
         /** Check */
         Check: {
@@ -636,13 +778,15 @@ export interface components {
             model_revision: number;
             /** Project Revision */
             project_revision: number;
+            /** Analysis Revision */
+            analysis_revision: number;
         };
         /**
          * ErrorCode
          * @description Closed list: the frontend must translate every value, or it does not compile.
          * @enum {string}
          */
-        ErrorCode: "job_busy" | "job_not_found" | "job_failed" | "worker_crashed" | "forbidden_origin" | "invalid_request" | "not_found" | "internal_error" | "unsupported_format" | "mesh_format" | "file_too_large" | "step_unreadable" | "no_closed_solid" | "model_changed" | "project_not_found" | "project_changed" | "project_damaged" | "project_too_recent" | "project_in_use" | "project_folder_missing" | "project_not_saved" | "disk_full" | "name_empty" | "name_character" | "name_reserved" | "name_ending" | "name_too_long" | "name_taken" | "projects_folder_unavailable" | "projects_folder_protected" | "projects_folder_relative" | "recycle_bin_unavailable" | "material_not_found" | "material_name_taken" | "material_builtin";
+        ErrorCode: "job_busy" | "job_not_found" | "job_failed" | "worker_crashed" | "forbidden_origin" | "invalid_request" | "not_found" | "internal_error" | "unsupported_format" | "mesh_format" | "file_too_large" | "step_unreadable" | "no_closed_solid" | "model_changed" | "project_not_found" | "project_changed" | "project_damaged" | "project_too_recent" | "project_in_use" | "project_folder_missing" | "project_not_saved" | "disk_full" | "name_empty" | "name_character" | "name_reserved" | "name_ending" | "name_too_long" | "name_taken" | "projects_folder_unavailable" | "projects_folder_protected" | "projects_folder_relative" | "recycle_bin_unavailable" | "material_not_found" | "material_name_taken" | "material_builtin" | "part_open" | "part_cut" | "no_convergence" | "verification_failed" | "out_of_memory" | "study_not_ready" | "analysis_not_found";
         /** ErrorInfo */
         ErrorInfo: {
             code: components["schemas"]["ErrorCode"];
@@ -722,7 +866,7 @@ export interface components {
          * JobKind
          * @enum {string}
          */
-        JobKind: "demo" | "import_step" | "open_project" | "check_study" | "preserved_mesh";
+        JobKind: "demo" | "import_step" | "open_project" | "check_study" | "preserved_mesh" | "measure_walls" | "verify" | "analyse";
         /** JobRequest */
         JobRequest: {
             /**
@@ -736,7 +880,7 @@ export interface components {
          * @description Closed list, like the error codes: the frontend must translate every value.
          * @enum {string}
          */
-        JobStage: "counting" | "reading" | "analysing" | "meshing";
+        JobStage: "counting" | "reading" | "analysing" | "meshing" | "preparing" | "solving" | "evaluating";
         /**
          * JobStatus
          * @enum {string}
@@ -966,6 +1110,8 @@ export interface components {
             studies: components["schemas"]["Study"][];
             /** Active Study Id */
             active_study_id: string;
+            /** @default standard */
+            quality: components["schemas"]["Quality"];
         };
         /** ProjectContentChange */
         ProjectContentChange: {
@@ -1032,6 +1178,51 @@ export interface components {
             /** Folder */
             folder?: string | null;
         };
+        /**
+         * Quality
+         * @description How many cells the part is cut into.
+         * @enum {string}
+         */
+        Quality: "preview" | "standard" | "fine" | "very_fine";
+        /**
+         * QualityInfo
+         * @description What a quality means for the open part.
+         */
+        QualityInfo: {
+            quality: components["schemas"]["Quality"];
+            /** Cell Size Mm */
+            cell_size_mm: number;
+            /** Memory Gb */
+            memory_gb: number;
+            /** Is Affordable */
+            is_affordable: boolean;
+        };
+        /** ReferenceCheck */
+        ReferenceCheck: {
+            code: components["schemas"]["ReferenceCode"];
+            unit: components["schemas"]["ReferenceUnit"];
+            /** Expected */
+            expected: number;
+            /** Computed */
+            computed: number | null;
+            /** Error Percent */
+            error_percent: number | null;
+            /** Tolerance Percent */
+            tolerance_percent: number;
+            /** Is Passed */
+            is_passed: boolean;
+        };
+        /**
+         * ReferenceCode
+         * @description Closed list, in the order they are shown.
+         * @enum {string}
+         */
+        ReferenceCode: "beam_deflection" | "beam_stress" | "bar_elongation" | "hole_stress" | "reactions";
+        /**
+         * ReferenceUnit
+         * @enum {string}
+         */
+        ReferenceUnit: "mm" | "MPa" | "N";
         /** ShownRegion */
         ShownRegion: {
             faces: components["schemas"]["FaceNumbers"];
@@ -1163,6 +1354,35 @@ export interface components {
             number,
             number
         ];
+        /** Verification */
+        Verification: {
+            /**
+             * Date
+             * Format: date-time
+             */
+            date: string;
+            /** Checks */
+            checks: components["schemas"]["ReferenceCheck"][];
+            /** Is Passed */
+            is_passed: boolean;
+            /** Is Outdated */
+            is_outdated: boolean;
+        };
+        /**
+         * WallReport
+         * @description Of a part, whatever its study.
+         */
+        WallReport: {
+            /** Thinnest Mm */
+            thinnest_mm: number | null;
+            place: components["schemas"]["Vector3"] | null;
+            outwards: components["schemas"]["Vector3"] | null;
+        };
+        /** WallsRequest */
+        WallsRequest: {
+            /** Part Id */
+            part_id: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -2148,6 +2368,219 @@ export interface operations {
                 "application/json": components["schemas"]["PreservedMeshRequest"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    measure_walls_api_study_walls_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WallsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallReport"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_verification_api_verification_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Verification"] | null;
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    start_verification_api_verification_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_analyses_api_analyses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Analysis"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    start_analysis_api_analyses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalysisRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_qualities_api_analyses_qualities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityInfo"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_surface_api_analyses__analysis_id__surface_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

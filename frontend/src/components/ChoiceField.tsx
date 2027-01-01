@@ -13,6 +13,8 @@ export interface Choice<T extends string> {
 
 interface ChoiceFieldProps<T extends string> {
   label: string;
+  /** For a field alone under a title that says the same. Screen readers still hear it. */
+  isLabelHidden?: boolean;
   value: T;
   choices: readonly Choice<T>[];
   /** Side by side, for a few short names. */
@@ -21,11 +23,15 @@ interface ChoiceFieldProps<T extends string> {
 }
 
 /** One choice among a few, all visible at once. */
-export function ChoiceField<T extends string>({ label, value, choices, inline = false, onChange }: ChoiceFieldProps<T>) {
+export function ChoiceField<T extends string>(props: ChoiceFieldProps<T>) {
+  const { label, isLabelHidden = false, value, choices, inline = false, onChange } = props;
   const id = useId();
   return (
     <div role="radiogroup" aria-labelledby={`${id}-label`} className={inline ? "flex items-center gap-4" : undefined}>
-      <span id={`${id}-label`} className={inline ? "text-xs text-muted" : "font-semibold"}>
+      <span
+        id={`${id}-label`}
+        className={isLabelHidden ? "sr-only" : inline ? "text-xs text-muted" : "font-semibold"}
+      >
         {label}
       </span>
       <div className={inline ? "flex gap-4" : "mt-1 space-y-1"}>

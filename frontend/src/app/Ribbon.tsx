@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { ToolButton } from "@/components/Button";
 import { ImportButton } from "@/features/model/ImportButton";
+import { SolveTools } from "@/features/solve/SolveTools";
 import { StudyTools } from "@/features/study/StudyTools";
 import { useModel } from "@/lib/model/useModel";
 import { expandPanel } from "@/lib/preferences/preferencesStore";
@@ -43,6 +44,10 @@ export function Ribbon({ step, onToolOpened }: RibbonProps) {
       {step === "study" && part ? (
         <ToolGroup title={t("study.tools.title")}>
           <StudyTools part={part} />
+        </ToolGroup>
+      ) : step === "solve" && part ? (
+        <ToolGroup title={t("solve.tools")}>
+          <SolveTools part={part} onToolOpened={onToolOpened} />
         </ToolGroup>
       ) : (
         <ToolGroup title={t("ribbon.model")}>

@@ -38,6 +38,13 @@ export type ProjectSummary = components["schemas"]["ProjectSummary"];
 export type Material = components["schemas"]["Material"];
 export type LibraryMaterial = components["schemas"]["LibraryMaterial"];
 export type MaterialLibrary = components["schemas"]["MaterialLibrary"];
+export type Verification = components["schemas"]["Verification"];
+export type ReferenceCheck = components["schemas"]["ReferenceCheck"];
+export type Analysis = components["schemas"]["Analysis"];
+export type AnalysisRequest = components["schemas"]["AnalysisRequest"];
+export type CaseResult = components["schemas"]["CaseResult"];
+export type QualityInfo = components["schemas"]["QualityInfo"];
+export type WallReport = components["schemas"]["WallReport"];
 type UnitCorrection = components["schemas"]["UnitCorrection"];
 
 /** Codes sent by the engine, plus those the browser finds out by itself. */
@@ -84,6 +91,9 @@ export const api = {
   cancelJob: (id: string) => call(http.POST("/api/jobs/{job_id}/cancel", { params: { path: { job_id: id } } })),
   systemInfo: () => call(http.GET("/api/system")),
   openLogs: () => call(http.POST("/api/system/open-logs")),
+  /** Null when the computation was never verified on this PC. */
+  readVerification: () => call(http.GET("/api/verification")),
+  startVerification: () => call(http.POST("/api/verification")),
   /** The first display waits for them, but not for ever. */
   loadPreferences: () => call(http.GET("/api/preferences", { signal: AbortSignal.timeout(2000) })),
   /** `keepalive` lets the request finish when the page is being closed. */
@@ -134,6 +144,22 @@ export const api = {
   /** The matter kept under these faces, in the format of the mesh of the part. */
   preservedMesh: (partId: string, regions: ShownRegion[], signal: AbortSignal) =>
     call(http.POST("/api/study/preserved", { body: { part_id: partId, regions }, signal, parseAs: "arrayBuffer" })),
+  /** The thinnest wall of the part. It does not depend on the study. */
+  measureWalls: (partId: string, signal: AbortSignal) =>
+    call(http.POST("/api/study/walls", { body: { part_id: partId }, signal })) as Promise<WallReport>,
+  /** The size of their cells on the open part, and whether this PC has enough free memory now. */
+  readQualities: () => call(http.GET("/api/analyses/qualities")),
+  /** The last one of each study that was analysed. */
+  listAnalyses: () => call(http.GET("/api/analyses")) as Promise<Analysis[]>,
+  startAnalysis: (request: AnalysisRequest) => call(http.POST("/api/analyses", { body: request })),
+  /** The values at each point of the surface: see `parseSurface`. */
+  loadSurface: (id: string) =>
+    call(
+      http.GET("/api/analyses/{analysis_id}/surface", {
+        params: { path: { analysis_id: id } },
+        parseAs: "arrayBuffer",
+      }),
+    ),
   listMaterials: () => call(http.GET("/api/materials")),
   /** Without a previous name, the material is a new one. */
   saveMaterial: (previousName: string | null, material: Material) =>

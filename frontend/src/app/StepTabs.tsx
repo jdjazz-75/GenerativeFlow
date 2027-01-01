@@ -1,13 +1,10 @@
 import { useTranslation } from "react-i18next";
 
 import { Tooltip } from "@/components/Tooltip";
-import type { Language } from "@/i18n";
 import { useModel } from "@/lib/model/useModel";
-import { describeCheck } from "@/lib/study/checks";
-import { useStudy } from "@/lib/study/model";
-import { useStudyReport } from "@/lib/study/useStudyReport";
+import { useReadiness } from "@/lib/study/useReadiness";
 
-import { blockedStepReason, type Step, STEPS, type StudyReadiness } from "./steps";
+import { blockedStepReason, type Step, STEPS } from "./steps";
 
 interface StepTabsProps {
   active: Step;
@@ -15,21 +12,13 @@ interface StepTabsProps {
 }
 
 export function StepTabs({ active, onChange }: StepTabsProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { part } = useModel();
-  const study = useStudy();
-  const { report, state } = useStudyReport();
-  // While a change is being checked, what was wrong before is still the best answer.
-  const problem = report?.checks.find((check) => check.is_blocking);
-  const readiness = ((): StudyReadiness => {
-    if (problem) return "blocked";
-    if (state === "failed") return "unchecked";
-    return state === "current" ? "ready" : "checking";
-  })();
+  const { isReady, reason: problem } = useReadiness();
   const hintOf = (step: Step) => {
-    const reason = blockedStepReason(step, part !== null, readiness);
-    if (reason !== "blocked") return reason && t(`steps.blocked.${reason}`);
-    return problem && study ? describeCheck(t, problem, study, i18n.language as Language) : null;
+    const reason = blockedStepReason(step, part !== null, isReady);
+    if (reason === "check") return problem ?? null;
+    return reason && t(`steps.blocked.${reason}`);
   };
   return (
     <nav className="shrink-0 bg-panel">

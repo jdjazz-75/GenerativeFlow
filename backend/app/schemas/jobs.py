@@ -12,6 +12,9 @@ class JobKind(StrEnum):
     OPEN_PROJECT = "open_project"
     CHECK_STUDY = "check_study"
     PRESERVED_MESH = "preserved_mesh"
+    MEASURE_WALLS = "measure_walls"
+    VERIFY = "verify"
+    ANALYSE = "analyse"
 
 
 class JobStage(StrEnum):
@@ -21,6 +24,9 @@ class JobStage(StrEnum):
     READING = "reading"
     ANALYSING = "analysing"
     MESHING = "meshing"
+    PREPARING = "preparing"
+    SOLVING = "solving"
+    EVALUATING = "evaluating"
 
 
 class JobStatus(StrEnum):
@@ -63,3 +69,5 @@ class EngineEvent(BaseModel):
     """Changes with the part, or with the choice of a solid: time to read them again."""
     project_revision: int
     """Changes with the open project, or with the list of projects."""
+    analysis_revision: int
+    """Changes with the analyses of the open project."""

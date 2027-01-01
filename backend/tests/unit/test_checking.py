@@ -10,7 +10,7 @@ from engine.geometry.part import make_solid, read_part, weld
 from engine.progress import Cancelled, RunContext
 from engine.study import PreservedRegion
 from engine.validation import checking
-from engine.validation.checking import check_study, preserved_mesh
+from engine.validation.checking import check_study, measure_walls, preserved_mesh
 from tests.support.engine_parts import read_again
 from tests.support.studies import complete, simple
 
@@ -65,6 +65,14 @@ def test_the_matter_to_preserve_is_a_closed_solid_and_ignores_unknown_faces(fold
 def test_nothing_to_preserve_is_an_empty_mesh(folders):
     shown = decode_mesh(preserved_mesh(RunContext(), str(folders[0]), ())["mesh"])
     assert not any(len(values) for values in (shown.positions, shown.normals, shown.triangles, shown.edges))
+
+
+def test_the_thinnest_wall_is_made_of_plain_values(folders):
+    bracket, _ = folders
+    found = measure_walls(RunContext(), str(bracket), 10)
+    assert found["thinnest_mm"] == pytest.approx(5.5, abs=0.06)  # between a hole and the side
+    assert len(found["place"]) == len(found["outwards"]) == 3
+    assert set(measure_walls(RunContext(), str(bracket), 2).values()) == {None}
 
 
 def test_a_check_stops_when_it_is_cancelled(folders):

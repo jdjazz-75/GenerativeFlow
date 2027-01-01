@@ -1,4 +1,4 @@
-import { type PerspectiveCamera, Sphere, Vector3 } from "three";
+import { type PerspectiveCamera, type Ray, Raycaster, Sphere, Vector2, Vector3 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 import { cubeTurn } from "./cubeShape";
@@ -156,6 +156,14 @@ export class CameraController {
       distance,
       target: this.controls.target.clone(),
     };
+  }
+
+  /** From the eye, through a place of the window in pixels. */
+  rayThrough(x: number, y: number): Ray {
+    const { left, top, width, height } = this.element.getBoundingClientRect();
+    const caster = new Raycaster();
+    caster.setFromCamera(new Vector2((2 * (x - left)) / width - 1, 1 - (2 * (y - top)) / height), this.camera);
+    return caster.ray;
   }
 
   private framed({ azimuth, polar }: Pick<CameraView, "azimuth" | "polar">): CameraView {

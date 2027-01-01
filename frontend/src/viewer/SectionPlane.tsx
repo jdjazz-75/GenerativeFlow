@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
   AlwaysStencilFunc,
   BackSide,
@@ -14,11 +14,17 @@ import {
   type WebGLRenderer,
 } from "three";
 
+import { hatchTexture } from "./hatch";
+import { type Bend, bentBy } from "./valueGeometry";
+
 /** Backs of faces count for one, fronts for minus one: what is left is the matter that the plane goes through. */
 const COUNTS = [
   { side: BackSide, operation: IncrementWrapStencilOp },
   { side: FrontSide, operation: DecrementWrapStencilOp },
 ];
+
+/** Across the radius of the part. */
+const HATCHES = 20;
 
 const PLANE_FRONT = new Vector3(0, 0, 1);
 
@@ -29,6 +35,11 @@ interface SectionPlaneProps {
   radius: number;
   plane: Plane;
   color: string;
+  /** Hatched with this colour, where a plain one could be taken for a value. */
+  lineColor?: string | undefined;
+  /** For a surface that is bent, and how far outside the part it may go, in mm. */
+  bend?: Bend | undefined;
+  reach?: number | undefined;
   /** For a transparent part: the cut matter is seen through it. */
   isVisibleFromBehind?: boolean;
   /** For something inside the part: it lets the cut of the part show through. */
@@ -37,7 +48,8 @@ interface SectionPlaneProps {
 
 /** The matter cut by the section plane, filled with a plain colour. The surface must be closed. */
 export function SectionPlane(props: SectionPlaneProps) {
-  const { surface, origin, radius, plane, color, isVisibleFromBehind = false, isOver = false } = props;
+  const { surface, origin, radius, plane, color, lineColor, bend, reach = 0 } = props;
+  const { isVisibleFromBehind = false, isOver = false } = props;
   const place = useMemo(
     () => ({
       position: plane.projectPoint(new Vector3(...origin), new Vector3()),
@@ -45,6 +57,13 @@ export function SectionPlane(props: SectionPlaneProps) {
     }),
     [origin, plane],
   );
+  const size = 2 * (radius + reach);
+  const hatches = (HATCHES * size) / radius;
+  const hatch = useMemo(
+    () => (lineColor ? hatchTexture(color, lineColor, hatches) : null),
+    [color, lineColor, hatches],
+  );
+  useEffect(() => () => hatch?.dispose(), [hatch]);
   // One after the other: the counts of the part, its cut, then those of what is inside it.
   const order = isOver ? 2 : 0;
   return (
@@ -55,9 +74,12 @@ export function SectionPlane(props: SectionPlaneProps) {
             key={side}
             geometry={surface}
             renderOrder={order}
+            frustumCulled={!bend}
             {...(index === 0 ? { onBeforeRender: forgetCounts } : {})}
           >
             <meshBasicMaterial
+              key={surface.uuid} // three.js compiles the bend into the material
+              {...(bend && bentBy(bend))}
               side={side}
               clippingPlanes={[plane]}
               colorWrite={false}
@@ -71,9 +93,11 @@ export function SectionPlane(props: SectionPlaneProps) {
         ))}
       </group>
       <mesh {...place} renderOrder={order + 1}>
-        <planeGeometry args={[2 * radius, 2 * radius]} />
+        <planeGeometry args={[size, size]} />
         <meshBasicMaterial
-          color={color}
+          key={hatch ? "hatched" : "plain"} // three.js compiles the picture into the material
+          color={hatch ? "white" : color}
+          map={hatch}
           side={isVisibleFromBehind ? DoubleSide : FrontSide}
           toneMapped={false}
           transparent={isOver}

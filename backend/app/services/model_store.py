@@ -87,10 +87,15 @@ class ModelStore:
             raise AppError(ErrorCode.MODEL_CHANGED, status=404)
         return path
 
+    def open_part(self) -> Part:
+        part = self._state.part
+        if part is None:
+            raise AppError(ErrorCode.MODEL_CHANGED, status=409)
+        return part
+
     def part_folder(self, part_id: str) -> Path:
         """Where the engine finds the part being shown, and no other."""
-        part = self._state.part
-        if part is None or part.id != part_id:
+        if self.open_part().id != part_id:
             raise AppError(ErrorCode.MODEL_CHANGED, status=409)
         return self._folder(part_id)
 

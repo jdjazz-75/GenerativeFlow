@@ -21,8 +21,11 @@ from app.schemas.study import (
     StudyCheckRequest,
     StudyReport,
     SupportKind,
+    WallReport,
+    WallsRequest,
 )
 from app.services.model_store import ModelStore
+from app.services.qualities import largest_thin_wall
 from engine import study as engine
 
 NOBODY_WAITS = 499
@@ -54,6 +57,11 @@ class StudyChecks:
         result = await self._run(JobKind.PRESERVED_MESH, request.part_id, {"regions": regions}, is_gone)
         mesh: bytes = result["mesh"]
         return mesh
+
+    async def walls(self, request: WallsRequest, is_gone: Callable[[], Awaitable[bool]]) -> WallReport:
+        params = {"reach_mm": largest_thin_wall(self._model.open_part())}
+        report = await self._run(JobKind.MEASURE_WALLS, request.part_id, params, is_gone)
+        return WallReport.model_validate(report)
 
     async def _run(
         self,

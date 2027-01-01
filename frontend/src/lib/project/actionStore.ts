@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
 import { api, ApiError } from "@/lib/api/client";
+import { mayInterrupt } from "@/lib/engine/interruption";
 
 import { useProject } from "./projectStore";
 import { readProject, saveNow } from "./sync";
@@ -66,10 +67,14 @@ export const useProjectActions = create<ActionState>()((set, get) => {
     failure: null,
     close: () =>
       attempt("close", async () => {
+        if (!(await mayInterrupt("close"))) return;
         await saveNow();
         await closeUnsaved();
       }),
-    closeUnsaved: () => attempt("close", closeUnsaved),
+    closeUnsaved: () =>
+      attempt("close", async () => {
+        if (await mayInterrupt("close")) await closeUnsaved();
+      }),
     showFolder: (name) => attempt("show_folder", () => api.showProjectFolder(name)),
     isCopying: false,
     copied: null,

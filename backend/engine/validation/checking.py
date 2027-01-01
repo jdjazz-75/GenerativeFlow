@@ -11,6 +11,7 @@ from engine.geometry.part import read_part
 from engine.progress import RunContext
 from engine.study import PreservedRegion, Study
 from engine.validation.checks import review
+from engine.validation.walls import thinnest_wall
 
 _known: dict[str, Zones] = {}
 
@@ -33,6 +34,15 @@ def preserved_mesh(ctx: RunContext, folder: str, regions: Sequence[PreservedRegi
         for one in regions
     ]
     return {"mesh": encode_mesh(solid_mesh(zones.kept(known)))}
+
+
+def measure_walls(ctx: RunContext, folder: str, reach_mm: float) -> dict[str, Any]:
+    """The thinnest wall of the part, if it is thinner than the reach."""
+    zones = _zones(ctx, folder)
+    found = thinnest_wall(zones.part, reach_mm, ctx.part(0.3, 1))
+    if found is None:
+        return {"thinnest_mm": None, "place": None, "outwards": None}
+    return {"thinnest_mm": found.thickness_mm, "place": found.place, "outwards": found.outwards}
 
 
 def _zones(ctx: RunContext, folder: str) -> Zones:

@@ -43,6 +43,11 @@ class Settings:
         return self.data_dir / "logs"
 
     @property
+    def compiled_dir(self) -> Path:
+        """Functions of the engine compiled for this processor. Made again when missing."""
+        return self.data_dir / "numba-cache"
+
+    @property
     def session_dir(self) -> Path:
         """The imported part. Emptied each time the application starts."""
         return self.data_dir / "session"

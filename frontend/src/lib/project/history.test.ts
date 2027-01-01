@@ -24,7 +24,7 @@ let stop: () => void;
 /** The engine says that something changed, in this tab or in another one. */
 const announce = async (answer: OpenProject | null) => {
   engine = answer;
-  useEngine.getState().receive({ instance_id: "a", model_revision: 0, project_revision: ++revision, job: null });
+  useEngine.getState().receive({ instance_id: "a", model_revision: 0, project_revision: ++revision, analysis_revision: 0, job: null });
   await wait(0);
 };
 

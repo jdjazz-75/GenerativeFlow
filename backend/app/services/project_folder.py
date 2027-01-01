@@ -1,6 +1,5 @@
 """Projects on the disk. Described in specs/003-projets-materiaux/contracts/project-folder.md."""
 
-import errno
 import logging
 import os
 import re
@@ -13,10 +12,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.core.errors import AppError
-from app.core.files import when_free, write_atomically
+from app.core.files import is_disk_full, when_free, write_atomically
 from app.core.windows import RecycleBinUnavailableError
+from app.schemas.analysis import Analysis
 from app.schemas.common import ErrorCode
 from app.schemas.project import ProjectFile, ProjectState, ProjectSummary
+from app.services.analysis_folder import (
+    ANALYSES_FOLDER,
+    copy_analyses,
+    folder_of,
+    make_folder,
+    write_analysis,
+)
 from app.services.project_names import check_name, numbered, with_usual_accents
 from app.services.project_versions import (
     CURRENT_VERSION,
@@ -37,7 +44,6 @@ UNFINISHED = re.compile(r"\.generativeflow-[0-9a-f]{32}")
 """Name of a folder that is not a project yet. Whole: a user may choose a name that only looks like it."""
 UNFINISHED_FILES = frozenset({"project.tmp", "project.previous.tmp", "thumbnail.tmp"})
 """What a save is writing. See write_atomically."""
-DISK_FULL = frozenset({39, 112})  # Windows has two codes for it
 NOT_FOUND = 2  # a missing disk or parent folder is 3
 
 _creation = threading.Lock()
@@ -235,6 +241,16 @@ def save_thumbnail(path: Path, content: bytes) -> None:
         write_atomically(path / THUMBNAIL_FILE, content, create_folder=False)
 
 
+def make_analysis_folder(path: Path) -> Path:
+    with _explained(path):
+        return make_folder(path)
+
+
+def save_analysis(path: Path, analysis: Analysis) -> None:
+    with _explained(path):
+        write_analysis(folder_of(path, analysis), analysis)
+
+
 def upgrade_project(path: Path, project: ProjectFile) -> None:
     """Write the current version of an older project. Its file stays, with the number of its version."""
     with _explained(path):
@@ -254,12 +270,15 @@ def _text(project: ProjectFile) -> str:
 
 
 def _copy_content(source: Path, target: Path) -> None:
-    for folder, _, names in source.walk(on_error=_fail):  # otherwise, a part of it would be left out
+    for folder, folders, names in source.walk(on_error=_fail):  # otherwise, a part of it would be left out
+        if folder == source and ANALYSES_FOLDER in folders:
+            folders.remove(ANALYSES_FOLDER)
         copy = target / folder.relative_to(source)
         copy.mkdir(exist_ok=True)
         for name in names:
             if folder != source or name not in UNFINISHED_FILES:
                 _copy_to_disk(folder / name, copy / name)
+    copy_analyses(source, target, _copy_to_disk)
 
 
 def _fail(error: OSError) -> None:
@@ -286,7 +305,7 @@ def _explained(path: Path) -> Iterator[None]:
 
 
 def _disk_full(error: OSError) -> AppError | None:
-    if error.errno == errno.ENOSPC or error.winerror in DISK_FULL:
+    if is_disk_full(error):
         return AppError(ErrorCode.DISK_FULL, status=507)
     return None
 

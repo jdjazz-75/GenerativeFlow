@@ -11,6 +11,9 @@ import type { Job, ModelState, OpenProject } from "../src/lib/api/client";
 export const BACKEND = join(import.meta.dirname, "..", "..", "backend");
 export const PYTHON = join(BACKEND, ".venv", "Scripts", "python.exe");
 
+/** Compiling the engine takes half a minute, at full power: done once for all the tests, those of Python included. */
+const COMPILED = join(BACKEND, ".pytest_cache", "numba");
+
 const KILL_WORKER = `
 import psutil, sys
 for process in psutil.Process(int(sys.argv[1])).children(recursive=True):
@@ -41,7 +44,12 @@ export class RunningApp {
     const output = openSync(this.outputFile, "w");
     this.process = spawn(PYTHON, ["-m", "app"], {
       cwd: BACKEND,
-      env: { ...process.env, GENERATIVEFLOW_DATA_DIR: this.dataDir, GENERATIVEFLOW_NO_BROWSER: "1" },
+      env: {
+        ...process.env,
+        GENERATIVEFLOW_DATA_DIR: this.dataDir,
+        GENERATIVEFLOW_NO_BROWSER: "1",
+        NUMBA_CACHE_DIR: COMPILED,
+      },
       stdio: ["ignore", output, output],
     });
     closeSync(output);
@@ -128,6 +136,11 @@ export class RunningApp {
   /** Back to the materials the application comes with. */
   forgetMaterials() {
     for (const name of ["materials.json", "materials.damaged.json"]) rmSync(join(this.dataDir, name), { force: true });
+  }
+
+  /** As if the computation had never been verified on this PC. */
+  forgetVerification() {
+    rmSync(join(this.dataDir, "verification.json"), { force: true });
   }
 
   async call<T>(method: string, path: string, body?: BodyInit): Promise<T> {

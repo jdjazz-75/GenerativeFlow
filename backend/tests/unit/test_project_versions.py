@@ -30,9 +30,13 @@ def test_version_1_keeps_its_material_and_gets_the_first_values_of_a_study():
     assert (study.supports, study.preserved, study.obstacles) == ([], [], [])
 
 
+ADDED_SINCE_VERSION_2 = {"quality": "standard"}
+"""With a default value, they do not need a new version."""
+
+
 def test_the_application_writes_the_same_fields():
     written = json.loads(read_project(VERSION_2).model_dump_json())
-    assert written == json.loads(VERSION_2)
+    assert written == json.loads(VERSION_2) | ADDED_SINCE_VERSION_2
 
 
 def _study(**fields):

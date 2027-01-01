@@ -73,6 +73,13 @@ export async function distanceTo(page: Page, point: Point, token: string, width 
   return Math.min(...pixels.map((pixel) => Math.max(...wanted.map((value, i) => Math.abs(value - (pixel[i] ?? 0))))));
 }
 
+/** The mean colour around a point of the part, to compare it with the one of another moment. */
+export async function colorAround(page: Page, point: Point, width = 6): Promise<Pixel> {
+  const pixels = await pixelsAround(page, point, width);
+  const mean = (channel: 0 | 1 | 2) => pixels.reduce((sum, pixel) => sum + pixel[channel], 0) / pixels.length;
+  return [mean(0), mean(1), mean(2)];
+}
+
 type Axis = 0 | 1 | 2;
 
 const moved = (point: Point, axis: Axis, by: number): Point => {
@@ -144,4 +151,12 @@ export async function press10kg(page: Page) {
   await page.keyboard.type("10");
   await page.keyboard.press("Enter");
   await expect(button(page, /^Effort 1 10 kg · 1 face/)).toBeVisible();
+}
+
+const json = (content: unknown) => new Blob([JSON.stringify(content)], { type: "application/json" });
+
+/** Change the open project without the interface, before a page shows it. */
+export async function writeContent(app: RunningApp, change: (content: OpenProject["content"]) => Partial<OpenProject["content"]>) {
+  const { id, revision, content } = await app.call<OpenProject>("GET", "project");
+  await app.call("PUT", "project/content", json({ project_id: id, revision, content: { ...content, ...change(content) } }));
 }
