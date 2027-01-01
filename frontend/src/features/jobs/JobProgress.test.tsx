@@ -89,10 +89,11 @@ describe("job progress", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Le calcul s'est arrêté brutalement");
   });
 
-  it("names the reference case that went wrong, not its code", () => {
+  it("names the reference case that went wrong, not its code, and says what to do", () => {
     const error = { code: "verification_failed", params: { case: "hole_stress" } } as const;
     show({ job: { ...running, kind: "verify", status: "failed", stage: null, error } });
     expect(screen.getByRole("alert")).toHaveTextContent("a échoué sur le cas « Contrainte au bord d'un trou »");
+    expect(screen.getByRole("alert")).toHaveTextContent("effacez le dossier backend\\.venv, puis lancez install.bat");
   });
 
   it("does not pretend to follow a job when the engine is lost", async () => {

@@ -179,7 +179,7 @@
     "part_open": "La surface de la pièce n'est pas fermée : impossible de savoir où est la matière. Exportez la pièce de nouveau depuis Fusion.",
     "part_cut": "Une partie de la pièce n'est reliée à aucune fixation. Ajoutez une fixation, ou choisissez une qualité plus fine si la pièce a des parois minces.",
     "no_convergence": "Le calcul n'aboutit pas : aucun résultat n'est donné. Vérifiez que les fixations tiennent bien la pièce, ou choisissez une qualité plus fine.",
-    "verification_failed": "La vérification du calcul a échoué sur le cas « $t(verification.cases.{{case}}) ». Ne vous fiez pas aux résultats du calcul sur ce PC.",
+    "verification_failed": "La vérification du calcul a échoué sur le cas « $t(verification.cases.{{case}}) ». Ne vous fiez pas aux résultats du calcul sur ce PC. $t(verification.remedy)",
     "file_unreadable": "Windows ne permet pas de lire ce fichier. Vérifiez qu'il existe toujours et qu'aucun autre logiciel ne l'utilise, puis recommencez.",
     "several_files": "Importez un seul fichier à la fois.",
     "out_of_memory": "La mémoire libre de ce PC ne suffit pas pour ce calcul. Fermez d'autres logiciels ou choisissez une qualité plus grossière, puis recommencez.",
@@ -225,6 +225,7 @@
       "hole_stress": "Contrainte au bord d'un trou",
       "reactions": "Équilibre des forces"
     },
+    "remedy": "Pour réinstaller les composants du calcul : fermez GenerativeFlow, effacez le dossier backend\\.venv, puis lancez install.bat. Refaites ensuite la vérification.",
     "out_of_tolerance": "Hors tolérance",
     "no_answer": "Aucun résultat : le calcul n'aboutit pas",
     "values": "Attendu {{expected}}, calculé {{computed}}, toléré {{tolerance}}",

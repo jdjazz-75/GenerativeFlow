@@ -62,6 +62,7 @@ function Report({ result }: { result: Result }) {
           </p>
         </div>
       </div>
+      {verdict === "failed" && <p className="mt-2">{t("verification.remedy")}</p>}
       <ul className="mt-2 space-y-2">
         {result.checks.map((check) => (
           <Case key={check.code} check={check} />

@@ -79,7 +79,7 @@ def test_a_case_without_an_answer_is_a_failed_one(unsolved, case, codes):
 
 
 def test_forces_out_of_balance_are_a_failed_case(unbalanced):
-    """A part of the user gets no answer at all then. Here, the gap itself is the answer."""
+    """FR-006: nothing else of that answer is given. But the gap itself is what this case looks for."""
     right = verify()["reactions"]
     assert right["is_passed"]
     unbalanced(CASES["bar"], 0.004)
@@ -89,7 +89,9 @@ def test_forces_out_of_balance_are_a_failed_case(unbalanced):
     assert wrong["error_percent"] == pytest.approx(0.4)
     assert wrong["expected"] == pytest.approx(300)
     assert wrong["computed"] == pytest.approx(300, rel=1e-3)
-    assert checks["bar_elongation"]["computed"] is not None
+    bar = checks["bar_elongation"]
+    assert (bar["computed"], bar["error_percent"], bar["is_passed"]) == (None, None, False)
+    assert all(checks[code]["computed"] for code in ("beam_deflection", "beam_stress", "hole_stress"))
 
 
 def test_a_missing_answer_hides_behind_no_other_gap(unsolved, unbalanced):
@@ -98,9 +100,11 @@ def test_a_missing_answer_hides_behind_no_other_gap(unsolved, unbalanced):
     assert verify()["reactions"]["computed"] is None
 
 
-def test_the_speed_is_the_one_of_a_case_that_was_solved(unsolved):
+def test_the_speed_is_the_one_of_a_case_that_went_well(unsolved, unbalanced):
+    beam = reference.beam(reference.FINE_MM, reference.TURNED).response
     unsolved(CASES["plate"])
-    assert reference.verify(RunContext())["speed"]["iterations"] > 0
+    unbalanced(CASES["bar"], 0.5)
+    assert reference.verify(RunContext())["speed"]["cells"] == beam.speed["cells"]
 
 
 def test_no_speed_without_any_answer(unsolved):

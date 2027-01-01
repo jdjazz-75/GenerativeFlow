@@ -20,7 +20,7 @@ Schémas Pydantic de `backend/app/schemas/`. Ce document est la référence des 
 | `code` | `ReferenceCode` | |
 | `unit` | `mm`, `MPa` ou `N` | |
 | `expected` | nombre | Valeur théorique |
-| `computed` | nombre ou vide | Valeur calculée. Vide si le calcul de ce cas n'aboutit pas : le cas a alors échoué |
+| `computed` | nombre ou vide | Valeur calculée. Vide si le calcul de ce cas n'aboutit pas, ou s'il est mal équilibré (FR-006) : le cas a alors échoué. Seul `reactions` garde sa valeur dans le second cas, car l'écart est ce qu'il mesure |
 | `error_percent` | nombre ou vide | Écart relatif, avec son signe. Vide en même temps que `computed` |
 | `tolerance_percent` | nombre | |
 | `is_passed` | oui ou non | |
@@ -143,7 +143,7 @@ Trop mince : moins de 2 × `cell_size_mm`. L'épaisseur des zones conservées es
 | `part_cut` | | Une partie de la pièce n'est reliée à aucune fixation. Choisir une qualité plus fine |
 | `no_convergence` | | Le calcul n'aboutit pas. Vérifier les fixations, ou choisir une qualité plus fine |
 | `out_of_memory` | | Mémoire insuffisante. Choisir une qualité plus grossière, ou fermer d'autres logiciels |
-| `verification_failed` | `case` | La vérification a échoué sur ce cas de référence, hors tolérance ou sans résultat. Ne pas se fier aux calculs |
+| `verification_failed` | `case` | La vérification a échoué sur ce cas de référence, hors tolérance ou sans résultat. Ne pas se fier aux calculs ; effacer `backend\.venv`, relancer `install.bat`, puis refaire la vérification |
 | `study_not_ready` | | L'étude a encore une erreur bloquante |
 | `analysis_not_found` | | L'analyse n'existe plus |
 

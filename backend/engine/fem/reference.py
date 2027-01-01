@@ -69,7 +69,7 @@ class Check:
 class Trial:
     checks: list[Check]
     response: Response | None
-    """None when the computation gives no answer."""
+    """None when the computation gives no answer, or one that does not balance the forces."""
 
 
 def verify(ctx: RunContext) -> dict[str, Any]:
@@ -212,20 +212,23 @@ class _Specimen:
         ctx = ctx or RunContext()
         force = float(np.linalg.norm(push.force))
         triangles = self.turned(self._straight)
+        unknown = [Check(code, value) for code, value in expected.items()]
         try:
             simulation = Simulation(triangles, cell_mm, PLASTIC, holds, ctx.part(0, 0.3))
             response = simulation.respond([push], ctx.part(0.3, 1))
         except EngineError:  # these problems have an answer: the engine is wrong, not the part
-            return Trial([Check(*one) for one in [*expected.items(), ("reactions", force)]], None)
+            return Trial([*unknown, Check("reactions", force)], None)
+        # The gap counts directions and moments too, which the length of the reaction does not show.
+        reaction = float(np.linalg.norm(response.balance.reaction))
+        reactions = Check("reactions", force, reaction, 100 * response.balance.error)
+        if not reactions.is_passed:  # the other values might look right: they mean nothing
+            return Trial([*unknown, reactions], None)
         found = computed(response)
         checks = [
             Check(code, value, found[code], 100 * (found[code] - value) / value)
             for code, value in expected.items()
         ]
-        # The gap counts directions and moments too, which the length of the reaction does not show.
-        reaction = float(np.linalg.norm(response.balance.reaction))
-        checks.append(Check("reactions", force, reaction, 100 * response.balance.error))
-        return Trial(checks, response)
+        return Trial([*checks, reactions], response)
 
 
 def _mean_move(response: Response, patch: Patch, force: np.ndarray) -> float:

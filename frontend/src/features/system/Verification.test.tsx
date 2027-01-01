@@ -93,6 +93,7 @@ describe("verification of the computation", () => {
     show(passed);
     expect(await screen.findByText(/Le calcul est juste/)).toBeVisible();
     expect(screen.getByText(/1 janv\. 2027/)).toBeVisible();
+    expect(screen.queryByText(/install\.bat/)).toBeNull();
     const beam = await line("Flèche d'une poutre");
     expect(beam.getByText(/^-1,1\s%$/)).toBeVisible();
     expect(beam.getByText(/Attendu 3,36 mm, calculé 3,32 mm, toléré 5\s%/)).toBeVisible();
@@ -105,6 +106,7 @@ describe("verification of the computation", () => {
     show(wrong);
     expect(await screen.findByText(/Ne vous fiez pas/)).toBeVisible();
     expect(screen.queryByText(/Le calcul est juste/)).toBeNull();
+    expect(screen.getByText(/effacez le dossier backend\\\.venv, puis lancez install\.bat/)).toBeVisible();
     expect((await line("Flèche d'une poutre")).getByText("Hors tolérance")).toBeInTheDocument();
     expect((await line("Équilibre des forces")).queryByText("Hors tolérance")).toBeNull();
   });
@@ -116,6 +118,7 @@ describe("verification of the computation", () => {
     await i18n.changeLanguage(language);
     show(unanswered);
     expect(await screen.findByText(verdict)).toBeVisible();
+    expect(screen.getByText(/backend\\\.venv.*install\.bat/)).toBeVisible();
     const beam = await line(name);
     expect(beam.getByText(reason)).toBeVisible();
     expect(beam.getByText(values)).toBeVisible();
