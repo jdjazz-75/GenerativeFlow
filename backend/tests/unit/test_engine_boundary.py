@@ -1,10 +1,13 @@
 """The engine must stay a pure Python package (constitution, principle IV)."""
 
 import ast
+import subprocess
+import sys
 from pathlib import Path
 
 ENGINE_DIR = Path(__file__).parents[2] / "engine"
 FORBIDDEN = {"app", "fastapi", "pydantic", "starlette", "uvicorn"}
+OPTIONS = {"cwd": ENGINE_DIR.parent, "capture_output": True, "text": True, "check": True}
 
 
 def _imported_packages(path: Path) -> set[str]:
@@ -22,3 +25,15 @@ def test_engine_does_not_import_the_application():
     assert files
     offenders = {f.name: found for f in files if (found := _imported_packages(f) & FORBIDDEN)}
     assert offenders == {}
+
+
+LIGHT = {"engine", "engine.progress", "engine.study", "engine.units"}
+"""What the API may load: descriptions, without any computation."""
+
+
+def test_the_api_loads_neither_the_engine_nor_its_libraries():
+    """They would slow down its start, and could take it down with them."""
+    script = "import app.main, sys; print(*sys.modules)"
+    loaded = set(subprocess.run([sys.executable, "-c", script], **OPTIONS).stdout.split())
+    assert {name for name in loaded if name.split(".")[0] == "engine"} <= LIGHT
+    assert loaded.isdisjoint({"numpy", "manifold3d", "build123d", "nanocct"})

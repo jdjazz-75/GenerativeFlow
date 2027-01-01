@@ -5,6 +5,7 @@ import { api, ApiError, type Hole, type Part, type SolidChoice } from "@/lib/api
 import { useModel } from "@/lib/model/useModel";
 
 import { PartGeometry } from "./partGeometry";
+import { probe } from "./probe";
 
 export interface ShownPart {
   id: string;
@@ -49,6 +50,14 @@ export function useShownPart(): ShownPart | null {
     return { id: content.id, origin: content.origin_mm, geometry, isChoice, holes: isChoice ? [] : content.holes };
   }, [loaded]);
 
-  useEffect(() => () => shown?.geometry.dispose(), [shown]);
+  useEffect(() => {
+    if (!shown) return;
+    const { id: contentId, geometry, origin } = shown;
+    const forget = probe({ contentId, surface: geometry.surface, origin });
+    return () => {
+      forget();
+      geometry.dispose();
+    };
+  }, [shown]);
   return shown;
 }

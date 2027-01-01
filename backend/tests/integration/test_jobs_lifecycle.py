@@ -33,7 +33,7 @@ def _cancel(server, job_id):
 
 
 def _worker_pid(server, run) -> int:
-    job = server.wait_job(run("quick"))
+    job = server.wait_job(run("instant"))
     assert job["status"] == "succeeded"
     return job["result"]["pid"]
 

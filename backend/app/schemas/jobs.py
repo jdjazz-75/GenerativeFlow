@@ -10,6 +10,8 @@ class JobKind(StrEnum):
     DEMO = "demo"
     IMPORT_STEP = "import_step"
     OPEN_PROJECT = "open_project"
+    CHECK_STUDY = "check_study"
+    PRESERVED_MESH = "preserved_mesh"
 
 
 class JobStage(StrEnum):

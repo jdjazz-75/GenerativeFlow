@@ -18,11 +18,15 @@ interface SidePanelProps {
   title: string;
   /** For a panel that takes the place of the usual one: it closes, and never collapses. */
   onClose?: () => void;
+  /** Stays visible below what scrolls, without taking its place: what is too long must scroll in it. */
+  footer?: ReactNode;
+  /** What remains of the footer when the panel is collapsed. */
+  collapsedFooter?: ReactNode;
   children: ReactNode;
 }
 
 /** Panel whose width and collapsed state are kept, one layout per side. */
-export function SidePanel({ side, title, onClose, children }: SidePanelProps) {
+export function SidePanel({ side, title, onClose, footer, collapsedFooter, children }: SidePanelProps) {
   const { t } = useTranslation();
   const [layout, change] = usePanelLayout(side);
   const collapsed = layout.collapsed && !onClose;
@@ -49,10 +53,16 @@ export function SidePanel({ side, title, onClose, children }: SidePanelProps) {
         )}
       </div>
       {collapsed ? (
-        <h2 className="mx-auto mt-3 rotate-180 text-xs font-semibold text-muted [writing-mode:vertical-rl]">{title}</h2>
+        <>
+          <h2 className="mx-auto mt-3 rotate-180 text-xs font-semibold text-muted [writing-mode:vertical-rl]">{title}</h2>
+          {collapsedFooter && <div className="mt-auto flex justify-center pb-2">{collapsedFooter}</div>}
+        </>
       ) : (
         <>
-          <div className="min-h-0 flex-1 overflow-y-auto p-3">{children}</div>
+          <div data-panel-body className="min-h-0 flex-1 overflow-y-auto p-3">
+            {children}
+          </div>
+          {footer && <div className="flex max-h-2/5 shrink-0 flex-col border-t border-line p-3">{footer}</div>}
           <Edge side={side} width={layout.width} onResize={(width) => change({ width })} />
         </>
       )}

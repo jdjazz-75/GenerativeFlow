@@ -20,7 +20,9 @@
       "solve": "Il faut d'abord une étude.",
       "result": "Il faut d'abord lancer un calcul.",
       "export": "Il faut d'abord un résultat.",
-      "coming": "Cette étape arrive dans une prochaine version."
+      "coming": "Cette étape arrive dans une prochaine version.",
+      "checking": "Contrôle de l'étude en cours.",
+      "unchecked": "L'étude n'a pas pu être contrôlée."
     }
   },
   "ribbon": {
@@ -89,7 +91,9 @@
     "kinds": {
       "demo": "Test du moteur",
       "import_step": "Import",
-      "open_project": "Ouverture"
+      "open_project": "Ouverture",
+      "check_study": "Contrôle de l'étude",
+      "preserved_mesh": "Zones conservées"
     },
     "stages": {
       "counting": "Compte à rebours",
@@ -245,7 +249,7 @@
       "area": "Aire",
       "count": "Éléments",
       "total_area": "Aire totale",
-      "actions": "Étendre la sélection",
+      "actions": "Actions sur la sélection",
       "similar": "Sélectionner les semblables",
       "tangent": "Étendre aux faces tangentes",
       "blocked": {
@@ -402,11 +406,259 @@
     },
     "study": {
       "title": "Matière",
-      "choice": "Matière du projet",
+      "choice": "Matière de l'étude",
       "absent": "{{name}} (absente de la bibliothèque)",
-      "differs": "Ce projet garde ses valeurs. Dans la bibliothèque, « {{name}} » en a d'autres :",
+      "differs": "Cette étude garde ses valeurs. Dans la bibliothèque, « {{name}} » en a d'autres :",
       "difference": "{{field}} : {{value}}",
       "take": "Reprendre les valeurs de la bibliothèque"
+    }
+  },
+  "study": {
+    "names": {
+      "study": "Étude {{number}}",
+      "case": "Cas {{number}}",
+      "support": "Fixation {{number}}",
+      "load": "Effort {{number}}",
+      "preserved": "Zone conservée {{number}}",
+      "obstacle": "Zone interdite {{number}}"
+    },
+    "tools": {
+      "title": "Étude",
+      "support": "Fixation",
+      "support_hint": "Faces qui ne bougent pas : vissées, collées ou posées",
+      "load": "Effort",
+      "load_hint": "Force appliquée sur des faces",
+      "new_support": "Nouvelle fixation",
+      "new_load": "Nouvel effort",
+      "load_case": "Cas de charge",
+      "load_case_hint": "Une autre situation, avec ses propres efforts",
+      "new_load_case": "Nouveau cas de charge",
+      "preserved": "Zone conservée",
+      "preserved_hint": "Matière toujours gardée autour de faces choisies",
+      "new_preserved": "Nouvelle zone conservée",
+      "obstacle": "Zone interdite",
+      "obstacle_hint": "Espace où aucune matière n'est permise : tête de vis, outil, pièce voisine",
+      "new_obstacle": "Nouvelle zone interdite",
+      "all_holes": "Conserver tous les perçages",
+      "all_holes_hint": "3 mm de matière gardée autour de chacun",
+      "all_holes_blocked": {
+        "no_hole": "Cette pièce n'a aucun perçage.",
+        "done": "Tous les perçages sont déjà dans une zone conservée."
+      }
+    },
+    "actions": {
+      "support": "Fixer",
+      "load": "Appliquer un effort",
+      "edit": "Modifier {{name}}",
+      "delete": "Supprimer {{name}}",
+      "show": "Montrer {{name}}",
+      "hide": "Masquer {{name}}",
+      "display": "Afficher {{name}}",
+      "duplicate": "Dupliquer {{name}}",
+      "last_case": "Une étude garde au moins un cas de charge.",
+      "rename": "Renommer {{name}}",
+      "last_study": "Un projet garde au moins une étude.",
+      "preserved": "Conserver",
+      "obstacle": "Interdire l'espace devant"
+    },
+    "name": "Nom",
+    "studies": {
+      "title": "Études",
+      "new": "Nouvelle étude",
+      "new_hint": "Une étude vide, à côté des autres. Pour partir d'une étude, dupliquez-la."
+    },
+    "tree": {
+      "material": "Matière",
+      "target_mass": "Masse visée",
+      "supports": "Fixations",
+      "cases": "Cas de charge",
+      "no_support": "Aucune fixation",
+      "no_load": "Aucun effort",
+      "expand": "Déplier {{name}}",
+      "collapse": "Replier {{name}}",
+      "weight": "× {{weight}}",
+      "weight_hint": "Importance : {{weight}}",
+      "preserved": "Zones conservées",
+      "no_preserved": "Aucune zone conservée",
+      "obstacles": "Zones interdites",
+      "no_obstacle": "Aucune zone interdite",
+      "cylinder": "Ø {{diameter}} × {{length}} mm",
+      "box": "{{size}} mm",
+      "automatic": "D'office : {{name}}",
+      "thickness": "{{thickness}} mm"
+    },
+    "faces": {
+      "title": "Faces",
+      "none": "Aucune face choisie.",
+      "hint": "Cliquez dans la vue ou dans la liste des perçages. Ctrl + clic pour en ajouter ou en retirer.",
+      "holes_one": "{{count}} perçage",
+      "holes_other": "{{count}} perçages",
+      "faces_one": "{{count}} face",
+      "faces_other": "{{count}} faces",
+      "both": "{{holes}} et {{faces}}",
+      "clear": "Tout enlever"
+    },
+    "thickness": {
+      "label": "Matière gardée autour",
+      "hint": "Épaisseur toujours conservée sous ces faces, quelle que soit la forme trouvée. En dessous de 2 mm, c'est fragile une fois imprimé."
+    },
+    "support": {
+      "kind": "Type",
+      "kinds": {
+        "fixed": "Fixe",
+        "sliding": "Appui glissant"
+      },
+      "helps": {
+        "fixed": "Vissée ou collée : ces faces ne bougent pas du tout.",
+        "sliding": "Chaque point est bloqué perpendiculairement à la surface, dans les deux sens."
+      },
+      "free": {
+        "plane": "Reste libre : glisser le long de la face plane.",
+        "hole": "Reste libre : tourner autour de l'axe du perçage et glisser le long.",
+        "other": "Reste libre : glisser le long de la surface."
+      }
+    },
+    "load": {
+      "force": "Force totale",
+      "unit": "Unité",
+      "total": "Elle est répartie sur l'ensemble des faces choisies, selon leur aire.",
+      "kg_help": "En kg : le poids d'une masse posée sur la pièce. 1 kg = {{newtons}} N.",
+      "newtons": "{{value}} N",
+      "kilograms": "{{value}} kg",
+      "in_total": "{{force}} au total",
+      "direction": "Direction",
+      "directions": {
+        "face": "Perpendiculaire à la face",
+        "hole": "Dans l'axe du perçage",
+        "x": "Selon X",
+        "y": "Selon Y",
+        "z": "Selon Z",
+        "vector": "Vecteur libre"
+      },
+      "no_direction": {
+        "mixed": "Ces faces n'ont pas la même orientation. Choisissez X, Y, Z ou un vecteur, ou faites un effort par face.",
+        "curved": "Ni plane, ni un perçage : choisissez X, Y, Z ou un vecteur."
+      },
+      "reverse": "Inverser",
+      "way": {
+        "onto": "L'effort appuie sur la face.",
+        "away": "L'effort tire sur la face.",
+        "along": "L'effort va vers {{axis}}."
+      },
+      "advice": "Pensez aux efforts accidentels : une pièce optimisée pour une seule direction est fragile dans les autres.",
+      "case": "Cas de charge : {{name}}"
+    },
+    "problems": {
+      "no_face": "Choisissez au moins une face.",
+      "no_hole": "Choisissez un perçage.",
+      "one_hole": "Choisissez un seul perçage, sans autre face.",
+      "place": "Une position se donne à moins de {{max}} mm de l'origine.",
+      "length": "Une dimension doit être plus grande que 0, et de {{max}} mm au plus.",
+      "already_fixed": "Une de ces faces est déjà dans {{name}}. Retirez-la, ou modifiez {{name}}.",
+      "no_force": "Indiquez une force.",
+      "force_sign": "La force doit être plus grande que 0. Le sens se change avec « Inverser ».",
+      "force_large": "La force ne peut pas dépasser {{max}}.",
+      "no_direction": "Choisissez une direction possible pour ces faces.",
+      "vector": "Indiquez les trois composantes du vecteur.",
+      "vector_null": "Ce vecteur est nul : il ne désigne aucune direction.",
+      "thickness": "L'épaisseur doit être plus grande que 0, et de {{max}} mm au plus.",
+      "no_name": "Donnez un nom à ce cas.",
+      "name_taken": "Un autre cas s'appelle déjà « {{name}} ».",
+      "no_study_name": "Donnez un nom à cette étude.",
+      "study_name_taken": "Une autre étude s'appelle déjà « {{name}} ».",
+      "weight": "L'importance doit être comprise entre {{min}} et {{max}}."
+    },
+    "target": {
+      "title": "Masse visée",
+      "label": "Part du volume de départ",
+      "unit": "%",
+      "limits": "De {{min}} à {{max}} %.",
+      "estimated": "Masse estimée",
+      "full": "Pièce pleine",
+      "included": "Les zones conservées en font partie.",
+      "grams": "{{mass}} g"
+    },
+    "movements": {
+      "slide": "glisser selon {{axes}}",
+      "turn": "tourner autour de {{axes}}",
+      "any": "elle est libre dans tous les sens",
+      "some": "elle peut encore {{movements}}",
+      "vector": "({{x}} ; {{y}} ; {{z}})"
+    },
+    "checks": {
+      "title": "Contrôle avant calcul",
+      "lines": {
+        "supports": "Fixations",
+        "loads": "Efforts",
+        "target_mass": "Masse visée",
+        "zones": "Zones"
+      },
+      "states": {
+        "warning": "à vérifier",
+        "blocked": "à corriger"
+      },
+      "ready_lines": "Prêt : {{names}}",
+      "ready": "L'étude est prête.",
+      "blocked_one": "{{count}} point à corriger",
+      "blocked_other": "{{count}} points à corriger",
+      "pending": "Contrôle en cours…",
+      "stale": "Le moteur est arrêté : cette liste date d'avant son arrêt.",
+      "unknown": "L'étude sera contrôlée quand le moteur répondra.",
+      "failed": "L'étude n'a pas pu être contrôlée.",
+      "retry": "Contrôler de nouveau",
+      "codes": {
+        "no_support": "Aucune fixation. Fixez les faces vissées, collées ou posées.",
+        "load_case_empty": "{{name}} n'a aucun effort. Appliquez-en un.",
+        "part_free": "La pièce n'est pas tenue : {{movements}}. Passez un appui en « Fixe », ou ajoutez une fixation.",
+        "obstacle_on_preserved": "{{name}} recouvre la matière gardée par {{other}}. Déplacez-la ou réduisez-la.",
+        "preserved_too_heavy": "Les zones conservées pèsent {{preserved}}, plus que la masse visée de {{target}}. Augmentez la masse visée, ou réduisez les épaisseurs.",
+        "obstacles_too_large": "Les zones interdites ne laissent que {{available}} de matière, moins que la masse visée de {{target}}. Réduisez-les, ou baissez la masse visée.",
+        "face_missing": "{{name}} désigne une face que la pièce n'a pas. Choisissez de nouveau ses faces.",
+        "load_without_direction": "{{name}} n'a pas de direction : ses faces ne sont pas orientées de la même façon. Choisissez X, Y, Z ou un vecteur.",
+        "single_load_case": "Un seul cas de charge. Pensez aux efforts accidentels : une pièce optimisée pour une seule direction est fragile dans les autres.",
+        "load_on_support": "{{name}} agit sur une face de {{other}} : il n'aura presque pas d'effet. Choisissez une autre face.",
+        "preserved_thin": "{{name}} ne garde que {{thickness}} mm de matière : c'est fragile une fois imprimé. Gardez au moins 2 mm."
+      }
+    },
+    "case": {
+      "help": "Les efforts d'un cas agissent ensemble. Décrivez chaque situation à part : le poids, un choc, un serrage.",
+      "weight": "Importance",
+      "weight_hint": "De 0,1 à 10. Dans la recherche de la forme, un cas à 2 compte deux fois plus qu'un cas à 1.",
+      "weight_only": "Elle ne change ni les efforts, ni la vérification de la résistance."
+    },
+    "preserved": {
+      "help": "Les faces des fixations et des efforts sont conservées d'office : inutile de les ajouter.",
+      "already": "Déjà gardées par {{names}} : l'épaisseur la plus grande l'emporte."
+    },
+    "obstacle": {
+      "help": "Un perçage reste toujours vide : inutile de l'interdire. Réservez ici la place d'une tête de vis, d'un outil ou d'une pièce voisine.",
+      "shape": "Forme",
+      "shapes": {
+        "cylinder": "Cylindre",
+        "box": "Boîte"
+      },
+      "helps": {
+        "cylinder": "Dans l'axe d'un perçage, à partir de son bord.",
+        "box": "Alignée sur X, Y et Z."
+      },
+      "no_hole": "Cette pièce n'a aucun perçage.",
+      "hole": "Perçage",
+      "hole_name": "Perçage {{number}}, Ø {{diameter}} mm",
+      "no_hole_yet": "Aucun perçage choisi.",
+      "hole_hint": "Cliquez sur un perçage, dans la vue ou dans la liste.",
+      "flip": "Mettre de l'autre côté",
+      "diameter": "Diamètre",
+      "length": "Longueur",
+      "offset": "Distance du bord du perçage",
+      "offset_hint": "Négative pour commencer à l'intérieur.",
+      "center": "Position du centre (mm)",
+      "size": "Dimensions (mm)",
+      "handles": "Poignées",
+      "handles_hint": "Tirez-les dans la vue.",
+      "handle_kinds": {
+        "move": "Déplacer",
+        "resize": "Redimensionner"
+      }
     }
   }
 }

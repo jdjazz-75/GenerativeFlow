@@ -1124,6 +1124,90 @@
         }
       }
     },
+    "/api/study/check": {
+      "post": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Check Study",
+        "operationId": "check_study_api_study_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/study/preserved": {
+      "post": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Read Preserved Mesh",
+        "description": "The matter to preserve, in the format of the mesh of the part, and at the same place.",
+        "operationId": "read_preserved_mesh_api_study_preserved_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreservedMeshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/events": {
       "get": {
         "tags": [
@@ -1181,6 +1265,186 @@
   },
   "components": {
     "schemas": {
+      "BoxObstacle": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Number"
+          },
+          "shape": {
+            "type": "string",
+            "const": "box",
+            "title": "Shape",
+            "default": "box"
+          },
+          "center_mm": {
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Place"
+              },
+              {
+                "$ref": "#/components/schemas/Place"
+              },
+              {
+                "$ref": "#/components/schemas/Place"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Center Mm"
+          },
+          "size_mm": {
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Length"
+              },
+              {
+                "$ref": "#/components/schemas/Length"
+              },
+              {
+                "$ref": "#/components/schemas/Length"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Size Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "center_mm",
+          "size_mm"
+        ],
+        "title": "BoxObstacle",
+        "description": "Its sides follow X, Y and Z."
+      },
+      "Check": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/CheckCode"
+          },
+          "is_blocking": {
+            "type": "boolean",
+            "title": "Is Blocking"
+          },
+          "elements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Elements"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "movements": {
+            "items": {
+              "$ref": "#/components/schemas/Movement"
+            },
+            "type": "array",
+            "title": "Movements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "is_blocking",
+          "elements",
+          "params",
+          "movements"
+        ],
+        "title": "Check"
+      },
+      "CheckCode": {
+        "type": "string",
+        "enum": [
+          "no_support",
+          "load_case_empty",
+          "part_free",
+          "obstacle_on_preserved",
+          "preserved_too_heavy",
+          "obstacles_too_large",
+          "face_missing",
+          "load_without_direction",
+          "single_load_case",
+          "load_on_support",
+          "preserved_thin"
+        ],
+        "title": "CheckCode",
+        "description": "Closed list, like the error codes: the frontend must translate every value."
+      },
+      "Component": {
+        "type": "number"
+      },
+      "CylinderObstacle": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Number"
+          },
+          "shape": {
+            "type": "string",
+            "const": "cylinder",
+            "title": "Shape",
+            "default": "cylinder"
+          },
+          "hole_faces": {
+            "$ref": "#/components/schemas/FaceNumbers"
+          },
+          "is_other_side": {
+            "type": "boolean",
+            "title": "Is Other Side",
+            "default": false
+          },
+          "offset_mm": {
+            "$ref": "#/components/schemas/Place",
+            "default": 0
+          },
+          "diameter_mm": {
+            "$ref": "#/components/schemas/Length"
+          },
+          "length_mm": {
+            "$ref": "#/components/schemas/Length"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "hole_faces",
+          "diameter_mm",
+          "length_mm"
+        ],
+        "title": "CylinderObstacle",
+        "description": "On the axis of a hole, from its edge outwards."
+      },
+      "DirectionKind": {
+        "type": "string",
+        "enum": [
+          "face",
+          "x",
+          "y",
+          "z",
+          "vector"
+        ],
+        "title": "DirectionKind"
+      },
       "EngineEvent": {
         "properties": {
           "instance_id": {
@@ -1353,6 +1617,23 @@
         ],
         "title": "FaceKind"
       },
+      "FaceNumbers": {
+        "items": {
+          "type": "integer",
+          "minimum": 0.0
+        },
+        "type": "array",
+        "minItems": 1
+      },
+      "ForceUnit": {
+        "type": "string",
+        "enum": [
+          "N",
+          "kg"
+        ],
+        "title": "ForceUnit",
+        "description": "Only for the screen: a study is always in N."
+      },
       "Health": {
         "properties": {
           "app": {
@@ -1414,6 +1695,11 @@
         ],
         "title": "Hole",
         "description": "Cylindrical wall of a round hole, whatever the number of faces it is made of."
+      },
+      "Identifier": {
+        "type": "string",
+        "maxLength": 64,
+        "minLength": 1
       },
       "Job": {
         "properties": {
@@ -1483,7 +1769,9 @@
         "enum": [
           "demo",
           "import_step",
-          "open_project"
+          "open_project",
+          "check_study",
+          "preserved_mesh"
         ],
         "title": "JobKind"
       },
@@ -1532,6 +1820,11 @@
         ],
         "title": "Language"
       },
+      "Length": {
+        "type": "number",
+        "maximum": 100000000.0,
+        "exclusiveMinimum": 0.0
+      },
       "LengthUnit": {
         "type": "string",
         "enum": [
@@ -1565,6 +1858,129 @@
           "is_modified"
         ],
         "title": "LibraryMaterial"
+      },
+      "Load": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Number"
+          },
+          "faces": {
+            "$ref": "#/components/schemas/FaceNumbers"
+          },
+          "force_n": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Force N"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/LoadDirection",
+            "default": {
+              "kind": "face",
+              "is_reversed": false
+            }
+          },
+          "preserved_thickness_mm": {
+            "$ref": "#/components/schemas/Thickness",
+            "default": 3.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "faces",
+          "force_n"
+        ],
+        "title": "Load"
+      },
+      "LoadCase": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Number"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.1,
+            "title": "Weight",
+            "default": 1
+          },
+          "loads": {
+            "items": {
+              "$ref": "#/components/schemas/Load"
+            },
+            "type": "array",
+            "title": "Loads",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number"
+        ],
+        "title": "LoadCase",
+        "description": "Loads that act together."
+      },
+      "LoadDirection": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DirectionKind",
+            "default": "face"
+          },
+          "vector": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "$ref": "#/components/schemas/Component"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Component"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Component"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 3,
+                "minItems": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vector"
+          },
+          "is_reversed": {
+            "type": "boolean",
+            "title": "Is Reversed",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "LoadDirection"
       },
       "Material": {
         "properties": {
@@ -1734,6 +2150,44 @@
         ],
         "title": "ModelState"
       },
+      "Movement": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "slide",
+              "turn"
+            ],
+            "title": "Kind"
+          },
+          "axis": {
+            "$ref": "#/components/schemas/Vector3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "axis"
+        ],
+        "title": "Movement"
+      },
+      "Obstacle": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CylinderObstacle"
+          },
+          {
+            "$ref": "#/components/schemas/BoxObstacle"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "shape",
+          "mapping": {
+            "box": "#/components/schemas/BoxObstacle",
+            "cylinder": "#/components/schemas/CylinderObstacle"
+          }
+        }
+      },
       "OpenProject": {
         "properties": {
           "id": {
@@ -1861,6 +2315,11 @@
         ],
         "title": "Part"
       },
+      "Place": {
+        "type": "number",
+        "maximum": 100000000.0,
+        "minimum": -100000000.0
+      },
       "PositiveNumber": {
         "type": "number",
         "exclusiveMinimum": 0.0
@@ -1878,6 +2337,9 @@
           },
           "right_panel": {
             "$ref": "#/components/schemas/PanelLayout"
+          },
+          "force_unit": {
+            "$ref": "#/components/schemas/ForceUnit"
           }
         },
         "type": "object",
@@ -1885,9 +2347,58 @@
           "language",
           "theme",
           "left_panel",
-          "right_panel"
+          "right_panel",
+          "force_unit"
         ],
         "title": "Preferences"
+      },
+      "PreservedMeshRequest": {
+        "properties": {
+          "part_id": {
+            "type": "string",
+            "title": "Part Id"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/ShownRegion"
+            },
+            "type": "array",
+            "title": "Regions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id",
+          "regions"
+        ],
+        "title": "PreservedMeshRequest"
+      },
+      "PreservedRegion": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Number"
+          },
+          "faces": {
+            "$ref": "#/components/schemas/FaceNumbers"
+          },
+          "thickness_mm": {
+            "$ref": "#/components/schemas/Thickness",
+            "default": 3.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "faces"
+        ],
+        "title": "PreservedRegion",
+        "description": "Chosen by the user. The faces of supports and loads are preserved without it."
       },
       "ProjectContent": {
         "properties": {
@@ -1897,13 +2408,23 @@
             "title": "Note",
             "default": ""
           },
-          "study": {
-            "$ref": "#/components/schemas/Study"
+          "studies": {
+            "items": {
+              "$ref": "#/components/schemas/Study"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Studies"
+          },
+          "active_study_id": {
+            "type": "string",
+            "title": "Active Study Id"
           }
         },
         "type": "object",
         "required": [
-          "study"
+          "studies",
+          "active_study_id"
         ],
         "title": "ProjectContent",
         "description": "What the user edits, and the interface sends."
@@ -2092,6 +2613,22 @@
         "title": "ProjectsLocation",
         "description": "`projects.json`, and the request that changes it."
       },
+      "ShownRegion": {
+        "properties": {
+          "faces": {
+            "$ref": "#/components/schemas/FaceNumbers"
+          },
+          "thickness_mm": {
+            "$ref": "#/components/schemas/Thickness"
+          }
+        },
+        "type": "object",
+        "required": [
+          "faces",
+          "thickness_mm"
+        ],
+        "title": "ShownRegion"
+      },
       "SolidCandidate": {
         "properties": {
           "index": {
@@ -2184,15 +2721,161 @@
       },
       "Study": {
         "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Number"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "material": {
             "$ref": "#/components/schemas/Material"
+          },
+          "target_mass_percent": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": 5.0,
+            "title": "Target Mass Percent",
+            "default": 30
+          },
+          "supports": {
+            "items": {
+              "$ref": "#/components/schemas/Support"
+            },
+            "type": "array",
+            "title": "Supports",
+            "default": []
+          },
+          "load_cases": {
+            "items": {
+              "$ref": "#/components/schemas/LoadCase"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Load Cases"
+          },
+          "preserved": {
+            "items": {
+              "$ref": "#/components/schemas/PreservedRegion"
+            },
+            "type": "array",
+            "title": "Preserved",
+            "default": []
+          },
+          "obstacles": {
+            "items": {
+              "$ref": "#/components/schemas/Obstacle"
+            },
+            "type": "array",
+            "title": "Obstacles",
+            "default": []
           }
         },
         "type": "object",
         "required": [
-          "material"
+          "id",
+          "number",
+          "material",
+          "load_cases"
         ],
         "title": "Study"
+      },
+      "StudyCheckRequest": {
+        "properties": {
+          "part_id": {
+            "type": "string",
+            "title": "Part Id"
+          },
+          "study": {
+            "$ref": "#/components/schemas/Study"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id",
+          "study"
+        ],
+        "title": "StudyCheckRequest"
+      },
+      "StudyName": {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 1
+      },
+      "StudyReport": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "preserved_volume_mm3": {
+            "type": "number",
+            "title": "Preserved Volume Mm3"
+          },
+          "available_volume_mm3": {
+            "type": "number",
+            "title": "Available Volume Mm3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "checks",
+          "preserved_volume_mm3",
+          "available_volume_mm3"
+        ],
+        "title": "StudyReport"
+      },
+      "Support": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Number"
+          },
+          "faces": {
+            "$ref": "#/components/schemas/FaceNumbers"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SupportKind",
+            "default": "fixed"
+          },
+          "preserved_thickness_mm": {
+            "$ref": "#/components/schemas/Thickness",
+            "default": 3.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "faces"
+        ],
+        "title": "Support"
+      },
+      "SupportKind": {
+        "type": "string",
+        "enum": [
+          "fixed",
+          "sliding"
+        ],
+        "title": "SupportKind"
       },
       "SystemInfo": {
         "properties": {
@@ -2240,6 +2923,11 @@
           "system"
         ],
         "title": "Theme"
+      },
+      "Thickness": {
+        "type": "number",
+        "maximum": 1000.0,
+        "exclusiveMinimum": 0.0
       },
       "UnitCorrection": {
         "properties": {

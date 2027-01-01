@@ -31,13 +31,18 @@ MIN_REPORT_INTERVAL_S = 0.05
 
 
 def worker_main(
-    connection: Connection, cancel: Event, compute_threads: int, log_dir: Path, targets: Sequence[str]
+    connection: Connection,
+    cancel: Event,
+    compute_threads: int,
+    log_dir: Path,
+    log_name: str,
+    targets: Sequence[str],
 ) -> None:
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl+C reaches every process of the console
     threading.Thread(target=_exit_with_parent, daemon=True).start()
     for name in THREAD_LIMIT_VARIABLES:  # read by the numerical libraries when they are imported
         os.environ[name] = str(compute_threads)
-    setup_logging(log_dir, "worker")
+    setup_logging(log_dir, log_name)
     _load(targets)
     connection.send(WorkerReady())
     while True:

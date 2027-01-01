@@ -6,11 +6,11 @@ import "@/i18n";
 import { useEngine } from "@/lib/engine/engineStore";
 import { useProject } from "@/lib/project/projectStore";
 import { ASA } from "@/test/materials";
-import { openedProject } from "@/test/projects";
+import { openedProject, projectWith } from "@/test/projects";
 
 import { UndoButtons } from "./UndoButtons";
 
-const material = () => useProject.getState().opened?.content.study.material.name;
+const material = () => useProject.getState().opened?.content.studies[0]?.material.name;
 const undo = () => screen.getByRole("button", { name: "Annuler la modification" });
 const redo = () => screen.getByRole("button", { name: "Rétablir la modification" });
 const press = (keys: string) => userEvent.keyboard(keys);
@@ -29,7 +29,7 @@ beforeEach(() => {
   );
 });
 
-const chooseAsa = () => act(() => useProject.getState().change({ study: { material: ASA } }));
+const chooseAsa = () => act(() => useProject.getState().change({ studies: projectWith({ material: ASA }).content.studies }));
 
 describe("the arrows of the application bar", () => {
   it("say why they cannot be used, and do nothing then", async () => {

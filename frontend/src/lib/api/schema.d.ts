@@ -487,6 +487,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/study/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Study */
+        post: operations["check_study_api_study_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/preserved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Preserved Mesh
+         * @description The matter to preserve, in the format of the mesh of the part, and at the same place.
+         */
+        post: operations["read_preserved_mesh_api_study_preserved_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events": {
         parameters: {
             query?: never;
@@ -511,6 +548,82 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * BoxObstacle
+         * @description Its sides follow X, Y and Z.
+         */
+        BoxObstacle: {
+            id: components["schemas"]["Identifier"];
+            /** Number */
+            number: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            shape: "box";
+            /** Center Mm */
+            center_mm: [
+                components["schemas"]["Place"],
+                components["schemas"]["Place"],
+                components["schemas"]["Place"]
+            ];
+            /** Size Mm */
+            size_mm: [
+                components["schemas"]["Length"],
+                components["schemas"]["Length"],
+                components["schemas"]["Length"]
+            ];
+        };
+        /** Check */
+        Check: {
+            code: components["schemas"]["CheckCode"];
+            /** Is Blocking */
+            is_blocking: boolean;
+            /** Elements */
+            elements: string[];
+            /** Params */
+            params: {
+                [key: string]: number;
+            };
+            /** Movements */
+            movements: components["schemas"]["Movement"][];
+        };
+        /**
+         * CheckCode
+         * @description Closed list, like the error codes: the frontend must translate every value.
+         * @enum {string}
+         */
+        CheckCode: "no_support" | "load_case_empty" | "part_free" | "obstacle_on_preserved" | "preserved_too_heavy" | "obstacles_too_large" | "face_missing" | "load_without_direction" | "single_load_case" | "load_on_support" | "preserved_thin";
+        Component: number;
+        /**
+         * CylinderObstacle
+         * @description On the axis of a hole, from its edge outwards.
+         */
+        CylinderObstacle: {
+            id: components["schemas"]["Identifier"];
+            /** Number */
+            number: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            shape: "cylinder";
+            hole_faces: components["schemas"]["FaceNumbers"];
+            /**
+             * Is Other Side
+             * @default false
+             */
+            is_other_side: boolean;
+            /** @default 0 */
+            offset_mm: components["schemas"]["Place"];
+            diameter_mm: components["schemas"]["Length"];
+            length_mm: components["schemas"]["Length"];
+        };
+        /**
+         * DirectionKind
+         * @enum {string}
+         */
+        DirectionKind: "face" | "x" | "y" | "z" | "vector";
         /**
          * EngineEvent
          * @description Full state, sent on every change and at least once per second.
@@ -559,6 +672,13 @@ export interface components {
          * @enum {string}
          */
         FaceKind: "plane" | "cylinder" | "other";
+        FaceNumbers: number[];
+        /**
+         * ForceUnit
+         * @description Only for the screen: a study is always in N.
+         * @enum {string}
+         */
+        ForceUnit: "N" | "kg";
         /** Health */
         Health: {
             /** App */
@@ -582,6 +702,7 @@ export interface components {
             /** Length Mm */
             length_mm: number;
         };
+        Identifier: string;
         /** Job */
         Job: {
             /** Id */
@@ -601,7 +722,7 @@ export interface components {
          * JobKind
          * @enum {string}
          */
-        JobKind: "demo" | "import_step" | "open_project";
+        JobKind: "demo" | "import_step" | "open_project" | "check_study" | "preserved_mesh";
         /** JobRequest */
         JobRequest: {
             /**
@@ -626,6 +747,7 @@ export interface components {
          * @enum {string}
          */
         Language: "fr" | "en";
+        Length: number;
         /**
          * LengthUnit
          * @enum {string}
@@ -638,6 +760,60 @@ export interface components {
             is_builtin: boolean;
             /** Is Modified */
             is_modified: boolean;
+        };
+        /** Load */
+        Load: {
+            id: components["schemas"]["Identifier"];
+            /** Number */
+            number: number;
+            faces: components["schemas"]["FaceNumbers"];
+            /** Force N */
+            force_n: number;
+            /**
+             * @default {
+             *       "kind": "face",
+             *       "is_reversed": false
+             *     }
+             */
+            direction: components["schemas"]["LoadDirection"];
+            /** @default 3 */
+            preserved_thickness_mm: components["schemas"]["Thickness"];
+        };
+        /**
+         * LoadCase
+         * @description Loads that act together.
+         */
+        LoadCase: {
+            id: components["schemas"]["Identifier"];
+            /** Number */
+            number: number;
+            name?: components["schemas"]["StudyName"] | null;
+            /**
+             * Weight
+             * @default 1
+             */
+            weight: number;
+            /**
+             * Loads
+             * @default []
+             */
+            loads: components["schemas"]["Load"][];
+        };
+        /** LoadDirection */
+        LoadDirection: {
+            /** @default face */
+            kind: components["schemas"]["DirectionKind"];
+            /** Vector */
+            vector?: [
+                components["schemas"]["Component"],
+                components["schemas"]["Component"],
+                components["schemas"]["Component"]
+            ] | null;
+            /**
+             * Is Reversed
+             * @default false
+             */
+            is_reversed: boolean;
         };
         /**
          * Material
@@ -696,6 +872,16 @@ export interface components {
             part: components["schemas"]["Part"] | null;
             choice: components["schemas"]["SolidChoice"] | null;
         };
+        /** Movement */
+        Movement: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "slide" | "turn";
+            axis: components["schemas"]["Vector3"];
+        };
+        Obstacle: components["schemas"]["CylinderObstacle"] | components["schemas"]["BoxObstacle"];
         /** OpenProject */
         OpenProject: {
             /** Id */
@@ -737,6 +923,7 @@ export interface components {
             /** Holes */
             holes: components["schemas"]["Hole"][];
         };
+        Place: number;
         PositiveNumber: number;
         /** Preferences */
         Preferences: {
@@ -744,6 +931,26 @@ export interface components {
             theme: components["schemas"]["Theme"];
             left_panel: components["schemas"]["PanelLayout"];
             right_panel: components["schemas"]["PanelLayout"];
+            force_unit: components["schemas"]["ForceUnit"];
+        };
+        /** PreservedMeshRequest */
+        PreservedMeshRequest: {
+            /** Part Id */
+            part_id: string;
+            /** Regions */
+            regions: components["schemas"]["ShownRegion"][];
+        };
+        /**
+         * PreservedRegion
+         * @description Chosen by the user. The faces of supports and loads are preserved without it.
+         */
+        PreservedRegion: {
+            id: components["schemas"]["Identifier"];
+            /** Number */
+            number: number;
+            faces: components["schemas"]["FaceNumbers"];
+            /** @default 3 */
+            thickness_mm: components["schemas"]["Thickness"];
         };
         /**
          * ProjectContent
@@ -755,7 +962,10 @@ export interface components {
              * @default
              */
             note: string;
-            study: components["schemas"]["Study"];
+            /** Studies */
+            studies: components["schemas"]["Study"][];
+            /** Active Study Id */
+            active_study_id: string;
         };
         /** ProjectContentChange */
         ProjectContentChange: {
@@ -822,6 +1032,11 @@ export interface components {
             /** Folder */
             folder?: string | null;
         };
+        /** ShownRegion */
+        ShownRegion: {
+            faces: components["schemas"]["FaceNumbers"];
+            thickness_mm: components["schemas"]["Thickness"];
+        };
         /** SolidCandidate */
         SolidCandidate: {
             /** Index */
@@ -852,8 +1067,66 @@ export interface components {
         };
         /** Study */
         Study: {
+            id: components["schemas"]["Identifier"];
+            /** Number */
+            number: number;
+            name?: components["schemas"]["StudyName"] | null;
             material: components["schemas"]["Material"];
+            /**
+             * Target Mass Percent
+             * @default 30
+             */
+            target_mass_percent: number;
+            /**
+             * Supports
+             * @default []
+             */
+            supports: components["schemas"]["Support"][];
+            /** Load Cases */
+            load_cases: components["schemas"]["LoadCase"][];
+            /**
+             * Preserved
+             * @default []
+             */
+            preserved: components["schemas"]["PreservedRegion"][];
+            /**
+             * Obstacles
+             * @default []
+             */
+            obstacles: components["schemas"]["Obstacle"][];
         };
+        /** StudyCheckRequest */
+        StudyCheckRequest: {
+            /** Part Id */
+            part_id: string;
+            study: components["schemas"]["Study"];
+        };
+        StudyName: string;
+        /** StudyReport */
+        StudyReport: {
+            /** Checks */
+            checks: components["schemas"]["Check"][];
+            /** Preserved Volume Mm3 */
+            preserved_volume_mm3: number;
+            /** Available Volume Mm3 */
+            available_volume_mm3: number;
+        };
+        /** Support */
+        Support: {
+            id: components["schemas"]["Identifier"];
+            /** Number */
+            number: number;
+            faces: components["schemas"]["FaceNumbers"];
+            /** @default fixed */
+            kind: components["schemas"]["SupportKind"];
+            /** @default 3 */
+            preserved_thickness_mm: components["schemas"]["Thickness"];
+        };
+        /**
+         * SupportKind
+         * @enum {string}
+         */
+        SupportKind: "fixed" | "sliding";
         /** SystemInfo */
         SystemInfo: {
             /** Version */
@@ -874,6 +1147,7 @@ export interface components {
          * @enum {string}
          */
         Theme: "light" | "dark" | "system";
+        Thickness: number;
         /** UnitCorrection */
         UnitCorrection: {
             /** Part Id */
@@ -1808,6 +2082,72 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    check_study_api_study_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyReport"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorInfo"];
+                };
+            };
+        };
+    };
+    read_preserved_mesh_api_study_preserved_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreservedMeshRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

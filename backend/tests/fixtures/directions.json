@@ -1,0 +1,22 @@
+[
+  {"name": "onto a plane", "surfaces": [{"kind": "plane", "direction": [0, 0, 1]}], "direction": {"kind": "face"}, "expected": [0, 0, -1]},
+  {"name": "away from a plane", "surfaces": [{"kind": "plane", "direction": [0, 0, 1]}], "direction": {"kind": "face", "is_reversed": true}, "expected": [0, 0, 1]},
+  {"name": "onto a slanted plane", "surfaces": [{"kind": "plane", "direction": [0.6, 0, 0.8]}], "direction": {"kind": "face"}, "expected": [-0.6, 0, -0.8]},
+  {"name": "onto parallel planes that look the same way", "surfaces": [{"kind": "plane", "direction": [0, 1, 0]}, {"kind": "plane", "direction": [0, 1, 0]}], "direction": {"kind": "face"}, "expected": [0, -1, 0]},
+  {"name": "planes less than one degree apart", "surfaces": [{"kind": "plane", "direction": [0, 0, 1]}, {"kind": "plane", "direction": [0.0157, 0, 0.999877]}], "direction": {"kind": "face"}, "expected": [0, 0, -1]},
+  {"name": "planes more than one degree apart", "surfaces": [{"kind": "plane", "direction": [0, 0, 1]}, {"kind": "plane", "direction": [0.0192, 0, 0.999816]}], "direction": {"kind": "face"}, "expected": null},
+  {"name": "opposite planes", "surfaces": [{"kind": "plane", "direction": [0, 0, 1]}, {"kind": "plane", "direction": [0, 0, -1]}], "direction": {"kind": "face"}, "expected": null},
+  {"name": "along a hole", "surfaces": [{"kind": "hole", "direction": [1, 0, 0]}], "direction": {"kind": "face"}, "expected": [1, 0, 0]},
+  {"name": "along a hole, the other way", "surfaces": [{"kind": "hole", "direction": [1, 0, 0]}], "direction": {"kind": "face", "is_reversed": true}, "expected": [-1, 0, 0]},
+  {"name": "along parallel holes", "surfaces": [{"kind": "hole", "direction": [0, 0, 1]}, {"kind": "hole", "direction": [0, 0, 1]}], "direction": {"kind": "face"}, "expected": [0, 0, 1]},
+  {"name": "along holes written with opposite axes", "surfaces": [{"kind": "hole", "direction": [0, 0, 1]}, {"kind": "hole", "direction": [0, 0, -1]}], "direction": {"kind": "face"}, "expected": [0, 0, 1]},
+  {"name": "crossed holes", "surfaces": [{"kind": "hole", "direction": [0, 0, 1]}, {"kind": "hole", "direction": [1, 0, 0]}], "direction": {"kind": "face"}, "expected": null},
+  {"name": "a plane and a hole", "surfaces": [{"kind": "plane", "direction": [0, 0, 1]}, {"kind": "hole", "direction": [0, 0, 1]}], "direction": {"kind": "face"}, "expected": null},
+  {"name": "a fillet", "surfaces": [{"kind": "other", "direction": null}], "direction": {"kind": "face"}, "expected": null},
+  {"name": "a plane and a fillet", "surfaces": [{"kind": "plane", "direction": [0, 0, 1]}, {"kind": "other", "direction": null}], "direction": {"kind": "face"}, "expected": null},
+  {"name": "X on a fillet", "surfaces": [{"kind": "other", "direction": null}], "direction": {"kind": "x"}, "expected": [1, 0, 0]},
+  {"name": "Y backwards on opposite planes", "surfaces": [{"kind": "plane", "direction": [0, 0, 1]}, {"kind": "plane", "direction": [0, 0, -1]}], "direction": {"kind": "y", "is_reversed": true}, "expected": [0, -1, 0]},
+  {"name": "Z", "surfaces": [{"kind": "hole", "direction": [1, 0, 0]}], "direction": {"kind": "z"}, "expected": [0, 0, 1]},
+  {"name": "a vector of any length", "surfaces": [{"kind": "plane", "direction": [0, 0, 1]}], "direction": {"kind": "vector", "vector": [3, 0, -4]}, "expected": [0.6, 0, -0.8]},
+  {"name": "a tiny vector, backwards", "surfaces": [{"kind": "plane", "direction": [0, 0, 1]}], "direction": {"kind": "vector", "vector": [0, 1e-200, 0], "is_reversed": true}, "expected": [0, -1, 0]}
+]

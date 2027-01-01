@@ -1,5 +1,6 @@
 /** The section plane: what it hides, where it may go, and what the mouse still reaches. Display only. */
 import { type Intersection, type Mesh, Plane, type Ray, type Raycaster, Vector3 } from "three";
+import { useMemo } from "react";
 import { acceleratedRaycast } from "three-mesh-bvh";
 import { create } from "zustand";
 
@@ -82,6 +83,15 @@ export const useSection = create<SectionState>()((set) => {
 
 export const useSectionOf = (contentId: string | undefined) =>
   useSection(({ section }) => (section?.contentId === contentId ? section : null));
+
+/** Compared with the part. Ten times less is lost in single precision; ten times more opens a hole that is only touched. */
+const MARGIN = 1e-5;
+
+/** The section plane of a part of this radius, for everything that it cuts. Null when there is none. */
+export function useClippingPlane(contentId: string, radius: number) {
+  const section = useSectionOf(contentId);
+  return useMemo(() => section && clippingPlane(section, MARGIN * radius), [section, radius]);
+}
 
 /** Distances along a ray where it is on the kept side, or null when it never is. */
 function keptStretch(ray: Ray, plane: Plane, near: number, far: number): [number, number] | null {

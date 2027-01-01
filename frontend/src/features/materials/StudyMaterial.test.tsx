@@ -8,7 +8,7 @@ import { api, type Material, type MaterialLibrary } from "@/lib/api/client";
 import { useEngine } from "@/lib/engine/engineStore";
 import { useProject } from "@/lib/project/projectStore";
 import { ASA, libraryOf, PLA } from "@/test/materials";
-import { openedProject } from "@/test/projects";
+import { emptyStudy, projectWith } from "@/test/projects";
 
 import { StudyMaterial } from "./StudyMaterial";
 
@@ -23,7 +23,7 @@ beforeEach(() => {
 async function show(material: Material, library: MaterialLibrary) {
   listMaterials.mockReset().mockResolvedValue(library);
   useProject.setState({
-    opened: { ...openedProject, content: { note: "la note", study: { material } } },
+    opened: projectWith({ material }),
     unsaved: false,
   });
   render(
@@ -34,11 +34,11 @@ async function show(material: Material, library: MaterialLibrary) {
   await waitFor(() => expect(choice()).toBeEnabled()); // the library has been read
 }
 
-const choice = () => screen.getByRole("combobox", { name: "Matière du projet" });
-const used = () => useProject.getState().opened?.content;
+const choice = () => screen.getByRole("combobox", { name: "Matière de l'étude" });
+const used = () => useProject.getState().opened?.content.studies;
 const takeAgain = () => screen.queryByRole("button", { name: "Reprendre les valeurs de la bibliothèque" });
 
-describe("the material of the open project", () => {
+describe("the material of the study", () => {
   it("shows the values used, and changes to another one of the library", async () => {
     await show(PLA, libraryOf(PLA, ASA));
     expect(choice()).toHaveDisplayValue("PLA");
@@ -46,7 +46,7 @@ describe("the material of the open project", () => {
     expect(screen.getByText("1,24 g/cm³")).toBeVisible();
     expect(takeAgain()).toBeNull();
     await userEvent.selectOptions(choice(), "ASA");
-    expect(used()).toEqual({ note: "la note", study: { material: ASA } });
+    expect(used()).toEqual([{ ...emptyStudy, material: ASA }]);
     expect(useProject.getState().unsaved).toBe(true);
     expect(screen.getByText("1,07 g/cm³")).toBeVisible();
   });
@@ -54,14 +54,14 @@ describe("the material of the open project", () => {
   it("keeps its values when the library changes, says so, and takes the new ones on demand", async () => {
     const changed = { ...PLA, young_modulus_mpa: 3100 };
     await show(PLA, libraryOf(changed));
-    expect(used()?.study.material).toEqual(PLA);
+    expect(used()?.[0]?.material).toEqual(PLA);
     expect(useProject.getState().unsaved).toBe(false);
     expect(screen.getByRole("note")).toHaveTextContent(/Module d'élasticité : 3.100 MPa/);
     expect(screen.getByRole("note")).not.toHaveTextContent("Masse volumique");
     const button = takeAgain();
     if (!button) throw new Error("no button");
     await userEvent.click(button);
-    expect(used()?.study.material).toEqual(changed);
+    expect(used()?.[0]?.material).toEqual(changed);
     expect(screen.queryByRole("note")).toBeNull();
   });
 
@@ -71,7 +71,7 @@ describe("the material of the open project", () => {
     expect(screen.getByText("1,07 g/cm³")).toBeVisible();
     expect(takeAgain()).toBeNull();
     await userEvent.selectOptions(choice(), "PLA");
-    expect(used()?.study.material).toEqual(PLA);
+    expect(used()?.[0]?.material).toEqual(PLA);
     expect(screen.queryByRole("option", { name: /ASA/ })).toBeNull();
   });
 

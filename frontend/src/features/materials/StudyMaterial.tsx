@@ -1,4 +1,4 @@
-import { Fragment, useId } from "react";
+import { Fragment, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, FOCUS } from "@/components/Button";
@@ -10,50 +10,55 @@ import { compareWithLibrary, findMaterial } from "@/lib/material/comparison";
 import { describeValue } from "@/lib/material/describe";
 import { FIELDS } from "@/lib/material/limits";
 import { useMaterials } from "@/lib/material/useMaterials";
-import { useProject } from "@/lib/project/projectStore";
+import { changeStudy } from "@/lib/study/edit";
+import { useStudy } from "@/lib/study/model";
+import { useWantedField } from "@/lib/study/useWantedField";
 
-/** The material of the open project: a copy, that the library never changes by itself. */
+/** The material of the study: a copy, that the library never changes by itself. */
 export function StudyMaterial({ onLibrary }: { onLibrary: () => void }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language as Language;
-  const study = useProject((state) => state.opened?.content.study);
-  const change = useProject((state) => state.change);
+  const study = useStudy();
   const { library } = useMaterials();
   const blocked = useEngineBlock();
   const id = useId();
+  const field = useRef<HTMLDivElement>(null);
+  useWantedField("material", field);
   if (!study) return null;
 
   const { material } = study;
   const { found, differences } = library
     ? compareWithLibrary(material, library)
     : { found: undefined, differences: [] };
-  const take = (chosen: Material) => change({ study: { ...study, material: chosen } });
+  const take = (chosen: Material) => changeStudy((current) => ({ ...current, material: chosen }));
   const choose = (name: string) => {
     const chosen = library && findMaterial(name, library);
     if (chosen) take(chosen);
   };
   return (
     <Section title={t("materials.study.title")}>
-      <select
-        aria-label={t("materials.study.choice")}
-        aria-describedby={blocked ? `${id}-reason` : undefined}
-        // No name is empty: this one stands for the material of the project alone.
-        value={found?.name ?? ""}
-        disabled={blocked !== undefined || !library}
-        className={`block w-full rounded border border-line bg-surface px-1.5 py-1.5 disabled:opacity-60 ${FOCUS}`}
-        onChange={(event) => choose(event.target.value)}
-      >
-        {!found && (
-          <option value="">
-            {library ? t("materials.study.absent", { name: material.name }) : material.name}
-          </option>
-        )}
-        {library?.materials.map(({ material: { name } }) => (
-          <option key={name} value={name}>
-            {name}
-          </option>
-        ))}
-      </select>
+      <div ref={field}>
+        <select
+          aria-label={t("materials.study.choice")}
+          aria-describedby={blocked ? `${id}-reason` : undefined}
+          // No name is empty: this one stands for the material of the project alone.
+          value={found?.name ?? ""}
+          disabled={blocked !== undefined || !library}
+          className={`block w-full rounded border border-line bg-surface px-1.5 py-1.5 disabled:opacity-60 ${FOCUS}`}
+          onChange={(event) => choose(event.target.value)}
+        >
+          {!found && (
+            <option value="">
+              {library ? t("materials.study.absent", { name: material.name }) : material.name}
+            </option>
+          )}
+          {library?.materials.map(({ material: { name } }) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </div>
       {blocked && (
         <p id={`${id}-reason`} className="mt-1 text-xs text-muted">
           {blocked}

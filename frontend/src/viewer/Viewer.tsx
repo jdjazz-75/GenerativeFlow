@@ -1,7 +1,7 @@
 import { Hud, OrthographicCamera } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { House } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { memo, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Group, PerspectiveCamera } from "three";
 
@@ -18,7 +18,7 @@ import { type ThemeColors, useThemeColors } from "./themeColors";
 import { type ShownPart, useShownPart } from "./useShownPart";
 import { useThumbnail } from "./useThumbnail";
 import { ViewCube } from "./ViewCube";
-import { useViewer } from "./viewerStore";
+import { isPicking, useViewer } from "./viewerStore";
 import { isWebGlAvailable } from "./webgl";
 
 const CUBE_MARGIN = 64;
@@ -26,7 +26,19 @@ const TRIAD_MARGIN = 56;
 /** Both are for the section plane, and off by default. */
 const GRAPHICS = { stencil: true, localClippingEnabled: true };
 
-export function Viewer() {
+/** Colour of a face that is part of something, instead of the one of the matter. */
+export type Tint = "support";
+
+/** What the current step adds to the part. */
+export interface Overlay {
+  /** The part it is about. Nothing is shown on another one. */
+  contentId: string;
+  tints: ReadonlyMap<number, Tint>;
+  /** Drawn with it, in the coordinates of the file. */
+  scene: ReactNode;
+}
+
+export function Viewer({ overlay = null }: { overlay?: Overlay | null }) {
   const { t } = useTranslation();
   const [available] = useState(isWebGlAvailable);
   const container = useRef<HTMLDivElement>(null);
@@ -37,7 +49,7 @@ export function Viewer() {
   const onMissed = (event: MouseEvent) => {
     // Also called for the right button. With Ctrl, the user aims at something to add.
     const isPlainClick = event.type === "click" && !event.ctrlKey;
-    if (isPlainClick && mode === "select" && !part?.isChoice) usePick.getState().clear();
+    if (isPlainClick && isPicking() && !part?.isChoice) usePick.getState().clear();
   };
 
   if (!available) {
@@ -65,7 +77,7 @@ export function Viewer() {
         raycaster={{ firstHitOnly: true }}
         onPointerMissed={onMissed}
       >
-        <Scene container={container} part={part} />
+        <Scene container={container} part={part} overlay={overlay?.contentId === part?.id ? overlay : null} />
         <ContextWatch onChange={setLost} />
       </Canvas>
       {lost && (
@@ -84,9 +96,10 @@ export function Viewer() {
 interface SceneProps {
   container: React.RefObject<HTMLDivElement | null>;
   part: ShownPart | null;
+  overlay: Overlay | null;
 }
 
-function Scene({ container, part }: SceneProps) {
+function Scene({ container, part, overlay }: SceneProps) {
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   const element = useThree((state) => state.gl.domElement);
   const invalidate = useThree((state) => state.invalidate);
@@ -118,7 +131,8 @@ function Scene({ container, part }: SceneProps) {
 
   return (
     <>
-      {part && <PartView part={part} colors={colors} />}
+      {part && <PartView part={part} colors={colors} tints={overlay?.tints} />}
+      {overlay?.scene}
       {showGrid && <GroundGrid placement={placement} colors={colors} />}
       <Hud>
         <Corners camera={camera} colors={colors} />
@@ -147,8 +161,13 @@ function ContextWatch({ onChange }: { onChange: (lost: boolean) => void }) {
   return null;
 }
 
+interface CornersProps {
+  camera: PerspectiveCamera;
+  colors: ThemeColors;
+}
+
 /** View cube and axes, drawn over the scene with the same orientation. */
-function Corners({ camera, colors }: { camera: PerspectiveCamera; colors: ThemeColors }) {
+const Corners = memo(function Corners({ camera, colors }: CornersProps) {
   const size = useThree((state) => state.size);
   const cube = useRef<Group>(null);
   const triad = useRef<Group>(null);
@@ -170,4 +189,4 @@ function Corners({ camera, colors }: { camera: PerspectiveCamera; colors: ThemeC
       </group>
     </>
   );
-}
+});

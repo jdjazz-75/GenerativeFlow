@@ -26,8 +26,7 @@ test("a part is imported with the button, framed and measured", async ({ home, p
   expect(after.target).toEqual([0, 0, 0]);
 
   // The step that comes next does not ask for a model any more.
-  await home.getByRole("button", { name: "Étude", exact: true }).hover();
-  await expect(home.getByRole("tooltip")).toContainText("prochaine version");
+  await expect(home.getByRole("button", { name: "Étude", exact: true })).toHaveAttribute("aria-disabled", "false");
 });
 
 test("a part keeps the position it has in Fusion, however far", async ({ home, parts }) => {

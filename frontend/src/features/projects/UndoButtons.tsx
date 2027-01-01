@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { IconButton } from "@/components/Button";
 import { useEngineBlock } from "@/lib/engine/useEngineBlock";
 import { useProject } from "@/lib/project/projectStore";
+import { useStudyStore } from "@/lib/study/studyStore";
 
 const TYPED_IN = "textarea, input:not([type=range], [type=checkbox], [type=radio], [type=file])";
 
@@ -18,7 +19,12 @@ function OpenProjectUndo() {
   const { t } = useTranslation();
   const canUndo = useProject((state) => state.past.length > 0);
   const canRedo = useProject((state) => state.future.length > 0);
-  const { undo, redo } = useProject.getState();
+  /** What was being written in a tool is given up first: it was about the study as it is now. */
+  const move = (step: "undo" | "redo") => {
+    useStudyStore.getState().cancel();
+    useProject.getState()[step]();
+  };
+  const [undo, redo] = [() => move("undo"), () => move("redo")];
   const engineBlock = useEngineBlock();
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {

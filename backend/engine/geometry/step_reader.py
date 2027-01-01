@@ -14,10 +14,10 @@ from nanocct.TCollection import TCollection_AsciiString
 
 from engine.geometry.kernel import silence_kernel
 from engine.progress import EngineError
+from engine.units import UNIT_MM
 
 logger = logging.getLogger(__name__)
 
-UNIT_MM = {"mm": 1.0, "cm": 10.0, "m": 1000.0, "inch": 25.4, "foot": 304.8, "micrometre": 0.001}
 _KERNEL_NAMES = {
     "millimetre": "mm",
     "centimetre": "cm",

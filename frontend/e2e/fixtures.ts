@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 
-import { expect, type Page, test as base } from "@playwright/test";
+import { expect, type Locator, type Page, test as base } from "@playwright/test";
 
 import type { Job, ModelState, OpenProject } from "../src/lib/api/client";
 
@@ -208,36 +208,52 @@ export async function readCamera(page: Page): Promise<Camera> {
   return JSON.parse(value ?? "null") as Camera;
 }
 
-/** Images of the 3D view drawn per second while it is turned with the mouse. */
-export async function turnAndCountImages(page: Page): Promise<number> {
-  const box = await page.getByTestId("viewer").boundingBox();
-  if (!box) throw new Error("no viewer");
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
-  await page.evaluate(() => {
-    const viewer = document.querySelector("[data-testid=viewer]");
-    if (!viewer) throw new Error("no viewer");
+/**
+ * Images per second in which an attribute changes, while the mouse is moved for two seconds.
+ * `place` says where the mouse is at each step.
+ */
+export async function countImages(
+  page: Page,
+  { of, attribute }: { of: Locator; attribute: string },
+  place: (step: number) => { x: number; y: number },
+): Promise<number> {
+  await of.evaluate((element, name) => {
     const images: number[] = [];
-    // One count per drawn image, however many times the camera changed in between.
+    // One count per drawn image, however many times it changed in between.
     new MutationObserver(() => {
       requestAnimationFrame((time) => {
         if (images.at(-1) !== time) images.push(time);
       });
-    }).observe(viewer, { attributes: true, attributeFilter: ["data-camera"] });
+    }).observe(element, { attributes: true, attributeFilter: [name] });
     Object.assign(window, { images });
-  });
+  }, attribute);
+  const start = Date.now();
+  for (let i = 0; Date.now() - start < 2000; i++) {
+    const { x, y } = place(i);
+    await page.mouse.move(x, y);
+  }
+  const seconds = (Date.now() - start) / 1000;
+  const count = await page.evaluate(() => (window as unknown as { images: number[] }).images.length);
+  return count / seconds;
+}
+
+/** Images of the 3D view drawn per second while it is turned with the mouse. */
+export async function turnAndCountImages(page: Page): Promise<number> {
+  const viewer = page.getByTestId("viewer");
+  const box = await viewer.boundingBox();
+  if (!box) throw new Error("no viewer");
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
   await page.keyboard.down("Shift");
   await page.mouse.move(x, y);
   await page.mouse.down({ button: "middle" });
-  const start = Date.now();
-  for (let i = 0; Date.now() - start < 2000; i++) {
-    await page.mouse.move(x + 150 * Math.sin(i / 25), y + 40 * Math.sin(i / 40));
-  }
-  const seconds = (Date.now() - start) / 1000;
+  const images = await countImages(page, { of: viewer, attribute: "data-camera" }, (step) => ({
+    x: x + 150 * Math.sin(step / 25),
+    y: y + 40 * Math.sin(step / 40),
+  }));
   await page.mouse.up({ button: "middle" });
   await page.keyboard.up("Shift");
-  const count = await page.evaluate(() => (window as unknown as { images: number[] }).images.length);
-  return count / seconds;
+  return images;
 }
 
 /** Wait until the camera stops moving. */

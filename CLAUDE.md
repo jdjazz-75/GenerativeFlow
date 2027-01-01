@@ -23,14 +23,14 @@ En cas de contradiction : constitution, puis spec de la feature, puis ce fichier
 ```text
 backend/
   app/        API FastAPI : api/, schemas/, services/, jobs/, core/ ; launcher/ (démarrage), tools/ (export OpenAPI)
-  engine/     moteur pur : geometry/, fem/, topopt/, validation/
+  engine/     moteur pur : geometry/, validation/ (contrôle de l'étude) ; puis fem/, topopt/
   tests/      unit/, integration/, validation/ (cas de référence), fixtures/
 frontend/src/
   app/        disposition, étapes
-  features/   un dossier par domaine (system, jobs, preferences, model, projects, materials ; puis study, solve, result, export)
+  features/   un dossier par domaine (system, jobs, preferences, model, projects, materials, study ; puis solve, result, export)
   viewer/     vue 3D, sélection, plan de coupe
   components/ composants d'interface réutilisables
-  lib/        api/ (client et types générés), engine/ (état du moteur), model/ (pièce, sélection), project/, material/, preferences/, format/
+  lib/        api/ (client et types générés), engine/ (état du moteur), model/ (pièce, sélection), project/, study/, material/, preferences/, format/
   i18n/       fr.json, en.json
 frontend/e2e/ parcours Playwright dans Edge
 prototypes/   preuves de faisabilité, à lire mais jamais à importer
@@ -80,6 +80,7 @@ Développement :
 - **Vitest et Playwright** : dossier courant avec `C:` en majuscule. Avec `c:`, comme dans certains terminaux, Vitest échoue sur tous les fichiers.
 - **Tests de lancement et parcours e2e** : jamais pendant `npm run build`, qui vide `frontend/dist`. Jamais les deux à la fois : ils utilisent les mêmes ports.
 - **Après une fusion ou un changement de branche** : les dates des fichiers changent, et `start.bat` peut demander `install.bat`. C'est normal.
+- **Mesurer une durée** : le processeur est parfois bridé, et tout prend alors deux fois plus de temps. Comparer avec `main`, dans les mêmes conditions, avant d'accuser une modification.
 - **Port occupé** : Windows laisse ouvrir `127.0.0.1:port` même si un autre logiciel écoute sur `0.0.0.0:port`. Passer par `app/launcher/ports.py`.
 - **Remplacer un fichier** : Windows refuse tant qu'un autre programme le lit (second lancement, antivirus). Passer par `write_atomically`, qui réessaie.
 - **Écrire dans les Documents** : l'accès contrôlé aux dossiers de Windows peut bloquer `python.exe`, avec « fichier introuvable » pour seule erreur. Lire le journal de Windows Defender (événement 1123), et choisir un autre emplacement dans les réglages.
@@ -100,6 +101,12 @@ Noyau CAO (build123d, OpenCASCADE), constatés dans la feature 002 :
 - **Durée** : créer une surface (`BRepGProp_Face`) parcourt toutes les arêtes de la face. Une fois par face, jamais une fois par arête : 20 ms au lieu de 1 s pour 490 faces.
 - **Plusieurs cœurs** : le noyau prend tous les fils du PC. Appeler `limit_kernel_threads` avant un traitement parallèle.
 - **Agrandir** : agrandir le solide, pas son maillage, sinon l'écart de 0,05 mm grandit aussi.
+
+Opérations sur les solides (`manifold3d`), constatés dans la feature 004 :
+
+- **Python bloqué** : une opération peut durer 1,7 s, pendant laquelle rien d'autre ne tourne. Toujours dans un processus de travail, jamais dans celui de l'API.
+- **Épaisseur sous une face** : décaler la face entière donne un volume négatif sur un congé, et 12 % de trop sur une bille. Passer par `engine/geometry/layers.py`.
+- **Solides qui se touchent** : l'écart du maillage les fait se recouvrir un peu. Réduire l'un de 0,1 mm avant de les comparer.
 
 Calcul, constatés dans les prototypes :
 

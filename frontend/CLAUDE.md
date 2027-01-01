@@ -15,10 +15,19 @@
 - Action qui a besoin du moteur : `useEngineBlock` de `src/lib/engine` la grise et explique pourquoi. La vue 3D et les panneaux restent utilisables sans moteur.
 - Réglage à conserver : champ de `Preferences` côté serveur, puis `src/lib/preferences`. Pas de `localStorage` : il est lié au port, qui peut changer.
 - Action qui ne s'applique pas : la griser avec sa raison (`blocked` de `Button`, `ToolButton` et `ContextMenu`), ne pas la cacher.
-- Panneau latéral : `components/SidePanel`, qui gère largeur, repli et fermeture. Entrée et Échap : `usePanelKeys`.
+- Panneau latéral : `components/SidePanel`, qui gère largeur, repli et fermeture. Son pied (`footer`) reste visible mais ne dépasse jamais les 2/5 du panneau : ce qui est long y défile. Entrée et Échap : `usePanelKeys`. Après un clic, Entrée valide le panneau au lieu de rappuyer sur le bouton.
 - Saisie d'un nombre : `NumberField`, avec le texte tapé dans le formulaire et `parseNumber` pour le lire. Avant une perte : `Confirm`, à côté de ce qui est concerné.
+- Liste qui défile d'elle-même vers ce qui est choisi : jamais quand la souris est sur son panneau (`data-panel-body`), sinon le second clic d'un double-clic tombe sur une autre ligne.
 - Question sur un projet : `Dialog`, jamais pendant un calcul.
-- Modifier l'étude : toujours par `change({ study })` de `lib/project/projectStore`, qui tient l'historique et l'enregistrement. Un geste de l'utilisateur = un seul appel, sinon il faut plusieurs `Ctrl + Z` pour en revenir.
+- Modifier l'étude : toujours par `changeStudy` de `lib/study/edit`, qui change l'étude active et passe par `lib/project/projectStore` pour l'historique et l'enregistrement. Un geste de l'utilisateur = un seul appel, sinon il faut plusieurs `Ctrl + Z` pour en revenir.
+- Créer, dupliquer, supprimer ou afficher une étude : `lib/study/studies`. Une copie reçoit des identifiants neufs partout. Une réponse du moteur gardée en attendant la suivante (`placeholderData`) doit porter sur la même étude.
+- Outil de l'étude : la saisie vit dans `lib/study/studyStore`, et ses faces sont la sélection elle-même (`hasFaces` dit s'il en a). Rien n'atteint l'étude avant `confirm`. La vue dessine `withInput` : l'étude avec ce qui est en train d'être saisi.
+- Cas de charge affiché : `shownCase` de `lib/study/model`, qui retombe sur le premier cas. Ne pas lire `shownCaseId` seul : son cas a pu être supprimé ou annulé.
+- Élément de l'étude : `elementsOf` les donne tous, `faceElementsOf` seulement ceux qui sont posés sur des faces. Une boîte interdite n'en a aucune.
+- Zone interdite : `lib/study/obstacles` dit où elle est, comme `cylinder_ends` dans le moteur. Les mêmes cas (`backend/tests/fixtures/obstacles.json`) vérifient les deux.
+- Matière conservée : `keptRegions` de `lib/study/preserved` réunit ce qui est choisi et ce qui l'est d'office. Le moteur en fait un maillage, jamais l'interface.
+- Nom donné par l'utilisateur : `lib/format/naming` pour comparer et trouver un nom libre. Un nom par défaut est enregistré `null`, pour suivre la langue.
+- Liste de contrôle : les règles sont dans le moteur, l'interface ne fait que traduire ses codes (`lib/study/checks`). Ne jamais refaire un contrôle ici. En attendant la réponse suivante, `withoutLost` retire ce qui parle d'un élément supprimé.
 - `Ctrl + Z` hors d'un champ : Edge y annule la dernière frappe de la page. `UndoButtons` l'en empêche.
 
 ## Vue 3D
@@ -32,8 +41,15 @@
 - Lumière directionnelle : hors du repère de la pièce, car elle vise l'origine du monde.
 - Rendu à la demande (`frameloop="demand"`), pour laisser le processeur au calcul.
 - `Canvas` : garder `resize={{ debounce: 0 }}`, sinon la vue traîne derrière le bord d'un panneau.
+- Ce qui est dessiné change à chaque mouvement d'une poignée : seul ce qui bouge doit être refait. Composants de la vue en `memo`, listes inchangées gardées telles quelles.
+- `Line` de drei : lui donner toujours le même tableau de points (`useMemo`). Avec un tableau neuf, même identique, il recompile son programme graphique : 9 ms par image.
 - Couleurs en WebGL : `useThemeColors`, qui lit les jetons `--app-*` et suit le thème.
-- Textes en 3D : `textTexture` ou `Label`. Le `Text` de drei télécharge une police, or l'application est hors ligne.
+- Dessins posés sur la pièce : `overlay` de `Viewer`, avec les teintes des faces. Ils doivent laisser passer la souris (`raycast` vide), sinon la face de derrière ne peut plus être choisie.
+- Ordre de dessin (`renderOrder`) : pièce et comptes de sa coupe 0, coupe et matière conservée 1, faces colorées 2, coupe de la matière conservée 2 et 3, zones interdites 4, flèches 5. Un dessin transparent passe toujours après un opaque.
+- Poignées dans la vue : `TransformControls` de drei. Appeler `suspend` du `controller` pendant le geste, et `setOnHandle` quand la souris est dessus, sinon la face de derrière serait choisie. Avant de réagir à la souris, la pièce demande `isPicking`. Ses couleurs d'origine sont proches de celles des zones : `paint` lui donne celles du repère X, Y, Z.
+- Question sur la forme de la pièce (« cette direction est-elle libre ? ») : `viewer/probe`, qui interroge la surface montrée.
+- Couleur d'une face sous un dessin transparent : `PartView` redessine par-dessus les faces teintées, survolées ou choisies (`PartGeometry.copyOf`).
+- Textes en 3D : `textTexture`, `Label`, ou `Html` de drei pour ce qu'un lecteur d'écran doit lire. Le `Text` de drei télécharge une police, or l'application est hors ligne.
 - Cube de vue : forme et zones dans `cubeShape.ts`, aspect dans `CubeMaterial.tsx`. Les deux partagent la même formule.
 - Libérer géométries et matériaux quand un modèle est remplacé.
 - Vignette d'un projet : `viewer/thumbnail.ts`, dessinée dans une cible à part. `useThumbnail` l'envoie quand `needs_thumbnail` et `part_id` désignent la pièce montrée.
@@ -45,6 +61,8 @@
 - Playwright pour les parcours principaux, dans Edge et sur la version construite : lancer `npm run build` avant. Pas de test au pixel près sur la vue 3D.
 - Départ d'un parcours : `home` s'ouvre sur un projet, `start` sur l'accueil d'une application sans projet.
 - Bouton « Annuler » dans un parcours : ajouter `exact: true`, car « Annuler la modification » est dans la barre d'application.
+- Étape dans un parcours : `openStep(page, "Étude")`. Un projet s'ouvre toujours sur Modèle.
+- Étude dans un parcours : `openStudy`, `fixWall`, `press10kg`, `slide` et `stretch` (tirer une poignée), `shareAround` (couleur dans la vue) et les zones de l'écran, dans `e2e/studies.ts`.
 - Pièces dans un parcours : `importPart`, `onScreen` (point de la pièce vers pixels) et `settled` de `e2e/parts.ts`. L'application est partagée : la pièce du test précédent peut être encore là.
 - Parcours qui mesure une durée : mettre `{ tag: "@alone" }`, il passera seul, après tous les autres. Pour lancer seulement ceux-là : `npx playwright test --project=durations --no-deps`.
 - Clic sur un bouton grisé : `click({ force: true })`, sinon Playwright attend qu'il devienne actif.

@@ -42,7 +42,7 @@ Un STEP à surfaces lisses, comme celui du vrai Generative Design, demande une r
 | Optimisation | **SIMP**, méthode classique et bien documentée | [PyTopo3D](https://arxiv.org/abs/2504.05604) et [pyMOTO](https://pymoto.readthedocs.io/) : utiles comme références, moins adaptés à nos zones, efforts et suivi en direct |
 | Maillage de calcul | **Grille de voxels** | gmsh : maillage plus fin aux bords, mais plus lent, et licence GPL |
 | Passage des voxels à la surface | **scikit-image**, **trimesh** | |
-| Perçages exacts | **manifold3d** (opérations booléennes sur maillages) | OpenCASCADE : trop lent sur des milliers de facettes |
+| Perçages exacts, zones conservées et interdites | **manifold3d** (opérations booléennes sur maillages) | OpenCASCADE : trop lent sur des milliers de facettes |
 | Export 3MF | **lib3mf** | trimesh seul : demande une dépendance de plus |
 | Affichage 3D | **three.js** avec React Three Fiber | |
 
@@ -88,6 +88,20 @@ Mesuré le 31 décembre 2026 dans l'application, avec la feature 003, PC reposé
 
 Un projet garde le STEP d'origine et le relit à chaque ouverture : rien de calculé n'est à tenir à jour, mais une grosse pièce demande le même temps qu'à l'import. Les choix sont dans la [recherche de la feature 003](../specs/003-projets-materiaux/research.md).
 
+## Étude et contrôle avant calcul
+
+Mesuré le 31 décembre 2026 dans l'application, avec la feature 004.
+
+| Mesure | Résultat |
+|---|---|
+| Liste de contrôle à jour après un changement, pièce de 490 faces | 0,7 s |
+| Même pièce, si seule une force change | 0,2 s |
+| Même pièce, ses 484 perçages conservés d'un coup | environ 2 s |
+| Matière autour d'un perçage, comparée à un calcul à la main | 0,2 % d'écart |
+| Vue 3D avec 20 éléments, et pendant qu'on tire une poignée | 60 et 56 images/s |
+
+Une zone conservée est un vrai solide, construit par le moteur à partir des triangles de la face. Le même sert au dessin, à la masse et aux contrôles ; les features 005 et 007 partiront de lui. Savoir si la pièce est assez tenue ne demande aucun calcul de structure : il suffit de regarder quels mouvements les fixations arrêtent. Les choix sont dans la [recherche de la feature 004](../specs/004-definition-etude/research.md).
+
 ## Durées de calcul à attendre
 
 Pièce de test, 2 cas de charge, 50 étapes, avec le prototype non optimisé :
@@ -109,12 +123,12 @@ Une piste d'accélération est prévue dans la feature 006 : commencer sur une g
 Navigateur (React, three.js)
       │  REST + SSE (progression), uniquement sur 127.0.0.1
 API FastAPI  ──────────  Projets sur disque (Documents\GenerativeFlow)
-      │  processus séparé : l'API reste fluide, le calcul s'annule
+      │  deux processus séparés : l'un calcule, l'autre contrôle l'étude
 Moteur Python pur (engine/)
       géométrie → voxels → calcul → optimisation → surface → export
 ```
 
-- **Processus de calcul séparé** : un plantage du noyau CAO ou un calcul de 20 minutes ne bloque pas l'interface.
+- **Processus de calcul séparé** : un plantage du noyau CAO ou un calcul de 20 minutes ne bloque pas l'interface. Le contrôle de l'étude a le sien, pour rester possible pendant un calcul.
 - **Pas de base de données** : un projet est un dossier, qu'on peut copier ou sauvegarder.
 - **Pas de Docker** : tout s'installe nativement, et le calcul utilise directement le processeur.
 

@@ -15,7 +15,7 @@ export default defineConfig({
     // The Host header is kept, so the backend sees matching Host and Origin.
     proxy: { "/api": { target: `http://127.0.0.1:${apiPort}`, changeOrigin: false } },
   },
-  build: { chunkSizeWarningLimit: 1500 },
+  build: { chunkSizeWarningLimit: 2000 },
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],

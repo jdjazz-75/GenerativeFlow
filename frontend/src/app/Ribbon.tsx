@@ -4,19 +4,23 @@ import { useTranslation } from "react-i18next";
 
 import { ToolButton } from "@/components/Button";
 import { ImportButton } from "@/features/model/ImportButton";
+import { StudyTools } from "@/features/study/StudyTools";
 import { useModel } from "@/lib/model/useModel";
 import { expandPanel } from "@/lib/preferences/preferencesStore";
 import { useSection, useSectionOf } from "@/viewer/section";
 import { DISPLAY_MODES, useViewer } from "@/viewer/viewerStore";
 
+import type { Step } from "./steps";
+
 const DISPLAY_ICONS = { shaded_edges: Box, shaded: Circle, transparent: SquareDashed };
 
 interface RibbonProps {
+  step: Step;
   /** The settings of a tool are in the properties panel, which must be visible. */
   onToolOpened: () => void;
 }
 
-export function Ribbon({ onToolOpened }: RibbonProps) {
+export function Ribbon({ step, onToolOpened }: RibbonProps) {
   const { t } = useTranslation();
   const { controller, showGrid, toggleGrid, displayMode, setDisplayMode } = useViewer();
   const { part, choice } = useModel();
@@ -36,9 +40,15 @@ export function Ribbon({ onToolOpened }: RibbonProps) {
       aria-label={t("layout.ribbon")}
       className="flex h-18 shrink-0 items-stretch border-y border-line bg-surface px-2 py-1"
     >
-      <ToolGroup title={t("ribbon.model")}>
-        <ImportButton />
-      </ToolGroup>
+      {step === "study" && part ? (
+        <ToolGroup title={t("study.tools.title")}>
+          <StudyTools part={part} />
+        </ToolGroup>
+      ) : (
+        <ToolGroup title={t("ribbon.model")}>
+          <ImportButton />
+        </ToolGroup>
+      )}
       <ToolGroup title={t("ribbon.view")}>
         <ToolButton
           icon={Maximize}

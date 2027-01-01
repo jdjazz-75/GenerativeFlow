@@ -31,6 +31,7 @@ from app.schemas.model import (
 from app.schemas.project import ModelSource
 from app.services.project_folder import MODEL_FILE
 from app.services.workspace import Workspace
+from engine.units import UNIT_MM
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +87,13 @@ class ModelStore:
             raise AppError(ErrorCode.MODEL_CHANGED, status=404)
         return path
 
+    def part_folder(self, part_id: str) -> Path:
+        """Where the engine finds the part being shown, and no other."""
+        part = self._state.part
+        if part is None or part.id != part_id:
+            raise AppError(ErrorCode.MODEL_CHANGED, status=409)
+        return self._folder(part_id)
+
     async def import_file(self, file_name: str, content: AsyncIterator[bytes]) -> Job:
         """Receive a file, then start reading it.
 
@@ -135,8 +143,10 @@ class ModelStore:
         if project is None:
             raise AppError(ErrorCode.PROJECT_CHANGED, status=409)
 
+        scale = UNIT_MM[unit] / UNIT_MM[part.unit]
+
         def settle(model: ModelSource, _: Path, new_part_id: str) -> None:
-            self._workspace.change_model(project.id, model, new_part_id)
+            self._workspace.change_model(project.id, model, new_part_id, scale)
 
         return self._read_again(origin, unit=unit, settle=settle, kind=JobKind.IMPORT_STEP)
 

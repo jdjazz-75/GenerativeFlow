@@ -17,6 +17,11 @@ def quick(ctx: RunContext) -> dict[str, Any]:
     return {"threads": os.environ["NUMBA_NUM_THREADS"], "pid": os.getpid()}
 
 
+def instant(ctx: RunContext) -> dict[str, Any]:
+    """Only says which process does the work."""
+    return {"pid": os.getpid()}
+
+
 def slow(ctx: RunContext) -> dict[str, Any]:
     for step in range(600):
         ctx.checkpoint(step / 600, "counting")

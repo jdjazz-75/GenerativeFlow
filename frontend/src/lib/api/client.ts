@@ -18,6 +18,21 @@ export type MeshRange = components["schemas"]["MeshRange"];
 export type OpenProject = components["schemas"]["OpenProject"];
 export type ProjectContent = components["schemas"]["ProjectContent"];
 export type Study = components["schemas"]["Study"];
+export type Support = components["schemas"]["Support"];
+export type PreservedRegion = components["schemas"]["PreservedRegion"];
+export type ShownRegion = components["schemas"]["ShownRegion"];
+export type LoadCase = components["schemas"]["LoadCase"];
+export type Load = components["schemas"]["Load"];
+export type Obstacle = components["schemas"]["Obstacle"];
+export type CylinderObstacle = components["schemas"]["CylinderObstacle"];
+export type BoxObstacle = components["schemas"]["BoxObstacle"];
+export type LoadDirection = components["schemas"]["LoadDirection"];
+export type DirectionKind = components["schemas"]["DirectionKind"];
+export type ForceUnit = components["schemas"]["ForceUnit"];
+export type StudyReport = components["schemas"]["StudyReport"];
+export type Check = components["schemas"]["Check"];
+export type CheckCode = components["schemas"]["CheckCode"];
+export type Movement = components["schemas"]["Movement"];
 export type ProjectList = components["schemas"]["ProjectList"];
 export type ProjectSummary = components["schemas"]["ProjectSummary"];
 export type Material = components["schemas"]["Material"];
@@ -106,13 +121,19 @@ export const api = {
   showProjectFolder: (name: string | null) => call(http.POST("/api/projects/show", { body: { name } })),
   /** Null for the default folder. */
   moveProjects: (folder: string | null) => call(http.PUT("/api/projects/location", { body: { folder } })),
-  readProject: () => call(http.GET("/api/project")),
+  readProject: () => call(http.GET("/api/project")) as Promise<OpenProject | null>,
   saveContent: (change: components["schemas"]["ProjectContentChange"]) =>
-    call(http.PUT("/api/project/content", { body: change, keepalive: true })),
+    call(http.PUT("/api/project/content", { body: change, keepalive: true })) as Promise<OpenProject>,
   /** Refused if this part is no longer the one of the open project. */
   saveThumbnail: (partId: string, picture: Blob) =>
     call(http.PUT("/api/project/thumbnail", { params: { query: { part_id: partId } }, ...raw(picture, "image/png") })),
   closeProject: () => call(http.DELETE("/api/project")),
+  /** Says what is missing or wrong. Nothing is saved, and a study that is not saved yet can be sent. */
+  checkStudy: (partId: string, study: Study, signal: AbortSignal) =>
+    call(http.POST("/api/study/check", { body: { part_id: partId, study }, signal })) as Promise<StudyReport>,
+  /** The matter kept under these faces, in the format of the mesh of the part. */
+  preservedMesh: (partId: string, regions: ShownRegion[], signal: AbortSignal) =>
+    call(http.POST("/api/study/preserved", { body: { part_id: partId, regions }, signal, parseAs: "arrayBuffer" })),
   listMaterials: () => call(http.GET("/api/materials")),
   /** Without a previous name, the material is a new one. */
   saveMaterial: (previousName: string | null, material: Material) =>

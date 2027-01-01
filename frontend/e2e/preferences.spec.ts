@@ -117,7 +117,7 @@ test("the language changes everywhere, without reloading the page", async ({ app
   await expect(async () => {
     await open(app, other);
     await expect(other.locator("html")).toHaveAttribute("lang", "en", { timeout: 500 });
-  }).toPass({ timeout: 5000 });
+  }).toPass({ timeout: 20_000 }); // the project is read again after a restart
   await other.close();
 });
 

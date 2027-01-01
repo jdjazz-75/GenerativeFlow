@@ -98,7 +98,9 @@ function Row({ partId, faces, reveal = false, children }: RowProps) {
   const { hover, select } = usePick.getState();
 
   useEffect(() => {
-    if (reveal) button.current?.scrollIntoView({ block: "nearest" });
+    // Under the mouse, the panel stays still: the second click of a double click would fall on another row.
+    const isInUse = button.current?.closest("[data-panel-body]")?.matches(":hover");
+    if (reveal && !isInUse) button.current?.scrollIntoView({ block: "nearest" });
   }, [reveal]);
   const colors = pressed === true ? "bg-accent-soft" : hovered ? "bg-hover" : "";
   return (
